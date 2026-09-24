@@ -31,7 +31,11 @@
    - 단순 검색 빠른 길: 확신도 0.99 이상인 답이 하나도 없어 기준대로는 불통과. 0.9로 낮추면 단순 질문 6개 중 4개를 틀림 없이 잡았지만, 표본이 작아 기준을 바꿀 근거로는 부족하다.
    - 자세한 표는 3-1절.
 4. **빠른 판단 칸은 만들었다** (백엔드 0단계, 커밋 `38562ff`). 지금은 sonnet으로 채운다(`--effort low`, 중간값 6.1초). `DECISION_BACKEND=jev`로 바꾸면 Jev가 들어간다. 어느 쪽이든 화면 계약은 같다.
-5. **오픈 Jev**: 안 쓰는 게 아니라 **두 번째로 잰다**(2절). 원조가 위치·방식·업종 판단을 통과했으므로, 같은 일을 맥 안에서 할 수 있는지 openjev(4B)로 잴 조건은 갖춰졌다. 설치가 필요해 하린 승인을 받은 뒤에 한다.
+5. **오픈 Jev (9/24 밤, 하린 승인 후 이 맥에 설치해 실측): 앱에는 넣지 않는다.** openjev 4B를 같은 35문항으로 쟀다(3-2절).
+   - 가장 중요한 위치 판단에서 헛경보가 많다. 위치가 있는데 없다고 본 경우가 원조 2건, openjev 9~15건이다. 앱에 넣으면 멀쩡한 질문에 "어디서 찾을까요?"를 되묻게 된다.
+   - 느리다. 원조 0.25초, openjev 좁은 5문항 1.75초, 전체 4.3초.
+   - 압축(4비트) 탓이 아니다. 압축 전 모델도 같은 수준이었다.
+   - 설치한 실행기와 로컬 판단 서버(`scripts/decision/openjev-local.mjs`)는 남겨 두었다. 영어 문장 판정이나 밖으로 보내면 안 되는 자료의 판단에는 쓸 수 있다.
 
 ---
 
@@ -103,7 +107,9 @@ Jev를 흉내 낸 오픈소스 모델들이다. 이 맥(M1 Max, 메모리 64GB)�
 - 앱을 다른 사람에게 공개해서 질문을 밖으로 보내면 안 될 때.
 - 원조가 통과했는데 한국에서 부른 응답이 1초를 넘을 때.
 
-시험 대상은 openjev(4B) 하나다. 27B·9B(맥 미지원), 뼈대 프로젝트(모델 없음), 322M(품질 미지수)은 뺀다. 로컬 시험은 설치 전에 따로 확인받는다.
+시험 대상은 openjev(4B) 하나다. 27B·9B(맥 미지원), 뼈대 프로젝트(모델 없음), 322M(품질 미지수)은 뺀다. 로컬 시험은 설치 전에 따로 확인받는다. → 하린 승인 후 9/24 밤에 실측했다(3-2절).
+
+- openjev.cpp의 실행 절차는 설치하면서 확인했다. 저장소의 `OPENJEV.md`에 빌드·변환·호출 형식이 있다.
 
 ---
 
@@ -152,6 +158,65 @@ Jev를 흉내 낸 오픈소스 모델들이다. 이 맥(M1 Max, 메모리 64GB)�
 **판단**: 조건은 sonnet에 남기고, **위치 빠짐·검색 방식·업종·새 검색/좁히기 판단에만** Jev를 쓰는 것이 맞다. 그러면 위치를 되묻는 시간이 6초에서 0.3초로 준다. 단순 검색 빠른 길은 아직 열지 않는다.
 
 **측정에서 얻은 교훈**: 판단만 묻는 짧은 요청으로 바꾸고 도구 정의를 빼면, 같은 전송 방식(`claude -p`)에서도 sonnet이 6.5초 안팎으로 답한다. 지금 앱이 느린 이유 중 큰 몫은 모델 성능보다 **한 번의 호출에 해석·계획·조건 추출을 다 몰아넣은 거대한 지시문**에 있다. Jev와 무관하게, 해석 단계를 "빠른 판단"과 "깊은 해석"으로 나누는 것만으로도 개선 여지가 크다.
+
+### 3-2. 오픈 Jev(openjev) 로컬 실측 (2026-09-24 밤)
+
+하린 결정(B안: 맥 안에서 도는 복제판부터 시험)에 따라 이 맥(M1 Max, 메모리 64GB)에 설치하고 같은 35문항으로 쟀다.
+
+**비유**: 원조 Jev가 제조사의 채점 센터라면, openjev는 공개된 AI(Qwen3.5 4B)를 "이 문장이 저 설명을 뒷받침하는가"만 가리도록 다시 훈련한 채점기다. 객관식 보기마다 "답은 X다" 문장을 하나씩 만들어 채점기에 넣고, 가장 그럴듯한 보기를 고른다.
+
+**설치** (저장소 밖, 하린 맥)
+- 위치: `/Users/jinharin/Desktop/Harin-projects/programming/openjev-local/`
+  - `openjev.cpp/`: 실행기. llama.cpp를 openjev용으로 고친 것으로, 애플 칩 그래픽(Metal)으로 빌드했다. 실행 파일은 `openjev.cpp/build/bin/openjev`이다.
+  - `models/openjev-4b-v5-Q4_K_M.gguf` (2.7GB, 4비트 압축판. 메모리 3.1GB, 적재 2.8초)
+  - `models/openjev-4b-v5-f16.gguf` (8.4GB, 압축 전. 메모리 8.3GB, 적재 5.6초. 비교용)
+  - 원본 가중치(9.1GB)는 변환 뒤 지웠다. 다시 받을 수 있다.
+  - `openjev.cpp/.venv` (0.95GB): 변환 도구용 파이썬 환경이다. 다시 변환할 때만 필요하다.
+- 모델: `AlexWortega/openjev`의 `qwen3.5-4b-nli-v5`. 모델 카드가 "객관식 판단용"으로 권하는 체크포인트이고, 라이선스는 MIT다.
+- 판단 방식: 모델 카드의 판단 어댑터(`code/openjev_decide.py`)와 같다. 보기마다 `The answer to "<질문>" is <보기>: <기준>` 문장을 만들고, 상황(state)이 그 문장을 뒷받침할 확률을 잰 뒤 보기끼리 정규화한다.
+- 앱 연결: `scripts/decision/openjev-local.mjs`
+  - 실행기를 한 번 띄워 두고, OpenRouter Jev와 같은 요청 모양(`POST /decide {state, questions}`)을 받는다.
+  - 앱은 `DECISION_BACKEND=openjev`로 바꾸면 이 서버를 부른다. 다른 프로젝트도 같은 주소로 부를 수 있다.
+  - 켜는 법: `node scripts/decision/openjev-local.mjs` (포트 8790, 이 맥 안에서만 받음)
+
+**결과** (35문항, 3-1절과 같은 영어 지시문, 1건씩)
+
+| 항목 | 원조 Jev (OpenRouter) | openjev 4비트 | openjev 압축 전 | sonnet 판단만 |
+|---|---|---|---|---|
+| 단순 검색인가 | 29/30 | 19/30 | 23/30 | 30/30 |
+| 새 검색 / 좁히기 | 35/35 | 33/35 | 33/35 | 35/35 |
+| 검색 방식 | 30/30 | 30/30 | 30/30 | 30/30 |
+| 국내 / 해외 | 29/31 | 26/31 | 28/31 | 30/31 |
+| 업종 | 32/32 | 26/32 | 27/32 | 32/32 |
+| 위치 빠짐 | 33/35 (빠진 9건 모두 잡음, 헛경보 2) | 24/35 (7/9, 헛경보 9) | 20/35 (9/9, 헛경보 15) | 33/35 |
+| 조건 | 22/35 | 17/35 | 17/35 | 34/35 |
+| 1건 시간 (전체 24문항) | 0.25초 | 4.3초 (느린 쪽 5% 5.3초) | 3.9초 (4.8초) | 6.1초 (low effort) |
+| 1건 시간 (좁은 5문항\*) | — | 1.75초 (2.1초) | — | — |
+| 비용 | 35문항 $0.0023 | 없음 | 없음 | 구독 안 |
+
+\* 앱에 쓸 후보인 새 검색/좁히기·검색 방식·국내외·업종·위치 빠짐만 물었을 때(`NARROW=1`). 보기를 따로따로 채점하므로 정확도는 전체 질문 때와 같다.
+
+**판정: 앱에는 넣지 않는다.**
+1. **위치 판단에서 헛경보가 많다.** 위치가 있는 질문을 "위치 없음"으로 본 경우가 9~15건이다(원조 2건). 앱은 이 판단으로 되묻기를 먼저 띄우므로, 넣으면 멀쩡한 질문에도 "어디서 찾을까요?"를 묻게 된다.
+2. **통과 기준(느린 쪽 5% 1초 이내)에 못 미친다.** 좁은 5문항만 물어도 1.75초로, 원조보다 7배 느리다. 보기 문장을 하나씩 모델에 통과시키는 방식이라 보기가 늘수록 느려진다(24문항이면 보기 53개).
+3. **압축 탓이 아니다.** 압축 전 모델도 비슷했고, 위치 판단은 오히려 더 나빴다. 판단 훈련을 영어로만 한 4B 모델의 한국어 한계로 보인다.
+4. 지시문을 openjev에 맞게 다듬으면 나아질 수 있다. 다만 같은 35문항으로 다듬고 다시 재면 점수가 부풀려진다(3-1절과 같은 이유). 다듬으려면 새 문항이 필요하다.
+
+**한국어 문장을 이해하지 못하는 모습** (설치 점검 중 관찰): 전제가 "User message: 강남역 근처 조용한 카페 찾아줘"일 때 "The user named a place"와 "The user did not name any place"를 **둘 다** 참(각 99%, 97%)으로 봤다. 서로 반대인 문장을 모두 받아들인다는 것은 한국어 내용을 읽지 못한다는 뜻이다. 4비트와 압축 전이 같은 답을 냈으므로 압축 탓은 아니다.
+
+**검증하지 못한 것**: 원본(PyTorch)과의 결과 대조.
+- 원본을 읽으려면 아직 공개되지 않은 transformers 5.17이 필요해 막혔다. 이 맥에 설치된 변환 도구는 4.57.6이다.
+- 대신 실행기 자체 점검(분류·재정렬·채점 예시 통과, 공유 접두어 경로와 개별 경로의 차이 0.0005)은 통과했다.
+- 모델 카드의 예시("영수증 없는 환불이 허용되나?")는 원본에서 0.07인데, 로컬은 0.003(4비트)·0.004(압축 전)다. 방향(불허)은 같지만 크기가 달라, 변환 오류 가능성을 완전히 배제하지는 못한다.
+- 다만 검색 방식 30/30처럼 잘 맞힌 항목이 있어 모델이 통째로 망가진 것은 아니다. 약점은 한국어 의미(위치·국내외·업종)에 몰려 있다.
+
+**남겨 둔 것**: 실행기와 로컬 판단 서버는 그대로 쓸 수 있다.
+- 영어 문장 판정: 답이 근거 문서에 맞는지, 질문이 말이 되는지. 모델 카드 기준으로 이 분야가 강하다.
+- 인터넷 없이 돌려야 하는 판단, 밖으로 보내면 안 되는 자료의 판단.
+
+**다시 볼 조건**
+- 한국어로 판단 훈련을 한 체크포인트가 나올 때.
+- 더 큰 판(35B-A3B)을 쓸 수 있을 때. 원본이 69.2GB라 지금 이 맥의 여유 공간(약 28GB)으로는 변환할 수 없다.
 
 ---
 
@@ -228,7 +293,8 @@ Jev를 흉내 낸 오픈소스 모델들이다. 이 맥(M1 Max, 메모리 64GB)�
 |---|---|
 | ~~Jev 시험 접근 경로~~ | ✅ OpenRouter 키로 결정·시험 완료 (9/24) |
 | ~~0단계 착수~~ | ✅ 완료 (`38562ff`) |
-| Jev를 앱에 넣을지 (2단계) | A) 위치·방식·업종 판단만 호스팅 Jev로: 되묻기 6초→0.3초. 사용자 질문이 미국 서버로 나가고, 무료 사용분이 떨어지면 결제가 필요하다(1턴 약 $0.00006)<br>B) 맥 안에서 도는 openjev로 같은 시험부터: 설치(실행기 빌드, 수 GB 다운로드) 필요<br>C) 지금처럼 sonnet 유지 |
+| ~~오픈 Jev 로컬 시험~~ | ✅ B안 실행 (9/24 밤). 앱에는 부적합(3-2절) |
+| Jev를 앱에 넣을지 (2단계) | A) 위치·방식·업종 판단만 호스팅 Jev로: 되묻기 6초→0.3초. 사용자 질문이 미국 서버로 나가고, 무료 사용분이 떨어지면 결제가 필요하다(1턴 약 $0.00006)<br>C) 지금처럼 sonnet 유지<br>(B안 openjev는 실측에서 탈락) |
 
 ## 9. 이 폴더의 파일
 
@@ -238,7 +304,10 @@ Jev를 흉내 낸 오픈소스 모델들이다. 이 맥(M1 Max, 메모리 64GB)�
 | `baseline-sonnet-claude-cli-2026-09-24.json` | sonnet 기준선 원자료(문항별 답·시간) |
 | `baseline-sonnet-low-effort-2026-09-24.json` | sonnet `--effort low` 원자료 (앱 기본값의 근거) |
 | `jev-openrouter-2026-09-24.json` | Jev 실측 원자료 (문항별 답·확률·시간·비용) |
-| `/Users/jinharin/Desktop/Harin-projects/programming/MapSearchAgents/scripts/eval/decision-bench.mjs` | 채점 스크립트. 앱과 같은 판단 모듈(`scripts/decision/`)을 부른다. 사용법: `BACKEND=claude CONC=3 node scripts/eval/decision-bench.mjs`, `BACKEND=jev CONC=1 node scripts/eval/decision-bench.mjs` (`EFFORT`, `LIMIT`, `OUT`) |
+| `openjev-local-4b-q4-2026-09-24.json` | openjev 4비트 로컬 실측 원자료 |
+| `openjev-local-4b-f16-2026-09-24.json` | openjev 압축 전 로컬 실측 원자료 |
+| `/Users/jinharin/Desktop/Harin-projects/programming/MapSearchAgents/scripts/decision/openjev-local.mjs` | 로컬 openjev 판단 서버 (Jev와 같은 요청 모양, 포트 8790) |
+| `/Users/jinharin/Desktop/Harin-projects/programming/MapSearchAgents/scripts/eval/decision-bench.mjs` | 채점 스크립트. 앱과 같은 판단 모듈(`scripts/decision/`)을 부른다. 사용법: `BACKEND=claude CONC=3 node scripts/eval/decision-bench.mjs`, `BACKEND=jev CONC=1 node scripts/eval/decision-bench.mjs`, `BACKEND=openjev CONC=1 node scripts/eval/decision-bench.mjs` (`EFFORT`, `LIMIT`, `OUT`, `NARROW`) |
 | `/Users/jinharin/Desktop/Harin-projects/programming/MapSearchAgents/scripts/decision/questions.mjs` | 판단 질문 정의의 정본 (sonnet용 한국어, Jev용 영어) |
 
 ---
@@ -265,6 +334,10 @@ Jev 조사 (jev-researcher, 2026-09-24):
 - https://www.explainx.ai/blog/jev-general-availability-no-waitlist-2026 (9/20 공개 가입과 $5 크레딧, 제3자 정리)
 - https://vercel.com/ai-gateway/models/jev · https://vercel.com/docs/ai-gateway/pricing
 - https://developers.cloudflare.com/ai/models/typesafe/jev/
+
+오픈 Jev 로컬 설치·실측 (백엔드 세션 + openjev-builder, 2026-09-24 밤):
+- https://huggingface.co/AlexWortega/openjev (모델 카드, `code/openjev_decide.py`)
+- https://github.com/cappuch/openjev.cpp (`OPENJEV.md`: 빌드·변환·JSONL 형식)
 
 오픈 Jev 조사 (openjev-researcher, 2026-09-24):
 - https://zefan-cai.github.io/open-jev/ · https://zefan-cai.github.io/open-jev/benchmarks/

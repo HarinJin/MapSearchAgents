@@ -5,9 +5,11 @@
  * which conditions are present.
  *
  * Model-agnostic on purpose: `decide()` returns the same shape whether the
- * backend is Claude (sonnet via `claude -p`, the current default) or Jev
- * (TypeSafe's typed-decision model via OpenRouter, under evaluation — see
- * docs/model-exploration/README.md). Switch with DECISION_BACKEND=claude|jev.
+ * backend is Claude (sonnet via `claude -p`, the current default), Jev
+ * (TypeSafe's typed-decision model via OpenRouter) or openjev (the open
+ * replica running on this Mac behind scripts/decision/openjev-local.mjs) —
+ * see docs/model-exploration/README.md. Switch with
+ * DECISION_BACKEND=claude|jev|openjev.
  *
  * Returned shape:
  *   { is_simple, action, strategy, provider, category, location_missing,
@@ -104,28 +106,65 @@ export function parseJevAnswers(answers = {}) {
   };
 }
 
-export async function decideWithJev(message, ctx = {}, { model = process.env.JEV_MODEL || JEV_DEFAULT_MODEL, timeoutMs = 10000, signal } = {}) {
-  const key = process.env.OPENROUTER_API_KEY;
-  if (!key) throw new Error('OPENROUTER_API_KEY is not set');
-  const t0 = Date.now();
+// The questions typed-decision models answered well on the 2026-09-24 sheet
+// (location, search shape, country, category, search vs refine). `narrow`
+// sends only these; conditions and is_simple come back empty/null.
+export const NARROW_QUESTION_IDS = ['action', 'strategy', 'provider', 'category', 'has_location'];
+
+function questionSet(narrow) {
+  return narrow ? Object.fromEntries(NARROW_QUESTION_IDS.map((id) => [id, JEV_QUESTIONS[id]])) : JEV_QUESTIONS;
+}
+
+// One Decisions-API call; hosted Jev and the local openjev server share it.
+async function postDecisions(url, { headers = {}, body, timeoutMs, signal, label }) {
   const signals = [AbortSignal.timeout(timeoutMs), ...(signal ? [signal] : [])];
-  const res = await fetch(OPENROUTER_DECISIONS_URL, {
+  const res = await fetch(url, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model, state: jevState(message, ctx), questions: JEV_QUESTIONS }),
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(body),
     signal: AbortSignal.any(signals)
   });
-  const body = await res.json().catch(() => null);
-  if (!res.ok || !body?.answers) {
-    const detail = body?.error?.message || (body ? JSON.stringify(body).slice(0, 300) : 'no body');
-    const err = new Error(`Jev HTTP ${res.status}: ${detail}`);
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json?.answers) {
+    const detail = json?.error?.message || (json ? JSON.stringify(json).slice(0, 300) : 'no body');
+    const err = new Error(`${label} HTTP ${res.status}: ${detail}`);
     err.status = res.status;
     throw err;
   }
+  return json;
+}
+
+export async function decideWithJev(message, ctx = {}, { model = process.env.JEV_MODEL || JEV_DEFAULT_MODEL, timeoutMs = 10000, signal, narrow = false } = {}) {
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!key) throw new Error('OPENROUTER_API_KEY is not set');
+  const t0 = Date.now();
+  const body = await postDecisions(OPENROUTER_DECISIONS_URL, {
+    headers: { Authorization: `Bearer ${key}` },
+    body: { model, state: jevState(message, ctx), questions: questionSet(narrow) },
+    timeoutMs,
+    signal,
+    label: 'Jev'
+  });
   return { ...parseJevAnswers(body.answers), backend: 'jev', model: body.model || model, ms: Date.now() - t0, usage: body.usage || null };
+}
+
+// The open replica on this Mac (scripts/decision/openjev-local.mjs must be running).
+export const OPENJEV_URL = process.env.OPENJEV_URL || 'http://127.0.0.1:8790/decide';
+
+export async function decideWithOpenJev(message, ctx = {}, { timeoutMs = 30000, signal, narrow = false } = {}) {
+  const t0 = Date.now();
+  const body = await postDecisions(OPENJEV_URL, {
+    body: { state: jevState(message, ctx), questions: questionSet(narrow) },
+    timeoutMs,
+    signal,
+    label: 'openjev'
+  });
+  return { ...parseJevAnswers(body.answers), backend: 'openjev', model: body.model, ms: Date.now() - t0, usage: body.usage || null };
 }
 
 export async function decide(message, ctx = {}, opts = {}) {
   const backend = opts.backend || process.env.DECISION_BACKEND || 'claude';
-  return backend === 'jev' ? decideWithJev(message, ctx, opts) : decideWithClaude(message, ctx, opts);
+  if (backend === 'jev') return decideWithJev(message, ctx, opts);
+  if (backend === 'openjev') return decideWithOpenJev(message, ctx, opts);
+  return decideWithClaude(message, ctx, opts);
 }

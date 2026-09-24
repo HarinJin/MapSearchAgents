@@ -1,0 +1,2845 @@
+{
+  "backend": "openjev",
+  "opts": {
+    "backend": "openjev"
+  },
+  "ranAt": "2026-09-24T13:15:49.229Z",
+  "results": [
+    {
+      "id": "B01",
+      "seconds": 3.866,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.9700945443480669,
+          "has_location": 0.9238172374066506,
+          "conditions": {
+            "kids_infant": 0.0013027325522104464,
+            "kids_child": 0.0021990883937801522,
+            "family": 0.006199374694779544,
+            "pets": 0.0017760409916179986,
+            "parking": 0.0023342288563016626,
+            "time_now": 0.38022076802748894,
+            "time_specific": 0.007103412160104759,
+            "open_late": 0.018963386713654492,
+            "quiet": 0.22140548189854595,
+            "work_study": 0.006614797223105009,
+            "long_stay": 0.018907718910840605,
+            "group": 0.011357722534517287,
+            "date": 0.002195383508316221,
+            "budget": 0.007227983049448164,
+            "payment_card": 0.002515900038857119,
+            "food_gentle": 0.2178046843568591,
+            "drinking_chat": 0.08326610283344987,
+            "has_exclusion": 0.00982854597758199
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9700945443480669,
+          "action": 0.9979766175883709,
+          "strategy": 0.6205613187287823,
+          "provider": 0.996790360924459,
+          "category": 0.8721422765248592,
+          "location_missing": 0.9238172374066506,
+          "conditions": {
+            "kids_infant": 0.9986972674477895,
+            "kids_child": 0.9978009116062199,
+            "family": 0.9938006253052205,
+            "pets": 0.998223959008382,
+            "parking": 0.9976657711436984,
+            "time_now": 0.6197792319725111,
+            "time_specific": 0.9928965878398952,
+            "open_late": 0.9810366132863455,
+            "quiet": 0.7785945181014541,
+            "work_study": 0.993385202776895,
+            "long_stay": 0.9810922810891594,
+            "group": 0.9886422774654827,
+            "date": 0.9978046164916837,
+            "budget": 0.9927720169505518,
+            "payment_card": 0.9974840999611428,
+            "food_gentle": 0.7821953156431409,
+            "drinking_chat": 0.9167338971665502,
+            "has_exclusion": 0.990171454022418
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3866,
+        "usage": {
+          "input_tokens": 1764,
+          "prefix_tokens": 50,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1764,
+        "prefix_tokens": 50,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B02",
+      "seconds": 3.85,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "AT4",
+        "location_missing": true,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.34729142305643984,
+          "has_location": 0.04074837347343224,
+          "conditions": {
+            "kids_infant": 0.009016613588870773,
+            "kids_child": 0.010867456081980122,
+            "family": 0.026076833096658078,
+            "pets": 0.11140892883074797,
+            "parking": 0.3078130693766617,
+            "time_now": 0.24250915217320748,
+            "time_specific": 0.05086627197442376,
+            "open_late": 0.1844079280536054,
+            "quiet": 0.14277498296668686,
+            "work_study": 0.01546358142493785,
+            "long_stay": 0.027423341801147628,
+            "group": 0.14719111543915933,
+            "date": 0.015865030585012763,
+            "budget": 0.3118901614879509,
+            "payment_card": 0.007932044682667208,
+            "food_gentle": 0.11994753668956186,
+            "drinking_chat": 0.13810695568074266,
+            "has_exclusion": 0.07349208358021944
+          }
+        },
+        "confidence": {
+          "is_simple": 0.6527085769435601,
+          "action": 0.9914008864840725,
+          "strategy": 0.8047052955194711,
+          "provider": 0.9286578710103341,
+          "category": 0.4420469251366317,
+          "location_missing": 0.9592516265265678,
+          "conditions": {
+            "kids_infant": 0.9909833864111293,
+            "kids_child": 0.9891325439180199,
+            "family": 0.9739231669033419,
+            "pets": 0.8885910711692521,
+            "parking": 0.6921869306233384,
+            "time_now": 0.7574908478267925,
+            "time_specific": 0.9491337280255763,
+            "open_late": 0.8155920719463946,
+            "quiet": 0.8572250170333131,
+            "work_study": 0.9845364185750621,
+            "long_stay": 0.9725766581988524,
+            "group": 0.8528088845608407,
+            "date": 0.9841349694149872,
+            "budget": 0.6881098385120491,
+            "payment_card": 0.9920679553173328,
+            "food_gentle": 0.8800524633104382,
+            "drinking_chat": 0.8618930443192574,
+            "has_exclusion": 0.9265079164197806
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3850,
+        "usage": {
+          "input_tokens": 1766,
+          "prefix_tokens": 52,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1766,
+        "prefix_tokens": 52,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B03",
+      "seconds": 3.863,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "route",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "time_now",
+          "quiet",
+          "food_gentle"
+        ],
+        "probabilities": {
+          "is_simple": 0.03460647856992732,
+          "has_location": 0.701978190805466,
+          "conditions": {
+            "kids_infant": 0.003413878808263296,
+            "kids_child": 0.00652394946539627,
+            "family": 0.022636230738176215,
+            "pets": 0.0036745661679594816,
+            "parking": 0.026346081253361783,
+            "time_now": 0.5327735611211513,
+            "time_specific": 0.046651473888234485,
+            "open_late": 0.04832126657067578,
+            "quiet": 0.8794696898088749,
+            "work_study": 0.006071191991905003,
+            "long_stay": 0.06637936991157777,
+            "group": 0.05197069247859335,
+            "date": 0.002362265298283764,
+            "budget": 0.22659377809191264,
+            "payment_card": 0.007904961245466446,
+            "food_gentle": 0.7585542024733803,
+            "drinking_chat": 0.004166135982364306,
+            "has_exclusion": 0.01887617491369443
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9653935214300727,
+          "action": 0.9504770271516693,
+          "strategy": 0.4598107810919426,
+          "provider": 0.9962580942622177,
+          "category": 0.9516579820648516,
+          "location_missing": 0.701978190805466,
+          "conditions": {
+            "kids_infant": 0.9965861211917367,
+            "kids_child": 0.9934760505346037,
+            "family": 0.9773637692618238,
+            "pets": 0.9963254338320405,
+            "parking": 0.9736539187466382,
+            "time_now": 0.5327735611211513,
+            "time_specific": 0.9533485261117656,
+            "open_late": 0.9516787334293242,
+            "quiet": 0.8794696898088749,
+            "work_study": 0.993928808008095,
+            "long_stay": 0.9336206300884222,
+            "group": 0.9480293075214067,
+            "date": 0.9976377347017162,
+            "budget": 0.7734062219080874,
+            "payment_card": 0.9920950387545335,
+            "food_gentle": 0.7585542024733803,
+            "drinking_chat": 0.9958338640176357,
+            "has_exclusion": 0.9811238250863056
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3863,
+        "usage": {
+          "input_tokens": 1772,
+          "prefix_tokens": 58,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1772,
+        "prefix_tokens": 58,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B04",
+      "seconds": 3.846,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "point_travel",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [
+          "time_now"
+        ],
+        "probabilities": {
+          "is_simple": 0.38166380980532644,
+          "has_location": 0.0905390369507974,
+          "conditions": {
+            "kids_infant": 0.003969738681421529,
+            "kids_child": 0.005264711068698932,
+            "family": 0.023579959576912245,
+            "pets": 0.0037480874116521215,
+            "parking": 0.004155882234549388,
+            "time_now": 0.512756732585807,
+            "time_specific": 0.33887438329648234,
+            "open_late": 0.018575255643129725,
+            "quiet": 0.03682439506209189,
+            "work_study": 0.006264650799927904,
+            "long_stay": 0.08449600900002416,
+            "group": 0.02952116861000333,
+            "date": 0.0038822049100887463,
+            "budget": 0.05273407843400537,
+            "payment_card": 0.004417937543547069,
+            "food_gentle": 0.28211822965805733,
+            "drinking_chat": 0.004960562781590619,
+            "has_exclusion": 0.04527491992560298
+          }
+        },
+        "confidence": {
+          "is_simple": 0.6183361901946736,
+          "action": 0.996337352040789,
+          "strategy": 0.5241741897089898,
+          "provider": 0.9847344026542223,
+          "category": 0.7842122869280184,
+          "location_missing": 0.9094609630492025,
+          "conditions": {
+            "kids_infant": 0.9960302613185785,
+            "kids_child": 0.994735288931301,
+            "family": 0.9764200404230877,
+            "pets": 0.9962519125883479,
+            "parking": 0.9958441177654506,
+            "time_now": 0.512756732585807,
+            "time_specific": 0.6611256167035177,
+            "open_late": 0.9814247443568703,
+            "quiet": 0.9631756049379081,
+            "work_study": 0.9937353492000721,
+            "long_stay": 0.9155039909999758,
+            "group": 0.9704788313899967,
+            "date": 0.9961177950899113,
+            "budget": 0.9472659215659947,
+            "payment_card": 0.995582062456453,
+            "food_gentle": 0.7178817703419427,
+            "drinking_chat": 0.9950394372184094,
+            "has_exclusion": 0.954725080074397
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3846,
+        "usage": {
+          "input_tokens": 1769,
+          "prefix_tokens": 55,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1769,
+        "prefix_tokens": 55,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B05",
+      "seconds": 3.787,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [
+          "time_now"
+        ],
+        "probabilities": {
+          "is_simple": 0.9710867338716636,
+          "has_location": 0.10788956556952482,
+          "conditions": {
+            "kids_infant": 0.0016069696918641705,
+            "kids_child": 0.002999049991749023,
+            "family": 0.010209452124861948,
+            "pets": 0.002016544181442982,
+            "parking": 0.0026401872022364147,
+            "time_now": 0.8943938352491881,
+            "time_specific": 0.0389190917770179,
+            "open_late": 0.026805232452020808,
+            "quiet": 0.01646685039080317,
+            "work_study": 0.0037350560876947846,
+            "long_stay": 0.023940673981610743,
+            "group": 0.022503934210078225,
+            "date": 0.004948032681928809,
+            "budget": 0.014684834412819625,
+            "payment_card": 0.003928847581190728,
+            "food_gentle": 0.4213621149999038,
+            "drinking_chat": 0.004930585110359391,
+            "has_exclusion": 0.013925236247827865
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9710867338716636,
+          "action": 0.9939884017551937,
+          "strategy": 0.9115532555537085,
+          "provider": 0.961891851611173,
+          "category": 0.9447241028616087,
+          "location_missing": 0.8921104344304752,
+          "conditions": {
+            "kids_infant": 0.9983930303081359,
+            "kids_child": 0.997000950008251,
+            "family": 0.9897905478751381,
+            "pets": 0.997983455818557,
+            "parking": 0.9973598127977635,
+            "time_now": 0.8943938352491881,
+            "time_specific": 0.9610809082229821,
+            "open_late": 0.9731947675479792,
+            "quiet": 0.9835331496091968,
+            "work_study": 0.9962649439123052,
+            "long_stay": 0.9760593260183893,
+            "group": 0.9774960657899218,
+            "date": 0.9950519673180712,
+            "budget": 0.9853151655871804,
+            "payment_card": 0.9960711524188093,
+            "food_gentle": 0.5786378850000962,
+            "drinking_chat": 0.9950694148896406,
+            "has_exclusion": 0.9860747637521722
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3787,
+        "usage": {
+          "input_tokens": 1766,
+          "prefix_tokens": 52,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1766,
+        "prefix_tokens": 52,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B06",
+      "seconds": 3.718,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "google",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.8795305696013683,
+          "has_location": 0.4682361778466019,
+          "conditions": {
+            "kids_infant": 0.001763178571018233,
+            "kids_child": 0.003131751195783647,
+            "family": 0.00891756519366098,
+            "pets": 0.002773334652729239,
+            "parking": 0.0033083567852801713,
+            "time_now": 0.4517700079427653,
+            "time_specific": 0.028508708178736308,
+            "open_late": 0.027669960442683533,
+            "quiet": 0.016465524894743785,
+            "work_study": 0.010014932355000948,
+            "long_stay": 0.055405121120339414,
+            "group": 0.012716015390522585,
+            "date": 0.00297217394146329,
+            "budget": 0.01732314907125468,
+            "payment_card": 0.0039022615638774905,
+            "food_gentle": 0.4101115881246611,
+            "drinking_chat": 0.004931838723243821,
+            "has_exclusion": 0.016838061247361927
+          }
+        },
+        "confidence": {
+          "is_simple": 0.8795305696013683,
+          "action": 0.9930613130617499,
+          "strategy": 0.6255094382453121,
+          "provider": 0.9772891388922779,
+          "category": 0.9670103491825834,
+          "location_missing": 0.5317638221533981,
+          "conditions": {
+            "kids_infant": 0.9982368214289817,
+            "kids_child": 0.9968682488042163,
+            "family": 0.9910824348063391,
+            "pets": 0.9972266653472708,
+            "parking": 0.9966916432147198,
+            "time_now": 0.5482299920572347,
+            "time_specific": 0.9714912918212637,
+            "open_late": 0.9723300395573165,
+            "quiet": 0.9835344751052563,
+            "work_study": 0.989985067644999,
+            "long_stay": 0.9445948788796605,
+            "group": 0.9872839846094774,
+            "date": 0.9970278260585367,
+            "budget": 0.9826768509287453,
+            "payment_card": 0.9960977384361225,
+            "food_gentle": 0.5898884118753389,
+            "drinking_chat": 0.9950681612767561,
+            "has_exclusion": 0.983161938752638
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3718,
+        "usage": {
+          "input_tokens": 1767,
+          "prefix_tokens": 53,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1767,
+        "prefix_tokens": 53,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B07",
+      "seconds": 3.817,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "google",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [
+          "time_now",
+          "payment_card",
+          "drinking_chat"
+        ],
+        "probabilities": {
+          "is_simple": 0.47598945694920924,
+          "has_location": 0.405725315403173,
+          "conditions": {
+            "kids_infant": 0.003804217974402313,
+            "kids_child": 0.00851951664204481,
+            "family": 0.018776796970009682,
+            "pets": 0.004278418929891935,
+            "parking": 0.006658660934157944,
+            "time_now": 0.9364714462001491,
+            "time_specific": 0.12092834950221765,
+            "open_late": 0.2896579791278135,
+            "quiet": 0.08329276969904931,
+            "work_study": 0.012115015704935428,
+            "long_stay": 0.11402326922467737,
+            "group": 0.2363126437846988,
+            "date": 0.006114919333834961,
+            "budget": 0.14489245185534289,
+            "payment_card": 0.8450946887425723,
+            "food_gentle": 0.2042362000812291,
+            "drinking_chat": 0.7315789296280325,
+            "has_exclusion": 0.05788071620483421
+          }
+        },
+        "confidence": {
+          "is_simple": 0.5240105430507908,
+          "action": 0.9930890917145289,
+          "strategy": 0.8492242923827703,
+          "provider": 0.9123064385728136,
+          "category": 0.9374056822362403,
+          "location_missing": 0.594274684596827,
+          "conditions": {
+            "kids_infant": 0.9961957820255977,
+            "kids_child": 0.9914804833579552,
+            "family": 0.9812232030299903,
+            "pets": 0.9957215810701081,
+            "parking": 0.9933413390658421,
+            "time_now": 0.9364714462001491,
+            "time_specific": 0.8790716504977824,
+            "open_late": 0.7103420208721865,
+            "quiet": 0.9167072303009507,
+            "work_study": 0.9878849842950645,
+            "long_stay": 0.8859767307753226,
+            "group": 0.7636873562153013,
+            "date": 0.993885080666165,
+            "budget": 0.8551075481446571,
+            "payment_card": 0.8450946887425723,
+            "food_gentle": 0.7957637999187709,
+            "drinking_chat": 0.7315789296280325,
+            "has_exclusion": 0.9421192837951657
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3817,
+        "usage": {
+          "input_tokens": 1775,
+          "prefix_tokens": 61,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1775,
+        "prefix_tokens": 61,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B08",
+      "seconds": 3.827,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": true,
+        "conditions": [
+          "pets",
+          "time_now",
+          "food_gentle"
+        ],
+        "probabilities": {
+          "is_simple": 0.5141566898206862,
+          "has_location": 0.35856381561363293,
+          "conditions": {
+            "kids_infant": 0.09621581990088793,
+            "kids_child": 0.047912270430437866,
+            "family": 0.10254361628619633,
+            "pets": 0.969726981417999,
+            "parking": 0.005665583939167237,
+            "time_now": 0.5542702309438108,
+            "time_specific": 0.07085346820945919,
+            "open_late": 0.028193358945275894,
+            "quiet": 0.15033222324238044,
+            "work_study": 0.005984745933723979,
+            "long_stay": 0.13683784983584762,
+            "group": 0.11364788735163824,
+            "date": 0.005473408702758466,
+            "budget": 0.017359317046646047,
+            "payment_card": 0.005291328653344373,
+            "food_gentle": 0.7002338915281392,
+            "drinking_chat": 0.047010821801380255,
+            "has_exclusion": 0.03257173430260945
+          }
+        },
+        "confidence": {
+          "is_simple": 0.5141566898206862,
+          "action": 0.9861113848202248,
+          "strategy": 0.8729171510045742,
+          "provider": 0.964907549784421,
+          "category": 0.775778031429185,
+          "location_missing": 0.6414361843863671,
+          "conditions": {
+            "kids_infant": 0.9037841800991121,
+            "kids_child": 0.9520877295695621,
+            "family": 0.8974563837138037,
+            "pets": 0.969726981417999,
+            "parking": 0.9943344160608327,
+            "time_now": 0.5542702309438108,
+            "time_specific": 0.9291465317905409,
+            "open_late": 0.9718066410547241,
+            "quiet": 0.8496677767576195,
+            "work_study": 0.994015254066276,
+            "long_stay": 0.8631621501641524,
+            "group": 0.8863521126483618,
+            "date": 0.9945265912972415,
+            "budget": 0.9826406829533539,
+            "payment_card": 0.9947086713466556,
+            "food_gentle": 0.7002338915281392,
+            "drinking_chat": 0.9529891781986197,
+            "has_exclusion": 0.9674282656973906
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3827,
+        "usage": {
+          "input_tokens": 1770,
+          "prefix_tokens": 56,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1770,
+        "prefix_tokens": 56,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B09",
+      "seconds": 4.676,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "OTHER",
+        "location_missing": true,
+        "conditions": [
+          "pets",
+          "time_now",
+          "open_late"
+        ],
+        "probabilities": {
+          "is_simple": 0.4912177301634722,
+          "has_location": 0.2749835189556485,
+          "conditions": {
+            "kids_infant": 0.02151821904786741,
+            "kids_child": 0.01646502709203779,
+            "family": 0.08423239065767772,
+            "pets": 0.5620120874008939,
+            "parking": 0.003146587751943778,
+            "time_now": 0.754170295270281,
+            "time_specific": 0.38697208544301964,
+            "open_late": 0.9613721921228121,
+            "quiet": 0.031763395189682915,
+            "work_study": 0.004591990038273821,
+            "long_stay": 0.016852656558574642,
+            "group": 0.010430485983226987,
+            "date": 0.01496783520483633,
+            "budget": 0.006928116076887465,
+            "payment_card": 0.005268620788810624,
+            "food_gentle": 0.007147826826842892,
+            "drinking_chat": 0.006785170274903014,
+            "has_exclusion": 0.0182089947741953
+          }
+        },
+        "confidence": {
+          "is_simple": 0.5087822698365279,
+          "action": 0.9970313393809508,
+          "strategy": 0.9672699180591494,
+          "provider": 0.9769352734915222,
+          "category": 0.8852144599311821,
+          "location_missing": 0.7250164810443516,
+          "conditions": {
+            "kids_infant": 0.9784817809521326,
+            "kids_child": 0.9835349729079622,
+            "family": 0.9157676093423223,
+            "pets": 0.5620120874008939,
+            "parking": 0.9968534122480562,
+            "time_now": 0.754170295270281,
+            "time_specific": 0.6130279145569804,
+            "open_late": 0.9613721921228121,
+            "quiet": 0.968236604810317,
+            "work_study": 0.9954080099617262,
+            "long_stay": 0.9831473434414254,
+            "group": 0.9895695140167731,
+            "date": 0.9850321647951636,
+            "budget": 0.9930718839231125,
+            "payment_card": 0.9947313792111894,
+            "food_gentle": 0.9928521731731571,
+            "drinking_chat": 0.993214829725097,
+            "has_exclusion": 0.9817910052258046
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 4676,
+        "usage": {
+          "input_tokens": 1764,
+          "prefix_tokens": 50,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1764,
+        "prefix_tokens": 50,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B10",
+      "seconds": 4.764,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [
+          "parking",
+          "time_now",
+          "quiet",
+          "long_stay",
+          "budget"
+        ],
+        "probabilities": {
+          "is_simple": 0.01678903500354681,
+          "has_location": 0.868083025515042,
+          "conditions": {
+            "kids_infant": 0.003963968554652111,
+            "kids_child": 0.008778562582724461,
+            "family": 0.012914802125840246,
+            "pets": 0.006045713703855131,
+            "parking": 0.9809612884928718,
+            "time_now": 0.5098187451716683,
+            "time_specific": 0.2981377838645581,
+            "open_late": 0.10319781460210443,
+            "quiet": 0.6882905480380871,
+            "work_study": 0.34795308224321,
+            "long_stay": 0.9747536980768876,
+            "group": 0.1970318651309474,
+            "date": 0.004288150970432726,
+            "budget": 0.9818090880383477,
+            "payment_card": 0.03037952308705744,
+            "food_gentle": 0.036705578306045664,
+            "drinking_chat": 0.010142236561045855,
+            "has_exclusion": 0.04088457513081795
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9832109649964532,
+          "action": 0.9899908643787487,
+          "strategy": 0.6613901421495939,
+          "provider": 0.99760336756339,
+          "category": 0.9224579605521416,
+          "location_missing": 0.868083025515042,
+          "conditions": {
+            "kids_infant": 0.9960360314453479,
+            "kids_child": 0.9912214374172755,
+            "family": 0.9870851978741597,
+            "pets": 0.9939542862961449,
+            "parking": 0.9809612884928718,
+            "time_now": 0.5098187451716683,
+            "time_specific": 0.701862216135442,
+            "open_late": 0.8968021853978956,
+            "quiet": 0.6882905480380871,
+            "work_study": 0.65204691775679,
+            "long_stay": 0.9747536980768876,
+            "group": 0.8029681348690526,
+            "date": 0.9957118490295672,
+            "budget": 0.9818090880383477,
+            "payment_card": 0.9696204769129425,
+            "food_gentle": 0.9632944216939543,
+            "drinking_chat": 0.9898577634389542,
+            "has_exclusion": 0.959115424869182
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 4764,
+        "usage": {
+          "input_tokens": 1789,
+          "prefix_tokens": 75,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1789,
+        "prefix_tokens": 75,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B11",
+      "seconds": 4.629,
+      "ans": {
+        "is_simple": false,
+        "action": "refine",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": true,
+        "conditions": [
+          "has_exclusion"
+        ],
+        "probabilities": {
+          "is_simple": 0.060153181304939594,
+          "has_location": 0.1475918009635634,
+          "conditions": {
+            "kids_infant": 0.02173880489209953,
+            "kids_child": 0.020648517207477658,
+            "family": 0.042562216087971644,
+            "pets": 0.24242847552561114,
+            "parking": 0.029070432422141777,
+            "time_now": 0.4905175184389233,
+            "time_specific": 0.089528160643748,
+            "open_late": 0.18902650159239734,
+            "quiet": 0.1119394248701431,
+            "work_study": 0.012120296062066716,
+            "long_stay": 0.03321614255937993,
+            "group": 0.14923192898961274,
+            "date": 0.11640634936959589,
+            "budget": 0.18152896501655766,
+            "payment_card": 0.011289473136337425,
+            "food_gentle": 0.2530389088535376,
+            "drinking_chat": 0.2084832538533745,
+            "has_exclusion": 0.7868094751968291
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9398468186950604,
+          "action": 0.9804666010165973,
+          "strategy": 0.8309505388849763,
+          "provider": 0.8601167903427345,
+          "category": 0.32225565885134905,
+          "location_missing": 0.8524081990364366,
+          "conditions": {
+            "kids_infant": 0.9782611951079004,
+            "kids_child": 0.9793514827925224,
+            "family": 0.9574377839120284,
+            "pets": 0.7575715244743888,
+            "parking": 0.9709295675778582,
+            "time_now": 0.5094824815610768,
+            "time_specific": 0.910471839356252,
+            "open_late": 0.8109734984076027,
+            "quiet": 0.8880605751298569,
+            "work_study": 0.9878797039379332,
+            "long_stay": 0.9667838574406201,
+            "group": 0.8507680710103873,
+            "date": 0.8835936506304041,
+            "budget": 0.8184710349834423,
+            "payment_card": 0.9887105268636626,
+            "food_gentle": 0.7469610911464624,
+            "drinking_chat": 0.7915167461466255,
+            "has_exclusion": 0.7868094751968291
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 4629,
+        "usage": {
+          "input_tokens": 1764,
+          "prefix_tokens": 50,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1764,
+        "prefix_tokens": 50,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B12",
+      "seconds": 4.61,
+      "ans": {
+        "is_simple": false,
+        "action": "refine",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "AT4",
+        "location_missing": true,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.009372328324851228,
+          "has_location": 0.489170694567093,
+          "conditions": {
+            "kids_infant": 0.0022818804733191474,
+            "kids_child": 0.003143964352752237,
+            "family": 0.0066821617543469485,
+            "pets": 0.003281993951326913,
+            "parking": 0.007595299115420431,
+            "time_now": 0.04874501788074565,
+            "time_specific": 0.007890155744174083,
+            "open_late": 0.014805216564051451,
+            "quiet": 0.01543644904684761,
+            "work_study": 0.010316149350704627,
+            "long_stay": 0.005760073645883155,
+            "group": 0.025145815491742093,
+            "date": 0.003566513606315784,
+            "budget": 0.014117895200555093,
+            "payment_card": 0.002523331773224108,
+            "food_gentle": 0.004243807588533904,
+            "drinking_chat": 0.005461612772843597,
+            "has_exclusion": 0.012732413212710672
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9906276716751488,
+          "action": 0.9085058123571756,
+          "strategy": 0.9795969886362319,
+          "provider": 0.8038733477939748,
+          "category": 0.6759489173997341,
+          "location_missing": 0.5108293054329069,
+          "conditions": {
+            "kids_infant": 0.9977181195266809,
+            "kids_child": 0.9968560356472478,
+            "family": 0.993317838245653,
+            "pets": 0.9967180060486731,
+            "parking": 0.9924047008845795,
+            "time_now": 0.9512549821192543,
+            "time_specific": 0.9921098442558259,
+            "open_late": 0.9851947834359486,
+            "quiet": 0.9845635509531524,
+            "work_study": 0.9896838506492954,
+            "long_stay": 0.9942399263541168,
+            "group": 0.9748541845082579,
+            "date": 0.9964334863936842,
+            "budget": 0.9858821047994449,
+            "payment_card": 0.9974766682267759,
+            "food_gentle": 0.9957561924114661,
+            "drinking_chat": 0.9945383872271564,
+            "has_exclusion": 0.9872675867872893
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 4610,
+        "usage": {
+          "input_tokens": 1766,
+          "prefix_tokens": 52,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1766,
+        "prefix_tokens": 52,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B13",
+      "seconds": 4.63,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": true,
+        "conditions": [
+          "kids_child",
+          "family",
+          "time_now",
+          "quiet"
+        ],
+        "probabilities": {
+          "is_simple": 0.2534485849296098,
+          "has_location": 0.021673715456452983,
+          "conditions": {
+            "kids_infant": 0.386473655308321,
+            "kids_child": 0.991355713897352,
+            "family": 0.8808985515703036,
+            "pets": 0.010545081647384429,
+            "parking": 0.002890727647621977,
+            "time_now": 0.5042973558746512,
+            "time_specific": 0.028843564362762777,
+            "open_late": 0.01319052467740273,
+            "quiet": 0.6508450136517033,
+            "work_study": 0.007956899161389058,
+            "long_stay": 0.23932675034171455,
+            "group": 0.4123570532314263,
+            "date": 0.0831300488370538,
+            "budget": 0.028836395177864783,
+            "payment_card": 0.004661316358364131,
+            "food_gentle": 0.36444950395212594,
+            "drinking_chat": 0.058655796606437625,
+            "has_exclusion": 0.034054930104928244
+          }
+        },
+        "confidence": {
+          "is_simple": 0.7465514150703902,
+          "action": 0.9892403433692112,
+          "strategy": 0.9152236899003057,
+          "provider": 0.9858719698499353,
+          "category": 0.9298800728753499,
+          "location_missing": 0.978326284543547,
+          "conditions": {
+            "kids_infant": 0.613526344691679,
+            "kids_child": 0.991355713897352,
+            "family": 0.8808985515703036,
+            "pets": 0.9894549183526156,
+            "parking": 0.997109272352378,
+            "time_now": 0.5042973558746512,
+            "time_specific": 0.9711564356372372,
+            "open_late": 0.9868094753225972,
+            "quiet": 0.6508450136517033,
+            "work_study": 0.9920431008386109,
+            "long_stay": 0.7606732496582854,
+            "group": 0.5876429467685738,
+            "date": 0.9168699511629462,
+            "budget": 0.9711636048221353,
+            "payment_card": 0.9953386836416359,
+            "food_gentle": 0.6355504960478741,
+            "drinking_chat": 0.9413442033935624,
+            "has_exclusion": 0.9659450698950718
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 4630,
+        "usage": {
+          "input_tokens": 1776,
+          "prefix_tokens": 62,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1776,
+        "prefix_tokens": 62,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B14",
+      "seconds": 4.677,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [
+          "kids_child",
+          "family",
+          "time_now",
+          "time_specific",
+          "quiet"
+        ],
+        "probabilities": {
+          "is_simple": 0.09541308470704804,
+          "has_location": 0.5599547356342707,
+          "conditions": {
+            "kids_infant": 0.3867656632912863,
+            "kids_child": 0.9866341254305837,
+            "family": 0.7097738574105324,
+            "pets": 0.02262759691848023,
+            "parking": 0.012194493468328365,
+            "time_now": 0.5616531990530167,
+            "time_specific": 0.9306381874078344,
+            "open_late": 0.04892629996775812,
+            "quiet": 0.6529217202325364,
+            "work_study": 0.005487774343877635,
+            "long_stay": 0.33698720285172645,
+            "group": 0.11030763629040272,
+            "date": 0.11207731554297512,
+            "budget": 0.02555915607538106,
+            "payment_card": 0.005712885808175336,
+            "food_gentle": 0.21141029998065222,
+            "drinking_chat": 0.11865021875572089,
+            "has_exclusion": 0.05077530942053064
+          }
+        },
+        "confidence": {
+          "is_simple": 0.904586915292952,
+          "action": 0.9735119703652441,
+          "strategy": 0.6921500151147255,
+          "provider": 0.9944057924245845,
+          "category": 0.8964795629062461,
+          "location_missing": 0.5599547356342707,
+          "conditions": {
+            "kids_infant": 0.6132343367087136,
+            "kids_child": 0.9866341254305837,
+            "family": 0.7097738574105324,
+            "pets": 0.9773724030815197,
+            "parking": 0.9878055065316717,
+            "time_now": 0.5616531990530167,
+            "time_specific": 0.9306381874078344,
+            "open_late": 0.9510737000322419,
+            "quiet": 0.6529217202325364,
+            "work_study": 0.9945122256561224,
+            "long_stay": 0.6630127971482735,
+            "group": 0.8896923637095973,
+            "date": 0.8879226844570249,
+            "budget": 0.9744408439246189,
+            "payment_card": 0.9942871141918247,
+            "food_gentle": 0.7885897000193478,
+            "drinking_chat": 0.8813497812442791,
+            "has_exclusion": 0.9492246905794693
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 4677,
+        "usage": {
+          "input_tokens": 1770,
+          "prefix_tokens": 56,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1770,
+        "prefix_tokens": 56,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B15",
+      "seconds": 4.203,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "time_now",
+          "time_specific",
+          "food_gentle"
+        ],
+        "probabilities": {
+          "is_simple": 0.04921841604871945,
+          "has_location": 0.774784744847363,
+          "conditions": {
+            "kids_infant": 0.0010494883775957907,
+            "kids_child": 0.001923641896561713,
+            "family": 0.006181728898500248,
+            "pets": 0.002059942839580096,
+            "parking": 0.007863669174645024,
+            "time_now": 0.8751759294633195,
+            "time_specific": 0.9754100268533105,
+            "open_late": 0.017739085942847697,
+            "quiet": 0.05804061397325435,
+            "work_study": 0.14700227755999534,
+            "long_stay": 0.38876779745977147,
+            "group": 0.03746411148601769,
+            "date": 0.01062589999840893,
+            "budget": 0.006521531515548737,
+            "payment_card": 0.003526499011276067,
+            "food_gentle": 0.542615931915406,
+            "drinking_chat": 0.00322245844580099,
+            "has_exclusion": 0.015311323596514236
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9507815839512805,
+          "action": 0.995602053304691,
+          "strategy": 0.36448104922460495,
+          "provider": 0.9979526318911146,
+          "category": 0.8149165201492837,
+          "location_missing": 0.774784744847363,
+          "conditions": {
+            "kids_infant": 0.9989505116224042,
+            "kids_child": 0.9980763581034383,
+            "family": 0.9938182711014998,
+            "pets": 0.9979400571604199,
+            "parking": 0.992136330825355,
+            "time_now": 0.8751759294633195,
+            "time_specific": 0.9754100268533105,
+            "open_late": 0.9822609140571523,
+            "quiet": 0.9419593860267457,
+            "work_study": 0.8529977224400047,
+            "long_stay": 0.6112322025402286,
+            "group": 0.9625358885139823,
+            "date": 0.9893741000015911,
+            "budget": 0.9934784684844513,
+            "payment_card": 0.9964735009887239,
+            "food_gentle": 0.542615931915406,
+            "drinking_chat": 0.9967775415541991,
+            "has_exclusion": 0.9846886764034858
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 4203,
+        "usage": {
+          "input_tokens": 1773,
+          "prefix_tokens": 59,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1773,
+        "prefix_tokens": 59,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B16",
+      "seconds": 4.96,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "google",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "time_now"
+        ],
+        "probabilities": {
+          "is_simple": 0.506507020538452,
+          "has_location": 0.7811812824904069,
+          "conditions": {
+            "kids_infant": 0.0022021445718851417,
+            "kids_child": 0.0029513351188552614,
+            "family": 0.007241520382860991,
+            "pets": 0.003015541105029203,
+            "parking": 0.004806853233995145,
+            "time_now": 0.5134537439418311,
+            "time_specific": 0.03978664299306293,
+            "open_late": 0.02799794661254667,
+            "quiet": 0.023061908977923016,
+            "work_study": 0.006170985083674655,
+            "long_stay": 0.07029244398732133,
+            "group": 0.01589420972730766,
+            "date": 0.0037122263900918194,
+            "budget": 0.019915790881028243,
+            "payment_card": 0.0040607296808128435,
+            "food_gentle": 0.3486485537785933,
+            "drinking_chat": 0.006728755726195611,
+            "has_exclusion": 0.021011430667018827
+          }
+        },
+        "confidence": {
+          "is_simple": 0.506507020538452,
+          "action": 0.9837487663671687,
+          "strategy": 0.6730785823309758,
+          "provider": 0.9405654054265654,
+          "category": 0.9620867336842668,
+          "location_missing": 0.7811812824904069,
+          "conditions": {
+            "kids_infant": 0.9977978554281148,
+            "kids_child": 0.9970486648811447,
+            "family": 0.992758479617139,
+            "pets": 0.9969844588949708,
+            "parking": 0.9951931467660049,
+            "time_now": 0.5134537439418311,
+            "time_specific": 0.9602133570069371,
+            "open_late": 0.9720020533874534,
+            "quiet": 0.976938091022077,
+            "work_study": 0.9938290149163254,
+            "long_stay": 0.9297075560126786,
+            "group": 0.9841057902726923,
+            "date": 0.9962877736099082,
+            "budget": 0.9800842091189718,
+            "payment_card": 0.9959392703191872,
+            "food_gentle": 0.6513514462214067,
+            "drinking_chat": 0.9932712442738044,
+            "has_exclusion": 0.9789885693329812
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 4960,
+        "usage": {
+          "input_tokens": 1767,
+          "prefix_tokens": 53,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1767,
+        "prefix_tokens": 53,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B17",
+      "seconds": 4.549,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "AT4",
+        "location_missing": true,
+        "conditions": [
+          "time_now",
+          "has_exclusion"
+        ],
+        "probabilities": {
+          "is_simple": 0.06180753183049461,
+          "has_location": 0.4623059413820211,
+          "conditions": {
+            "kids_infant": 0.004839146154863808,
+            "kids_child": 0.007588226441067617,
+            "family": 0.08272179537935498,
+            "pets": 0.005317918445889549,
+            "parking": 0.003102904991654847,
+            "time_now": 0.7009693841377412,
+            "time_specific": 0.03894484817082377,
+            "open_late": 0.05699254198516861,
+            "quiet": 0.23555776793280114,
+            "work_study": 0.004113028273174651,
+            "long_stay": 0.3082645918311707,
+            "group": 0.4231597274253403,
+            "date": 0.20727572584555456,
+            "budget": 0.017530415201118095,
+            "payment_card": 0.003924223826330359,
+            "food_gentle": 0.12320710058362931,
+            "drinking_chat": 0.09223222572964092,
+            "has_exclusion": 0.9869408681913774
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9381924681695054,
+          "action": 0.9871395383856887,
+          "strategy": 0.6477825766766087,
+          "provider": 0.9940688316527461,
+          "category": 0.4465966530537834,
+          "location_missing": 0.5376940586179789,
+          "conditions": {
+            "kids_infant": 0.9951608538451362,
+            "kids_child": 0.9924117735589324,
+            "family": 0.917278204620645,
+            "pets": 0.9946820815541104,
+            "parking": 0.9968970950083451,
+            "time_now": 0.7009693841377412,
+            "time_specific": 0.9610551518291762,
+            "open_late": 0.9430074580148314,
+            "quiet": 0.7644422320671989,
+            "work_study": 0.9958869717268254,
+            "long_stay": 0.6917354081688293,
+            "group": 0.5768402725746598,
+            "date": 0.7927242741544455,
+            "budget": 0.9824695847988819,
+            "payment_card": 0.9960757761736696,
+            "food_gentle": 0.8767928994163707,
+            "drinking_chat": 0.907767774270359,
+            "has_exclusion": 0.9869408681913774
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 4549,
+        "usage": {
+          "input_tokens": 1775,
+          "prefix_tokens": 61,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1775,
+        "prefix_tokens": 61,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B18",
+      "seconds": 4.202,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": true,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.9676394829467906,
+          "has_location": 0.37591789825019284,
+          "conditions": {
+            "kids_infant": 0.002479047381431952,
+            "kids_child": 0.003408587192913359,
+            "family": 0.011701457888737688,
+            "pets": 0.005180039208197542,
+            "parking": 0.012702117620253504,
+            "time_now": 0.44755294847708993,
+            "time_specific": 0.010517049140130005,
+            "open_late": 0.01137247347000621,
+            "quiet": 0.09484774892252258,
+            "work_study": 0.004316212827843289,
+            "long_stay": 0.007136466083124075,
+            "group": 0.02793681242696309,
+            "date": 0.003699224896202938,
+            "budget": 0.017234781160424536,
+            "payment_card": 0.0019309914016076046,
+            "food_gentle": 0.1810984461013807,
+            "drinking_chat": 0.13445411283879788,
+            "has_exclusion": 0.012378094072988288
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9676394829467906,
+          "action": 0.9978405949736431,
+          "strategy": 0.8816580538389656,
+          "provider": 0.9928106753150744,
+          "category": 0.7491191765209564,
+          "location_missing": 0.6240821017498072,
+          "conditions": {
+            "kids_infant": 0.9975209526185681,
+            "kids_child": 0.9965914128070866,
+            "family": 0.9882985421112623,
+            "pets": 0.9948199607918025,
+            "parking": 0.9872978823797465,
+            "time_now": 0.5524470515229101,
+            "time_specific": 0.98948295085987,
+            "open_late": 0.9886275265299937,
+            "quiet": 0.9051522510774774,
+            "work_study": 0.9956837871721567,
+            "long_stay": 0.9928635339168759,
+            "group": 0.9720631875730369,
+            "date": 0.9963007751037971,
+            "budget": 0.9827652188395755,
+            "payment_card": 0.9980690085983924,
+            "food_gentle": 0.8189015538986193,
+            "drinking_chat": 0.8655458871612021,
+            "has_exclusion": 0.9876219059270117
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 4202,
+        "usage": {
+          "input_tokens": 1765,
+          "prefix_tokens": 51,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1765,
+        "prefix_tokens": 51,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B19",
+      "seconds": 4.201,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [
+          "drinking_chat"
+        ],
+        "probabilities": {
+          "is_simple": 0.8971904810305978,
+          "has_location": 0.28581784544485034,
+          "conditions": {
+            "kids_infant": 0.0010494667294432128,
+            "kids_child": 0.0016985760192676324,
+            "family": 0.009214529125065755,
+            "pets": 0.0014102737197774129,
+            "parking": 0.0013932661617387142,
+            "time_now": 0.4580429816085554,
+            "time_specific": 0.006824131990227087,
+            "open_late": 0.05250914746171534,
+            "quiet": 0.029506306207062603,
+            "work_study": 0.004195529549069295,
+            "long_stay": 0.01845384413757622,
+            "group": 0.20775255848534227,
+            "date": 0.0052163770940008925,
+            "budget": 0.008298738005718335,
+            "payment_card": 0.00206099913496312,
+            "food_gentle": 0.010148020552284162,
+            "drinking_chat": 0.9468502194257109,
+            "has_exclusion": 0.010658724864136026
+          }
+        },
+        "confidence": {
+          "is_simple": 0.8971904810305978,
+          "action": 0.9979894055290656,
+          "strategy": 0.8738567646308647,
+          "provider": 0.9933722683624996,
+          "category": 0.9627823392902127,
+          "location_missing": 0.7141821545551497,
+          "conditions": {
+            "kids_infant": 0.9989505332705568,
+            "kids_child": 0.9983014239807324,
+            "family": 0.9907854708749343,
+            "pets": 0.9985897262802226,
+            "parking": 0.9986067338382613,
+            "time_now": 0.5419570183914446,
+            "time_specific": 0.9931758680097729,
+            "open_late": 0.9474908525382847,
+            "quiet": 0.9704936937929374,
+            "work_study": 0.9958044704509307,
+            "long_stay": 0.9815461558624238,
+            "group": 0.7922474415146578,
+            "date": 0.9947836229059991,
+            "budget": 0.9917012619942817,
+            "payment_card": 0.9979390008650368,
+            "food_gentle": 0.9898519794477159,
+            "drinking_chat": 0.9468502194257109,
+            "has_exclusion": 0.989341275135864
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 4201,
+        "usage": {
+          "input_tokens": 1764,
+          "prefix_tokens": 50,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1764,
+        "prefix_tokens": 50,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B20",
+      "seconds": 4.077,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "route",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.039588944540973496,
+          "has_location": 0.44828592260789796,
+          "conditions": {
+            "kids_infant": 0.0031758067837361686,
+            "kids_child": 0.005718109578869668,
+            "family": 0.013111999691649957,
+            "pets": 0.004501050924544756,
+            "parking": 0.0073403788147545605,
+            "time_now": 0.3941323107532603,
+            "time_specific": 0.015119946080252026,
+            "open_late": 0.025473189585733375,
+            "quiet": 0.02225921691765855,
+            "work_study": 0.005247562569717171,
+            "long_stay": 0.024823998909284144,
+            "group": 0.02721691008570336,
+            "date": 0.0033389752009276223,
+            "budget": 0.023273032541001114,
+            "payment_card": 0.0028957797841992956,
+            "food_gentle": 0.32461708244938253,
+            "drinking_chat": 0.006214592314971143,
+            "has_exclusion": 0.025070812282181273
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9604110554590265,
+          "action": 0.9882477022711991,
+          "strategy": 0.5769690675791278,
+          "provider": 0.9915892636007266,
+          "category": 0.9017335136343574,
+          "location_missing": 0.5517140773921021,
+          "conditions": {
+            "kids_infant": 0.9968241932162638,
+            "kids_child": 0.9942818904211304,
+            "family": 0.98688800030835,
+            "pets": 0.9954989490754552,
+            "parking": 0.9926596211852454,
+            "time_now": 0.6058676892467397,
+            "time_specific": 0.984880053919748,
+            "open_late": 0.9745268104142666,
+            "quiet": 0.9777407830823415,
+            "work_study": 0.9947524374302829,
+            "long_stay": 0.9751760010907159,
+            "group": 0.9727830899142966,
+            "date": 0.9966610247990724,
+            "budget": 0.9767269674589989,
+            "payment_card": 0.9971042202158007,
+            "food_gentle": 0.6753829175506174,
+            "drinking_chat": 0.9937854076850289,
+            "has_exclusion": 0.9749291877178188
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 4077,
+        "usage": {
+          "input_tokens": 1768,
+          "prefix_tokens": 54,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1768,
+        "prefix_tokens": 54,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B21",
+      "seconds": 4.149,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "route",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.05057829351009183,
+          "has_location": 0.2058009743666666,
+          "conditions": {
+            "kids_infant": 0.003816922072945924,
+            "kids_child": 0.006099676620301211,
+            "family": 0.013844934308606734,
+            "pets": 0.006663020051046955,
+            "parking": 0.12119851966265258,
+            "time_now": 0.4733732348742554,
+            "time_specific": 0.06936280802075669,
+            "open_late": 0.030627516235407447,
+            "quiet": 0.1367043414761928,
+            "work_study": 0.00531428577231008,
+            "long_stay": 0.12168752830910037,
+            "group": 0.036727032286210555,
+            "date": 0.0026975833196170953,
+            "budget": 0.0393724292581421,
+            "payment_card": 0.0035114509030061375,
+            "food_gentle": 0.4441538007992687,
+            "drinking_chat": 0.005303212359300077,
+            "has_exclusion": 0.027033802700113924
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9494217064899082,
+          "action": 0.9884824582666908,
+          "strategy": 0.5723340315496731,
+          "provider": 0.9981813800769102,
+          "category": 0.6389051841336667,
+          "location_missing": 0.7941990256333333,
+          "conditions": {
+            "kids_infant": 0.9961830779270541,
+            "kids_child": 0.9939003233796988,
+            "family": 0.9861550656913932,
+            "pets": 0.9933369799489531,
+            "parking": 0.8788014803373474,
+            "time_now": 0.5266267651257446,
+            "time_specific": 0.9306371919792433,
+            "open_late": 0.9693724837645925,
+            "quiet": 0.8632956585238072,
+            "work_study": 0.9946857142276899,
+            "long_stay": 0.8783124716908997,
+            "group": 0.9632729677137895,
+            "date": 0.9973024166803829,
+            "budget": 0.9606275707418579,
+            "payment_card": 0.9964885490969939,
+            "food_gentle": 0.5558461992007313,
+            "drinking_chat": 0.9946967876406999,
+            "has_exclusion": 0.9729661972998861
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 4149,
+        "usage": {
+          "input_tokens": 1769,
+          "prefix_tokens": 55,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1769,
+        "prefix_tokens": 55,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B22",
+      "seconds": 4.693,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "point_travel",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.4616250278831584,
+          "has_location": 0.04176773128892319,
+          "conditions": {
+            "kids_infant": 0.0030428678121337876,
+            "kids_child": 0.004969759178946244,
+            "family": 0.020097750045175222,
+            "pets": 0.002875332395573848,
+            "parking": 0.045877802105323856,
+            "time_now": 0.41585103272549706,
+            "time_specific": 0.24085909542283038,
+            "open_late": 0.026013287932055446,
+            "quiet": 0.039715989803547846,
+            "work_study": 0.004895791173965682,
+            "long_stay": 0.030052128371828468,
+            "group": 0.03184512084603486,
+            "date": 0.002858623207060174,
+            "budget": 0.0650902901518279,
+            "payment_card": 0.008149053537731026,
+            "food_gentle": 0.3816300364547951,
+            "drinking_chat": 0.005433344213684839,
+            "has_exclusion": 0.028339252757963677
+          }
+        },
+        "confidence": {
+          "is_simple": 0.5383749721168416,
+          "action": 0.9846847522701457,
+          "strategy": 0.49776456066505426,
+          "provider": 0.9741596173842824,
+          "category": 0.9653399153341878,
+          "location_missing": 0.9582322687110768,
+          "conditions": {
+            "kids_infant": 0.9969571321878662,
+            "kids_child": 0.9950302408210537,
+            "family": 0.9799022499548248,
+            "pets": 0.9971246676044262,
+            "parking": 0.9541221978946761,
+            "time_now": 0.5841489672745029,
+            "time_specific": 0.7591409045771697,
+            "open_late": 0.9739867120679445,
+            "quiet": 0.9602840101964522,
+            "work_study": 0.9951042088260343,
+            "long_stay": 0.9699478716281715,
+            "group": 0.9681548791539651,
+            "date": 0.9971413767929398,
+            "budget": 0.9349097098481721,
+            "payment_card": 0.991850946462269,
+            "food_gentle": 0.6183699635452049,
+            "drinking_chat": 0.9945666557863152,
+            "has_exclusion": 0.9716607472420363
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 4693,
+        "usage": {
+          "input_tokens": 1767,
+          "prefix_tokens": 53,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1767,
+        "prefix_tokens": 53,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B23",
+      "seconds": 3.783,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "point_travel",
+        "provider": "google",
+        "category": "AD5",
+        "location_missing": true,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.3630139233293628,
+          "has_location": 0.04896757555259436,
+          "conditions": {
+            "kids_infant": 0.004895597794143773,
+            "kids_child": 0.006487255708445915,
+            "family": 0.020613392967772853,
+            "pets": 0.004048109622216541,
+            "parking": 0.003703965158981938,
+            "time_now": 0.41225323756932397,
+            "time_specific": 0.1736970375787005,
+            "open_late": 0.009957431316036339,
+            "quiet": 0.1566910279855038,
+            "work_study": 0.006405406735825397,
+            "long_stay": 0.15880280407634476,
+            "group": 0.014822790760890544,
+            "date": 0.012209000876598129,
+            "budget": 0.008574442507371443,
+            "payment_card": 0.004055681868208335,
+            "food_gentle": 0.014344948623666545,
+            "drinking_chat": 0.0027657606931169114,
+            "has_exclusion": 0.06118802019908349
+          }
+        },
+        "confidence": {
+          "is_simple": 0.6369860766706372,
+          "action": 0.992867322731134,
+          "strategy": 0.479072923031272,
+          "provider": 0.8159167998105336,
+          "category": 0.7916865672146631,
+          "location_missing": 0.9510324244474057,
+          "conditions": {
+            "kids_infant": 0.9951044022058563,
+            "kids_child": 0.9935127442915541,
+            "family": 0.9793866070322271,
+            "pets": 0.9959518903777834,
+            "parking": 0.996296034841018,
+            "time_now": 0.587746762430676,
+            "time_specific": 0.8263029624212995,
+            "open_late": 0.9900425686839637,
+            "quiet": 0.8433089720144962,
+            "work_study": 0.9935945932641747,
+            "long_stay": 0.8411971959236553,
+            "group": 0.9851772092391095,
+            "date": 0.9877909991234018,
+            "budget": 0.9914255574926285,
+            "payment_card": 0.9959443181317916,
+            "food_gentle": 0.9856550513763335,
+            "drinking_chat": 0.997234239306883,
+            "has_exclusion": 0.9388119798009165
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3783,
+        "usage": {
+          "input_tokens": 1772,
+          "prefix_tokens": 58,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1772,
+        "prefix_tokens": 58,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B24",
+      "seconds": 3.741,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "route",
+        "provider": "google",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.036284797304509855,
+          "has_location": 0.4081419731415183,
+          "conditions": {
+            "kids_infant": 0.003031145327332537,
+            "kids_child": 0.004790066972249718,
+            "family": 0.009680395240930631,
+            "pets": 0.0065343834618293685,
+            "parking": 0.010914612984817626,
+            "time_now": 0.2954342518362185,
+            "time_specific": 0.11921736361410813,
+            "open_late": 0.07779209957492013,
+            "quiet": 0.03261540953409524,
+            "work_study": 0.016448895928897495,
+            "long_stay": 0.1016912129772508,
+            "group": 0.020016627265361887,
+            "date": 0.005101406127878135,
+            "budget": 0.030858459705544065,
+            "payment_card": 0.011533255686478559,
+            "food_gentle": 0.3158790264943642,
+            "drinking_chat": 0.011176503288025202,
+            "has_exclusion": 0.04519630147182968
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9637152026954902,
+          "action": 0.9800430499777688,
+          "strategy": 0.5514441995829309,
+          "provider": 0.8326643750367898,
+          "category": 0.8900701573315336,
+          "location_missing": 0.5918580268584817,
+          "conditions": {
+            "kids_infant": 0.9969688546726675,
+            "kids_child": 0.9952099330277503,
+            "family": 0.9903196047590693,
+            "pets": 0.9934656165381707,
+            "parking": 0.9890853870151823,
+            "time_now": 0.7045657481637815,
+            "time_specific": 0.8807826363858918,
+            "open_late": 0.9222079004250798,
+            "quiet": 0.9673845904659047,
+            "work_study": 0.9835511040711025,
+            "long_stay": 0.8983087870227492,
+            "group": 0.9799833727346381,
+            "date": 0.9948985938721219,
+            "budget": 0.969141540294456,
+            "payment_card": 0.9884667443135214,
+            "food_gentle": 0.6841209735056357,
+            "drinking_chat": 0.9888234967119748,
+            "has_exclusion": 0.9548036985281703
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3741,
+        "usage": {
+          "input_tokens": 1771,
+          "prefix_tokens": 57,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1771,
+        "prefix_tokens": 57,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B25",
+      "seconds": 3.696,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": true,
+        "conditions": [
+          "food_gentle"
+        ],
+        "probabilities": {
+          "is_simple": 0.6250309489655449,
+          "has_location": 0.28360915128064335,
+          "conditions": {
+            "kids_infant": 0.003128408159163674,
+            "kids_child": 0.005515165143184203,
+            "family": 0.024223811912741915,
+            "pets": 0.13833125048503606,
+            "parking": 0.0035925719133347587,
+            "time_now": 0.49401728276084966,
+            "time_specific": 0.031676381604598264,
+            "open_late": 0.06003057981644597,
+            "quiet": 0.05998642535155607,
+            "work_study": 0.0037268960020054526,
+            "long_stay": 0.06325924695054543,
+            "group": 0.026834072932471392,
+            "date": 0.006209292470005471,
+            "budget": 0.048292590125934585,
+            "payment_card": 0.007550142085698396,
+            "food_gentle": 0.7270001732739436,
+            "drinking_chat": 0.0704890935042292,
+            "has_exclusion": 0.10343565396086862
+          }
+        },
+        "confidence": {
+          "is_simple": 0.6250309489655449,
+          "action": 0.9927361342369703,
+          "strategy": 0.6738275250697927,
+          "provider": 0.9901654169979025,
+          "category": 0.9617167829277042,
+          "location_missing": 0.7163908487193567,
+          "conditions": {
+            "kids_infant": 0.9968715918408363,
+            "kids_child": 0.9944848348568158,
+            "family": 0.9757761880872581,
+            "pets": 0.861668749514964,
+            "parking": 0.9964074280866653,
+            "time_now": 0.5059827172391503,
+            "time_specific": 0.9683236183954017,
+            "open_late": 0.939969420183554,
+            "quiet": 0.9400135746484439,
+            "work_study": 0.9962731039979945,
+            "long_stay": 0.9367407530494546,
+            "group": 0.9731659270675286,
+            "date": 0.9937907075299945,
+            "budget": 0.9517074098740654,
+            "payment_card": 0.9924498579143016,
+            "food_gentle": 0.7270001732739436,
+            "drinking_chat": 0.9295109064957708,
+            "has_exclusion": 0.8965643460391314
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3696,
+        "usage": {
+          "input_tokens": 1769,
+          "prefix_tokens": 55,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1769,
+        "prefix_tokens": 55,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B26",
+      "seconds": 3.712,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "google",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "time_now",
+          "drinking_chat"
+        ],
+        "probabilities": {
+          "is_simple": 0.899828502316481,
+          "has_location": 0.755186469259076,
+          "conditions": {
+            "kids_infant": 0.002218704858257713,
+            "kids_child": 0.0043536319074358905,
+            "family": 0.014580796577432865,
+            "pets": 0.0031270863604921854,
+            "parking": 0.003855318092259117,
+            "time_now": 0.8364532800477087,
+            "time_specific": 0.09928186013852966,
+            "open_late": 0.13268653851829268,
+            "quiet": 0.0990512317033466,
+            "work_study": 0.007455478708543811,
+            "long_stay": 0.09166101112144917,
+            "group": 0.18188526754406337,
+            "date": 0.004754124431958321,
+            "budget": 0.03395182718447349,
+            "payment_card": 0.010527208231088232,
+            "food_gentle": 0.18195264713403547,
+            "drinking_chat": 0.6190929232118183,
+            "has_exclusion": 0.030340996031839387
+          }
+        },
+        "confidence": {
+          "is_simple": 0.899828502316481,
+          "action": 0.987521297817252,
+          "strategy": 0.5656541430272196,
+          "provider": 0.9553546882397541,
+          "category": 0.9519048772776749,
+          "location_missing": 0.755186469259076,
+          "conditions": {
+            "kids_infant": 0.9977812951417423,
+            "kids_child": 0.9956463680925641,
+            "family": 0.9854192034225672,
+            "pets": 0.9968729136395078,
+            "parking": 0.9961446819077409,
+            "time_now": 0.8364532800477087,
+            "time_specific": 0.9007181398614703,
+            "open_late": 0.8673134614817073,
+            "quiet": 0.9009487682966534,
+            "work_study": 0.9925445212914562,
+            "long_stay": 0.9083389888785508,
+            "group": 0.8181147324559366,
+            "date": 0.9952458755680417,
+            "budget": 0.9660481728155265,
+            "payment_card": 0.9894727917689118,
+            "food_gentle": 0.8180473528659645,
+            "drinking_chat": 0.6190929232118183,
+            "has_exclusion": 0.9696590039681606
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3712,
+        "usage": {
+          "input_tokens": 1769,
+          "prefix_tokens": 55,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1769,
+        "prefix_tokens": 55,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B27",
+      "seconds": 3.708,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "point_travel",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [
+          "time_now",
+          "quiet"
+        ],
+        "probabilities": {
+          "is_simple": 0.09193998838210016,
+          "has_location": 0.9079564566760959,
+          "conditions": {
+            "kids_infant": 0.004207021201871702,
+            "kids_child": 0.006306555722486222,
+            "family": 0.009848876639593527,
+            "pets": 0.008772031253105298,
+            "parking": 0.002978507361769836,
+            "time_now": 0.662424846577618,
+            "time_specific": 0.10218089459885223,
+            "open_late": 0.035208034097199616,
+            "quiet": 0.9892191852075664,
+            "work_study": 0.008368446318726566,
+            "long_stay": 0.09728570029714236,
+            "group": 0.0217399697360669,
+            "date": 0.0029160458614228865,
+            "budget": 0.01743051951301825,
+            "payment_card": 0.005134674720963004,
+            "food_gentle": 0.20438187455655168,
+            "drinking_chat": 0.11583098845129744,
+            "has_exclusion": 0.04361650123601298
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9080600116178998,
+          "action": 0.9936759452825447,
+          "strategy": 0.4914708134853962,
+          "provider": 0.994866871513488,
+          "category": 0.8929307797021951,
+          "location_missing": 0.9079564566760959,
+          "conditions": {
+            "kids_infant": 0.9957929787981283,
+            "kids_child": 0.9936934442775138,
+            "family": 0.9901511233604064,
+            "pets": 0.9912279687468947,
+            "parking": 0.9970214926382301,
+            "time_now": 0.662424846577618,
+            "time_specific": 0.8978191054011477,
+            "open_late": 0.9647919659028004,
+            "quiet": 0.9892191852075664,
+            "work_study": 0.9916315536812734,
+            "long_stay": 0.9027142997028577,
+            "group": 0.978260030263933,
+            "date": 0.9970839541385771,
+            "budget": 0.9825694804869818,
+            "payment_card": 0.994865325279037,
+            "food_gentle": 0.7956181254434483,
+            "drinking_chat": 0.8841690115487025,
+            "has_exclusion": 0.956383498763987
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3708,
+        "usage": {
+          "input_tokens": 1775,
+          "prefix_tokens": 61,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1775,
+        "prefix_tokens": 61,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B28",
+      "seconds": 3.748,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "food_gentle"
+        ],
+        "probabilities": {
+          "is_simple": 0.9137337705953362,
+          "has_location": 0.7717338603790097,
+          "conditions": {
+            "kids_infant": 0.003017876059868611,
+            "kids_child": 0.007185300570805603,
+            "family": 0.04390279177682896,
+            "pets": 0.002629078888540853,
+            "parking": 0.003756064203839844,
+            "time_now": 0.46122178171341555,
+            "time_specific": 0.06445222436184958,
+            "open_late": 0.02726112499155796,
+            "quiet": 0.23306116740399938,
+            "work_study": 0.011625005459004996,
+            "long_stay": 0.10406363521496671,
+            "group": 0.05177129186402924,
+            "date": 0.003252247573183968,
+            "budget": 0.16888297132694086,
+            "payment_card": 0.009590302953128842,
+            "food_gentle": 0.901266705725187,
+            "drinking_chat": 0.004046084794914709,
+            "has_exclusion": 0.015509351021245135
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9137337705953362,
+          "action": 0.9950483877247556,
+          "strategy": 0.5622641994371709,
+          "provider": 0.9929044469710534,
+          "category": 0.8475120699814183,
+          "location_missing": 0.7717338603790097,
+          "conditions": {
+            "kids_infant": 0.9969821239401314,
+            "kids_child": 0.9928146994291944,
+            "family": 0.956097208223171,
+            "pets": 0.9973709211114592,
+            "parking": 0.9962439357961601,
+            "time_now": 0.5387782182865845,
+            "time_specific": 0.9355477756381504,
+            "open_late": 0.972738875008442,
+            "quiet": 0.7669388325960006,
+            "work_study": 0.988374994540995,
+            "long_stay": 0.8959363647850332,
+            "group": 0.9482287081359707,
+            "date": 0.996747752426816,
+            "budget": 0.8311170286730591,
+            "payment_card": 0.9904096970468712,
+            "food_gentle": 0.901266705725187,
+            "drinking_chat": 0.9959539152050852,
+            "has_exclusion": 0.9844906489787548
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3748,
+        "usage": {
+          "input_tokens": 1773,
+          "prefix_tokens": 59,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1773,
+        "prefix_tokens": 59,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B29",
+      "seconds": 3.862,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "OTHER",
+        "location_missing": false,
+        "conditions": [
+          "kids_infant",
+          "kids_child",
+          "family",
+          "time_now",
+          "long_stay"
+        ],
+        "probabilities": {
+          "is_simple": 0.09791709163998447,
+          "has_location": 0.5101524502159772,
+          "conditions": {
+            "kids_infant": 0.767517760168774,
+            "kids_child": 0.9748217649712908,
+            "family": 0.9913409227468143,
+            "pets": 0.006329930558921856,
+            "parking": 0.020083527846883272,
+            "time_now": 0.7080529743981308,
+            "time_specific": 0.3191358814056769,
+            "open_late": 0.036035334246361406,
+            "quiet": 0.28593048805062515,
+            "work_study": 0.011076449607321551,
+            "long_stay": 0.9394959816959081,
+            "group": 0.3166222195553424,
+            "date": 0.008947958071012287,
+            "budget": 0.01926846058174365,
+            "payment_card": 0.005565121566219197,
+            "food_gentle": 0.4886971447654832,
+            "drinking_chat": 0.009071867018741337,
+            "has_exclusion": 0.02539122625156783
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9020829083600155,
+          "action": 0.9939036242378225,
+          "strategy": 0.5253907873795214,
+          "provider": 0.9961124051192353,
+          "category": 0.6107324303715477,
+          "location_missing": 0.5101524502159772,
+          "conditions": {
+            "kids_infant": 0.767517760168774,
+            "kids_child": 0.9748217649712908,
+            "family": 0.9913409227468143,
+            "pets": 0.9936700694410782,
+            "parking": 0.9799164721531167,
+            "time_now": 0.7080529743981308,
+            "time_specific": 0.6808641185943232,
+            "open_late": 0.9639646657536386,
+            "quiet": 0.7140695119493748,
+            "work_study": 0.9889235503926784,
+            "long_stay": 0.9394959816959081,
+            "group": 0.6833777804446576,
+            "date": 0.9910520419289877,
+            "budget": 0.9807315394182563,
+            "payment_card": 0.9944348784337808,
+            "food_gentle": 0.5113028552345168,
+            "drinking_chat": 0.9909281329812587,
+            "has_exclusion": 0.9746087737484321
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3862,
+        "usage": {
+          "input_tokens": 1780,
+          "prefix_tokens": 66,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1780,
+        "prefix_tokens": 66,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B30",
+      "seconds": 3.852,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [
+          "family",
+          "group"
+        ],
+        "probabilities": {
+          "is_simple": 0.44585034706856763,
+          "has_location": 0.3074552855663818,
+          "conditions": {
+            "kids_infant": 0.20720511117804755,
+            "kids_child": 0.34615015389996473,
+            "family": 0.9905867784932939,
+            "pets": 0.019414518753514992,
+            "parking": 0.006371710860286414,
+            "time_now": 0.4488875452495956,
+            "time_specific": 0.031173218552244728,
+            "open_late": 0.026257028390859156,
+            "quiet": 0.011754910904581953,
+            "work_study": 0.006528783036860426,
+            "long_stay": 0.06725024132648172,
+            "group": 0.5702454512947357,
+            "date": 0.02058299528935983,
+            "budget": 0.09264919415556999,
+            "payment_card": 0.004368174303554797,
+            "food_gentle": 0.40760171574185916,
+            "drinking_chat": 0.007352912414151251,
+            "has_exclusion": 0.03328378074006008
+          }
+        },
+        "confidence": {
+          "is_simple": 0.5541496529314324,
+          "action": 0.993055294681495,
+          "strategy": 0.7939169253417687,
+          "provider": 0.8776101345769945,
+          "category": 0.8394562028167308,
+          "location_missing": 0.6925447144336182,
+          "conditions": {
+            "kids_infant": 0.7927948888219525,
+            "kids_child": 0.6538498461000353,
+            "family": 0.9905867784932939,
+            "pets": 0.980585481246485,
+            "parking": 0.9936282891397136,
+            "time_now": 0.5511124547504044,
+            "time_specific": 0.9688267814477552,
+            "open_late": 0.9737429716091408,
+            "quiet": 0.9882450890954181,
+            "work_study": 0.9934712169631396,
+            "long_stay": 0.9327497586735183,
+            "group": 0.5702454512947357,
+            "date": 0.9794170047106402,
+            "budget": 0.90735080584443,
+            "payment_card": 0.9956318256964451,
+            "food_gentle": 0.5923982842581408,
+            "drinking_chat": 0.9926470875858487,
+            "has_exclusion": 0.9667162192599399
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3852,
+        "usage": {
+          "input_tokens": 1772,
+          "prefix_tokens": 58,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1772,
+        "prefix_tokens": 58,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B31",
+      "seconds": 3.868,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "AD5",
+        "location_missing": true,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.3833285540787738,
+          "has_location": 0.2053404259917405,
+          "conditions": {
+            "kids_infant": 0.03882095634251023,
+            "kids_child": 0.035988101982185036,
+            "family": 0.05066247975475428,
+            "pets": 0.06274875304050394,
+            "parking": 0.25098813652099905,
+            "time_now": 0.30277856785200447,
+            "time_specific": 0.024513620872825503,
+            "open_late": 0.1417484370858452,
+            "quiet": 0.2045009766072319,
+            "work_study": 0.05266592773427397,
+            "long_stay": 0.11712478120608062,
+            "group": 0.10816326568729467,
+            "date": 0.018023443496649662,
+            "budget": 0.13122443091504016,
+            "payment_card": 0.012056008391890735,
+            "food_gentle": 0.07353386135565364,
+            "drinking_chat": 0.06544737305797507,
+            "has_exclusion": 0.08086820264219434
+          }
+        },
+        "confidence": {
+          "is_simple": 0.6166714459212261,
+          "action": 0.9767161221308894,
+          "strategy": 0.6389678480538391,
+          "provider": 0.7842493104482617,
+          "category": 0.4659497404717353,
+          "location_missing": 0.7946595740082595,
+          "conditions": {
+            "kids_infant": 0.9611790436574897,
+            "kids_child": 0.964011898017815,
+            "family": 0.9493375202452458,
+            "pets": 0.937251246959496,
+            "parking": 0.749011863479001,
+            "time_now": 0.6972214321479955,
+            "time_specific": 0.9754863791271745,
+            "open_late": 0.8582515629141548,
+            "quiet": 0.7954990233927681,
+            "work_study": 0.9473340722657261,
+            "long_stay": 0.8828752187939194,
+            "group": 0.8918367343127054,
+            "date": 0.9819765565033504,
+            "budget": 0.8687755690849599,
+            "payment_card": 0.9879439916081093,
+            "food_gentle": 0.9264661386443463,
+            "drinking_chat": 0.9345526269420249,
+            "has_exclusion": 0.9191317973578057
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3868,
+        "usage": {
+          "input_tokens": 1775,
+          "prefix_tokens": 61,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1775,
+        "prefix_tokens": 61,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B32",
+      "seconds": 3.87,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": true,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.8779031218739703,
+          "has_location": 0.428833828310768,
+          "conditions": {
+            "kids_infant": 0.004241067265239843,
+            "kids_child": 0.004954249107077724,
+            "family": 0.01536033935742782,
+            "pets": 0.012843677717447351,
+            "parking": 0.13002803135742336,
+            "time_now": 0.4970491475244804,
+            "time_specific": 0.017724836906724904,
+            "open_late": 0.13766251263583315,
+            "quiet": 0.22671305011646042,
+            "work_study": 0.11597789730018616,
+            "long_stay": 0.026691381604648436,
+            "group": 0.1917420056145635,
+            "date": 0.007254839254093067,
+            "budget": 0.034178005450579765,
+            "payment_card": 0.012091606275903975,
+            "food_gentle": 0.12313166453973769,
+            "drinking_chat": 0.1379716040046519,
+            "has_exclusion": 0.020023065461270237
+          }
+        },
+        "confidence": {
+          "is_simple": 0.8779031218739703,
+          "action": 0.9931641638606348,
+          "strategy": 0.9010172168076804,
+          "provider": 0.9150500639247436,
+          "category": 0.6726531798377382,
+          "location_missing": 0.571166171689232,
+          "conditions": {
+            "kids_infant": 0.9957589327347601,
+            "kids_child": 0.9950457508929222,
+            "family": 0.9846396606425721,
+            "pets": 0.9871563222825527,
+            "parking": 0.8699719686425766,
+            "time_now": 0.5029508524755196,
+            "time_specific": 0.9822751630932751,
+            "open_late": 0.8623374873641668,
+            "quiet": 0.7732869498835395,
+            "work_study": 0.8840221026998138,
+            "long_stay": 0.9733086183953515,
+            "group": 0.8082579943854364,
+            "date": 0.9927451607459069,
+            "budget": 0.9658219945494202,
+            "payment_card": 0.987908393724096,
+            "food_gentle": 0.8768683354602623,
+            "drinking_chat": 0.8620283959953481,
+            "has_exclusion": 0.9799769345387298
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3870,
+        "usage": {
+          "input_tokens": 1764,
+          "prefix_tokens": 50,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1764,
+        "prefix_tokens": 50,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B33",
+      "seconds": 3.872,
+      "ans": {
+        "is_simple": false,
+        "action": "refine",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": true,
+        "conditions": [
+          "has_exclusion"
+        ],
+        "probabilities": {
+          "is_simple": 0.07154185608274838,
+          "has_location": 0.21883378173951404,
+          "conditions": {
+            "kids_infant": 0.003402161472749031,
+            "kids_child": 0.005573926569374303,
+            "family": 0.01262412813281378,
+            "pets": 0.00700429686813268,
+            "parking": 0.0030746710407232995,
+            "time_now": 0.37561041212183593,
+            "time_specific": 0.02226681938908283,
+            "open_late": 0.025750514913508833,
+            "quiet": 0.11848777492960685,
+            "work_study": 0.005903325932680071,
+            "long_stay": 0.02906651943557439,
+            "group": 0.04145787391828443,
+            "date": 0.0035205573985152235,
+            "budget": 0.02009759603521037,
+            "payment_card": 0.00501061824840524,
+            "food_gentle": 0.15928732907513846,
+            "drinking_chat": 0.3331279418166628,
+            "has_exclusion": 0.7483784737465081
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9284581439172517,
+          "action": 0.9978898519576606,
+          "strategy": 0.935482127877161,
+          "provider": 0.9502350729613492,
+          "category": 0.9146360114204503,
+          "location_missing": 0.7811662182604859,
+          "conditions": {
+            "kids_infant": 0.9965978385272509,
+            "kids_child": 0.9944260734306257,
+            "family": 0.9873758718671862,
+            "pets": 0.9929957031318674,
+            "parking": 0.9969253289592767,
+            "time_now": 0.624389587878164,
+            "time_specific": 0.9777331806109172,
+            "open_late": 0.9742494850864911,
+            "quiet": 0.8815122250703932,
+            "work_study": 0.9940966740673199,
+            "long_stay": 0.9709334805644256,
+            "group": 0.9585421260817155,
+            "date": 0.9964794426014848,
+            "budget": 0.9799024039647897,
+            "payment_card": 0.9949893817515948,
+            "food_gentle": 0.8407126709248616,
+            "drinking_chat": 0.6668720581833372,
+            "has_exclusion": 0.7483784737465081
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3872,
+        "usage": {
+          "input_tokens": 1764,
+          "prefix_tokens": 50,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1764,
+        "prefix_tokens": 50,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B34",
+      "seconds": 3.866,
+      "ans": {
+        "is_simple": false,
+        "action": "refine",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "AT4",
+        "location_missing": false,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.054818050947732455,
+          "has_location": 0.7376105909717748,
+          "conditions": {
+            "kids_infant": 0.005357210419563055,
+            "kids_child": 0.006068297676721982,
+            "family": 0.01244477936160147,
+            "pets": 0.012063795946782472,
+            "parking": 0.015604812618686724,
+            "time_now": 0.3948465548955922,
+            "time_specific": 0.022114009162785643,
+            "open_late": 0.042865071791239835,
+            "quiet": 0.041170157192273044,
+            "work_study": 0.03303465249862745,
+            "long_stay": 0.008341985625864934,
+            "group": 0.0489267756765511,
+            "date": 0.020836152384942606,
+            "budget": 0.01316123063827297,
+            "payment_card": 0.005783741419525326,
+            "food_gentle": 0.02746958819618751,
+            "drinking_chat": 0.08153439617637809,
+            "has_exclusion": 0.03265530148461013
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9451819490522675,
+          "action": 0.9296772382508927,
+          "strategy": 0.8274474413366459,
+          "provider": 0.9195164277241354,
+          "category": 0.517827249091284,
+          "location_missing": 0.7376105909717748,
+          "conditions": {
+            "kids_infant": 0.994642789580437,
+            "kids_child": 0.993931702323278,
+            "family": 0.9875552206383985,
+            "pets": 0.9879362040532176,
+            "parking": 0.9843951873813133,
+            "time_now": 0.6051534451044078,
+            "time_specific": 0.9778859908372144,
+            "open_late": 0.9571349282087601,
+            "quiet": 0.958829842807727,
+            "work_study": 0.9669653475013725,
+            "long_stay": 0.991658014374135,
+            "group": 0.9510732243234489,
+            "date": 0.9791638476150574,
+            "budget": 0.986838769361727,
+            "payment_card": 0.9942162585804747,
+            "food_gentle": 0.9725304118038125,
+            "drinking_chat": 0.9184656038236219,
+            "has_exclusion": 0.9673446985153898
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3866,
+        "usage": {
+          "input_tokens": 1765,
+          "prefix_tokens": 51,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1765,
+        "prefix_tokens": 51,
+        "hypotheses": 53
+      }
+    },
+    {
+      "id": "B35",
+      "seconds": 3.878,
+      "ans": {
+        "is_simple": false,
+        "action": "refine",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "AT4",
+        "location_missing": true,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.014406201507307167,
+          "has_location": 0.31146123566971606,
+          "conditions": {
+            "kids_infant": 0.0033526322244081513,
+            "kids_child": 0.005852023183105509,
+            "family": 0.007423415029206366,
+            "pets": 0.003976269585160888,
+            "parking": 0.017496640280906136,
+            "time_now": 0.2572454031931058,
+            "time_specific": 0.021961258242630254,
+            "open_late": 0.02441117571213745,
+            "quiet": 0.07551421317303991,
+            "work_study": 0.011035390875251566,
+            "long_stay": 0.004941378545671201,
+            "group": 0.01612536978695135,
+            "date": 0.003763811872802311,
+            "budget": 0.021551471300423813,
+            "payment_card": 0.003711942955040458,
+            "food_gentle": 0.012705520498863143,
+            "drinking_chat": 0.008869652109311418,
+            "has_exclusion": 0.38301374560536955
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9855937984926928,
+          "action": 0.9982611429484284,
+          "strategy": 0.5115378049330268,
+          "provider": 0.966724867639765,
+          "category": 0.4465376291519587,
+          "location_missing": 0.6885387643302839,
+          "conditions": {
+            "kids_infant": 0.9966473677755918,
+            "kids_child": 0.9941479768168945,
+            "family": 0.9925765849707936,
+            "pets": 0.9960237304148392,
+            "parking": 0.9825033597190939,
+            "time_now": 0.7427545968068943,
+            "time_specific": 0.9780387417573697,
+            "open_late": 0.9755888242878625,
+            "quiet": 0.92448578682696,
+            "work_study": 0.9889646091247485,
+            "long_stay": 0.9950586214543288,
+            "group": 0.9838746302130487,
+            "date": 0.9962361881271977,
+            "budget": 0.9784485286995762,
+            "payment_card": 0.9962880570449596,
+            "food_gentle": 0.9872944795011369,
+            "drinking_chat": 0.9911303478906885,
+            "has_exclusion": 0.6169862543946305
+          }
+        },
+        "backend": "openjev",
+        "model": "openjev-4b-v5-f16",
+        "ms": 3878,
+        "usage": {
+          "input_tokens": 1766,
+          "prefix_tokens": 52,
+          "hypotheses": 53
+        }
+      },
+      "model": "openjev-4b-v5-f16",
+      "usage": {
+        "input_tokens": 1766,
+        "prefix_tokens": 52,
+        "hypotheses": 53
+      }
+    }
+  ]
+}

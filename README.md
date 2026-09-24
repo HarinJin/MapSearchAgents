@@ -163,7 +163,7 @@ Around them:
 - `POST /api/client-report` — the screen's self-check results, appended to `.cache/client-reports/`.
 - Every result set is auto-fixed and validated with the same rules as `scripts/validate-page-data.js` before it is sent; the outcome is in `meta.validation`.
 
-Every judgment is a headless `claude -p` call on sonnet with tools off (`scripts/utils/claude-cli.js`); a fast decision layer (`scripts/decision/`, sonnet by default, Jev via OpenRouter behind `DECISION_BACKEND=jev`) runs next to the translator and asks for the location instead of inventing one. A message either triggers a new `run-search.js` search or refines the previous result set with zero extra API calls. Review enrichment never runs during a search turn; Google text search is metered against a daily cap (30 calls). The server listens on `127.0.0.1` only; set `HOST=0.0.0.0` to reach it from another device on the LAN.
+Every judgment is a headless `claude -p` call on sonnet with tools off (`scripts/utils/claude-cli.js`); a fast decision layer (`scripts/decision/`, sonnet by default, Jev via OpenRouter behind `DECISION_BACKEND=jev`, or the open replica on this Mac behind `DECISION_BACKEND=openjev` with `node scripts/decision/openjev-local.mjs` running) runs next to the translator and asks for the location instead of inventing one. A message either triggers a new `run-search.js` search or refines the previous result set with zero extra API calls. Review enrichment never runs during a search turn; Google text search is metered against a daily cap (30 calls). The server listens on `127.0.0.1` only; set `HOST=0.0.0.0` to reach it from another device on the LAN.
 
 ### CLI Scripts (Direct)
 

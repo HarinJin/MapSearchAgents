@@ -3,8 +3,11 @@
 // the app calls (scripts/decision/index.mjs).
 // Usage: BACKEND=claude CONC=3 node scripts/eval/decision-bench.mjs
 //        BACKEND=jev CONC=1 OUT=result.json node scripts/eval/decision-bench.mjs
-// Env: BACKEND (claude|jev, default claude), MODEL, EFFORT (claude only),
-//      CONC (parallel calls, default 3), LIMIT (first N items), OUT (raw results path)
+//        BACKEND=openjev CONC=1 node scripts/eval/decision-bench.mjs   (openjev-local.mjs running)
+// Env: BACKEND (claude|jev|openjev, default claude), MODEL, EFFORT (claude only),
+//      CONC (parallel calls, default 3), LIMIT (first N items), OUT (raw results path),
+//      NARROW=1 (jev/openjev: ask only action/strategy/provider/category/has_location —
+//      for timing; is_simple and conditions then score as misses)
 import 'dotenv/config';
 import { readFileSync, writeFileSync } from 'fs';
 import { decide } from '../decision/index.mjs';
@@ -15,7 +18,12 @@ const bench = JSON.parse(readFileSync(`${ROOT}/docs/model-exploration/decision-b
 const BACKEND = process.env.BACKEND || 'claude';
 const CONC = Number(process.env.CONC || 3);
 const items = process.env.LIMIT ? bench.items.slice(0, Number(process.env.LIMIT)) : bench.items;
-const opts = { backend: BACKEND, ...(process.env.MODEL ? { model: process.env.MODEL } : {}), ...(process.env.EFFORT ? { effort: process.env.EFFORT } : {}) };
+const opts = {
+  backend: BACKEND,
+  ...(process.env.MODEL ? { model: process.env.MODEL } : {}),
+  ...(process.env.EFFORT ? { effort: process.env.EFFORT } : {}),
+  ...(process.env.NARROW ? { narrow: true } : {})
+};
 
 async function one(it) {
   const t = Date.now();
