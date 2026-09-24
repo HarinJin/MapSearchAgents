@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* shadcn/ui 기본 변수 자리. shadcn CLI(new-york, neutral)가 이 파일을 채운다.
+   애플 HIG 토큰 연결은 토큰장인(fe-tokens)이 src/tokens/tokens.ts에서 생성한 값으로 덮어쓴다. */
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
