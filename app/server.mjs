@@ -40,7 +40,7 @@ import { decide } from '../scripts/decision/index.mjs';
 import { CONDITION_LABELS_KO } from '../scripts/decision/questions.mjs';
 import { TurnRegistry } from './turn-events.mjs';
 import { recommend } from './recommender.mjs';
-import { buildEcho, CATEGORY_WORDS } from './echo.mjs';
+import { buildEcho, CATEGORY_WORDS, PLACE_STOPWORDS } from './echo.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -550,34 +550,49 @@ async function translate(message, session, { clientLocation = null, signal } = {
 
 // ---------------------------------------------------------------------------
 // Location guard — the translator must not invent a search center (it used
-// to fill 강남역). Rules, per endpoint:
-//  - vague, personal or generic places ("근처", "숙소", "집", "공원") are unknown;
-//  - a Hangul name counts only when it traces back to the user's words or the
-//    previous search, allowing the user's short form ("홍대" → "홍대입구역");
-//  - a Latin/transliterated name can't be string-checked, so it counts unless
-//    the decision layer said the location is missing;
-//  - for a single-location search, the decision layer seeing a real place
-//    vouches for a renamed Hangul name; a route has two endpoints, so it can't;
-//  - coordinates only come from the browser (this turn's clientLocation, or
-//    the previous turn's "내 위치"); translator-made lat/lng are dropped.
+// to fill 강남역). Each endpoint is classified:
+//  - deictic ("내 위치", "여기", "근처", empty): the browser location may stand in;
+//  - personal or generic ("숙소", "우리 집", "회사 앞", "공원"): unknown, ask;
+//  - grounded: traces back to the user's words or the previous search,
+//    allowing the user's short form of a station/district ("홍대" → "홍대입구역");
+//  - latin: can't be string-checked, so it counts unless the decision layer
+//    said the location is missing;
+//  - ungrounded Hangul: ask — except a single-location search the decision
+//    layer saw a real place in (the translator renamed it). A route has two
+//    endpoints, so the decision can't vouch for either.
+// Coordinates only come from the browser (this turn's clientLocation, or the
+// previous turn's "내 위치"); translator-made lat/lng are dropped.
 // ---------------------------------------------------------------------------
 const PLACE_SUFFIX = /(역|동|구|시|군|읍|면|점|입구|사거리)$/;
+// Endings a station/district name gets when a short form is expanded.
+const EXPANDED_PLACE_SUFFIX = /(역|동|구|시|군|읍|면|입구|사거리|거리|로|길|가)$/;
 const PARTICLE_SUFFIX = /(?:에서|에게|까지|부터|으로|로|에|의|쪽|근처|주변|은|는|이|가|을|를|도|만)$/;
-const UNLOCATABLE_PLACE = /^(?:(?:우리|내|제|저희)?(?:위치|숙소|집|회사|사무실|직장|호텔|학교|본가|동네)|현재위치|현위치|여기|거기|저기|이근처|근처|주변|내주변|지금있는곳)?$/;
+const RELATION_WORD = /^(?:앞|뒤|옆|근처|주변|쪽|부근|인근|건너편|맞은편|사이|방향|일대|우리|내|제|저희|나의|저의)$/;
+const DEICTIC_PLACE = /^(?:내위치|현재위치|현위치|여기|이근처|근처|주변|내주변|내근처|지금있는곳|이쪽|이동네)$/;
+const PERSONAL_PLACE = /^(?:우리|내|제|저희)?(?:숙소|집|회사|사무실|직장|호텔|학교|본가|동네)$/;
 const CATEGORY_ONLY_PLACE = new RegExp(`^(?:${CATEGORY_WORDS})$`);
 const GENERIC_WORD = new RegExp(`^(?:${CATEGORY_WORDS}|추천|근처|주변|찾아줘|알려줘|좋은|괜찮은|가까운)$`);
 const USER_LOCATION_NAME = '내 위치';
 
+// Rough outline, tighter than a bounding box: the box would take Fukuoka,
+// Kitakyushu and Tsushima for Korea.
 function isInKorea({ lat, lng }) {
-  return lat >= 33 && lat <= 38.9 && lng >= 124.5 && lng <= 132;
+  if (lat >= 33.0 && lat <= 33.6 && lng >= 126.0 && lng <= 127.0) return true; // Jeju
+  if (lat >= 37.2 && lat <= 37.6 && lng >= 130.7 && lng <= 132.0) return true; // Ulleungdo, Dokdo
+  if (lat < 34.0 || lat > 38.9 || lng < 124.5 || lng > 130.0) return false;
+  if (lat < 35.0 && lng > 128.9) return false; // Tsushima and the strait
+  return true;
 }
 
+// Words the user wrote that can stand for a place (both "종로" and a
+// particle-stripped "광교에서" → "광교"); everyday words don't count.
 function userTokens(sources) {
   const tokens = [];
   for (const src of sources) {
     for (const raw of String(src || '').split(/[\s,.!?()·/:]+/)) {
-      const token = raw.replace(PARTICLE_SUFFIX, '').toLowerCase();
-      if (token.length >= 2 && !GENERIC_WORD.test(token)) tokens.push(token);
+      for (const token of new Set([raw.toLowerCase(), raw.replace(PARTICLE_SUFFIX, '').toLowerCase()])) {
+        if (token.length >= 2 && !GENERIC_WORD.test(token) && !PLACE_STOPWORDS.has(token)) tokens.push(token);
+      }
     }
   }
   return tokens;
@@ -590,17 +605,24 @@ function placeNameGrounded(name, sources) {
     const t = token.toLowerCase();
     const variants = [t, t.replace(PLACE_SUFFIX, '')].filter((v) => v.length >= 2);
     if (variants.some((v) => haystack.includes(v))) return true;
-    // The user's short form starts the official name: "홍대" → "홍대입구역".
-    return shortForms.some((u) => t.startsWith(u));
+    // A short form expanded into a station/district name: "홍대" → "홍대입구역".
+    return EXPANDED_PLACE_SUFFIX.test(t) && shortForms.some((u) => t.length > u.length && t.startsWith(u));
   });
 }
 
-/** @returns {'unknown'|'grounded'|'latin'|'ungrounded'} */
+/** @returns {'deictic'|'personal'|'grounded'|'latin'|'ungrounded'} */
 function classifyPlace(name, sources) {
   const compact = String(name || '').replace(/\s+/g, '');
-  if (UNLOCATABLE_PLACE.test(compact) || CATEGORY_ONLY_PLACE.test(compact)) return 'unknown';
-  if (placeNameGrounded(name, sources)) return 'grounded';
-  return /[가-힣]/.test(compact) ? 'ungrounded' : 'latin';
+  if (!compact || DEICTIC_PLACE.test(compact)) return 'deictic';
+  const tokens = String(name).split(/[\s,()·/]+/).filter((t) => t && !RELATION_WORD.test(t));
+  const meaningful = tokens.filter((t) => !DEICTIC_PLACE.test(t) && !PERSONAL_PLACE.test(t) && !CATEGORY_ONLY_PLACE.test(t));
+  if (!meaningful.length) {
+    const onlyDeictic = tokens.length > 0 && tokens.every((t) => DEICTIC_PLACE.test(t));
+    return onlyDeictic ? 'deictic' : 'personal';
+  }
+  const kept = meaningful.join(' ');
+  if (placeNameGrounded(kept, sources)) return 'grounded';
+  return /[가-힣]/.test(kept) ? 'ungrounded' : 'latin';
 }
 
 /**
@@ -618,24 +640,26 @@ function settleLocations(plan, { message, session, clientLocation = null, decisi
     next.provider = isInKorea(point) ? 'kakao' : 'google';
   };
 
-  let originKind = next.origin?.name ? classifyPlace(next.origin.name, sources) : 'unknown';
+  let originKind = classifyPlace(next.origin?.name, sources);
   if (originKind === 'latin' && saidMissing) originKind = 'ungrounded';
   if (originKind === 'ungrounded' && !isRoute && saidPresent) originKind = 'grounded';
-  const asksUserLocation = /^(?:내위치|현재위치|현위치|여기)$/.test(String(next.origin?.name || '').replace(/\s+/g, ''));
-  next.origin = next.origin ? { name: next.origin.name } : null;
+  next.origin = next.origin?.name ? { name: next.origin.name } : null;
 
-  if (originKind === 'unknown' || originKind === 'ungrounded') {
+  if (originKind === 'deictic') {
     const previous = session.lastPlan?.origin;
     if (clientLocation) useUserLocation(clientLocation);
-    else if (asksUserLocation && previous?.name === USER_LOCATION_NAME && typeof previous.lat === 'number') useUserLocation(previous);
+    else if (previous?.name === USER_LOCATION_NAME && typeof previous.lat === 'number') useUserLocation(previous);
     else return { plan: next, missing: 'origin' };
+  } else if (originKind === 'personal' || originKind === 'ungrounded') {
+    // "숙소", an invented name: the browser location is not a safe stand-in.
+    return { plan: next, missing: 'origin' };
   }
 
   if (isRoute) {
-    let destinationKind = next.destination?.name ? classifyPlace(next.destination.name, sources) : 'unknown';
+    let destinationKind = classifyPlace(next.destination?.name, sources);
     if (destinationKind === 'latin' && saidMissing) destinationKind = 'ungrounded';
-    next.destination = next.destination ? { name: next.destination.name } : null;
-    if (destinationKind === 'unknown' || destinationKind === 'ungrounded') return { plan: next, missing: 'destination' };
+    next.destination = next.destination?.name ? { name: next.destination.name } : null;
+    if (destinationKind !== 'grounded' && destinationKind !== 'latin') return { plan: next, missing: 'destination' };
   }
   return { plan: next, missing: null };
 }
@@ -727,7 +751,7 @@ function describeSearchMode(response) {
   }
   if (response.distanceMode === 'point_travel') {
     if (response.meta?.distanceMethod === 'straight-line') {
-      return `거리 제한 검색: ${origin}에서 ${response.distanceThreshold ?? ''}m 이내만 남겼다. 실제 길 거리가 아니라 직선거리로 걸렀다(${response.meta.distanceNote || '실거리 계산 불가'}). travelDistance는 직선거리이므로 실제 걷는 거리는 더 길 수 있다고 알려라.`;
+      return `거리 제한 검색: ${origin}에서 ${response.distanceThreshold ?? ''}m 이내만 남겼다. 실제 길 거리가 아니라 직선거리로 걸렀다(${response.meta.distanceNote || '실거리 계산 불가'}). distance가 그 직선거리이므로, 실제 걷는 거리는 더 길 수 있다고 알려라.`;
     }
     return `실거리 검색: ${origin}에서 실제 이동거리(${response.travelMode || '이동 수단 미상'}) ${response.distanceThreshold ?? ''}m 이내만 남겼다. travelDistance가 실제 이동거리다.`;
   }
@@ -1877,9 +1901,10 @@ async function runTurn(turn, session, input) {
     const translatorAbort = new AbortController();
     const translatedP = translate(message, session, { clientLocation, signal: AbortSignal.any([signal, translatorAbort.signal]) });
     translatedP.catch(() => {});
-    const decisionP = decide(message, { hasPreviousResults }, { signal, timeoutMs: DECISION_TIMEOUT_MS, effort: DECISION_EFFORT })
+    const decisionAbort = new AbortController();
+    const decisionP = decide(message, { hasPreviousResults }, { signal: AbortSignal.any([signal, decisionAbort.signal]), timeoutMs: DECISION_TIMEOUT_MS, effort: DECISION_EFFORT })
       .catch((err) => {
-        if (!signal.aborted) console.error(`[turn:${turn.id}] decision failed: ${shortError(err)}`);
+        if (!signal.aborted && !decisionAbort.signal.aborted) console.error(`[turn:${turn.id}] decision failed: ${shortError(err)}`);
         return null;
       });
 
@@ -1906,6 +1931,7 @@ async function runTurn(turn, session, input) {
     if (!decision && translated.action === 'search') {
       decision = await Promise.race([decisionP, new Promise((r) => setTimeout(r, 3000, null))]);
     }
+    decisionAbort.abort(); // no longer needed; don't leave its process running
     signal.throwIfAborted();
     if (translated.translatorMode === 'fallback') {
       console.error(`[turn:${turn.id}] translator fell back to regex: ${translated.translatorError}`);
@@ -1981,7 +2007,7 @@ async function runTurn(turn, session, input) {
       if (travels) {
         stage('route', 'working', guardedPlan.strategy === 'route'
           ? `${guardedPlan.origin?.name || '출발지'}→${guardedPlan.destination?.name || '도착지'} 길을 그리는 중`
-          : '실제 이동거리를 재는 중');
+          : (guardedPlan.provider === 'kakao' ? '직선거리로 가까운 곳만 고르는 중' : '실제 이동거리를 재는 중'));
       } else {
         stage('route', 'skipped');
       }

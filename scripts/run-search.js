@@ -415,11 +415,16 @@ async function runSearch(plan, globalNoCache = false) {
     distanceNote = filterRes.fallback ? (filterRes.fallbackError || filterRes.fallbackMessage || null) : null;
 
     const byId = new Map(deduped.map(p => [idOf(p), p]));
+    // travelDistance means a real route distance everywhere downstream
+    // ("실거리" labels); a straight-line pass reports plain distance instead.
+    const straightLine = Boolean(filterRes.fallback);
     ordered = filterRes.places
       .map(fp => {
         const original = byId.get(fp.id);
         if (!original) return null;
-        return { ...original, travelDistance: fp.travelDistance, travelDuration: fp.travelDuration, travelMode: fp.travelMode };
+        return straightLine
+          ? { ...original, distance: fp.travelDistance }
+          : { ...original, travelDistance: fp.travelDistance, travelDuration: fp.travelDuration, travelMode: fp.travelMode };
       })
       .filter(Boolean);
   } else if (strategy === 'route') {
