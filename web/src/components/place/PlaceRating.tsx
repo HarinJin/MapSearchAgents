@@ -10,15 +10,19 @@ import {
   type DistributionContext,
 } from '@/lib/format'
 import { textRoleStyle } from './textRole'
+import { readableColor } from './contrastColor'
 import { cn } from '@/lib/utils'
 
 export interface PlaceRatingProps {
   place: { rating?: number | null; reviewCount?: number | null; lat?: number | null; lng?: number | null }
   ctx?: DistributionContext | null
+  /** 좁은 카드(size sm)에서 리뷰수 막대(부수 정보)를 빼 세로 공간을 아낀다 — 카드 안 스크롤을
+   * 없애는 대신 낸 자리(감독 수정 발주 4번). */
+  compact?: boolean
   className?: string
 }
 
-export function PlaceRating({ place, ctx, className }: PlaceRatingProps) {
+export function PlaceRating({ place, ctx, compact, className }: PlaceRatingProps) {
   if (place.rating == null) return null
   const ratingStrip = computeRatingStrip(place, ctx?.rating ?? null)
   const countStrip = computeReviewCountStrip(place, ctx?.count ?? null)
@@ -33,8 +37,8 @@ export function PlaceRating({ place, ctx, className }: PlaceRatingProps) {
         ) : null}
         {ratingStrip?.japanExcellent ? (
           <span
-            className="rounded-[var(--radius-chip)] border px-1.5 py-0.5"
-            style={{ ...textRoleStyle('caption'), color: 'var(--color-system-red)', borderColor: 'var(--color-system-red)' }}
+            className="whitespace-nowrap rounded-chip border px-1.5 py-0.5"
+            style={{ ...textRoleStyle('caption'), color: readableColor.systemRed, borderColor: readableColor.systemRed }}
           >
             일본 기준 우수
           </span>
@@ -53,15 +57,20 @@ export function PlaceRating({ place, ctx, className }: PlaceRatingProps) {
               className="absolute top-0 h-full w-px"
               style={{ left: `${ratingStrip.medianPct}%`, backgroundColor: 'var(--color-label-tertiary)' }}
             />
-            {ratingStrip.ticks.map((tick) => (
-              <span
-                key={tick.value}
-                className="absolute -top-4 whitespace-nowrap"
-                style={{ ...textRoleStyle('caption'), left: `${tick.pct}%`, color: 'var(--color-system-red)', transform: 'translateX(-50%)' }}
-              >
-                {tick.label}
-              </span>
-            ))}
+            {ratingStrip.ticks.map((tick) => {
+              // 눈금 라벨은 트랙 양 끝에 붙으면 카드 밖으로 잘리므로(감독 확인) 표시 위치만
+              // 8~92% 안으로 살짝 당긴다 — 점(마커)의 실제 위치는 그대로 두고 라벨만 보정.
+              const labelPct = Math.min(92, Math.max(8, tick.pct))
+              return (
+                <span
+                  key={tick.value}
+                  className="absolute -top-4 whitespace-nowrap"
+                  style={{ ...textRoleStyle('caption'), left: `${labelPct}%`, color: readableColor.systemRed, transform: 'translateX(-50%)' }}
+                >
+                  {tick.label}
+                </span>
+              )
+            })}
             <span
               className="absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full border-2"
               style={{ left: `${ratingStrip.pct}%`, transform: 'translate(-50%, -50%)', borderColor: 'var(--color-system-blue)', backgroundColor: 'var(--color-background-tertiary)' }}
@@ -73,7 +82,7 @@ export function PlaceRating({ place, ctx, className }: PlaceRatingProps) {
         </div>
       ) : null}
 
-      {countStrip ? (
+      {countStrip && !compact ? (
         <div className="flex items-center gap-1.5">
           <div className="h-1.5 w-16 overflow-hidden rounded-full" style={{ backgroundColor: 'var(--color-fill-secondary)' }}>
             <div className="h-full rounded-full" style={{ width: `${countStrip.pct}%`, backgroundColor: 'var(--color-system-indigo)' }} />

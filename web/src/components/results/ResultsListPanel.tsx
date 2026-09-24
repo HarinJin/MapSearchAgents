@@ -4,7 +4,6 @@
 
 import { ScrollArea } from '@/components/foundation/scroll-area'
 import { Button } from '@/components/foundation/button'
-import { textRoleStyle } from '@/components/place/textRole'
 import { ResultsSortToggle } from './ResultsSortToggle'
 import { ResultsLikeZone, type ResultsLikeZonePlace } from './ResultsLikeZone'
 import { ResultsListRow, type ResultsListRowStatus } from './ResultsListRow'
@@ -56,23 +55,24 @@ export function ResultsListPanel({
   return (
     <aside
       aria-label="검색 결과 목록"
-      className={cn('flex min-h-0 flex-col overflow-hidden rounded-[var(--radius-panel)] border', className)}
+      className={cn('pointer-events-auto flex min-h-0 flex-col overflow-hidden rounded-panel border', className)}
       style={{
         borderColor: 'var(--material-regular-border)',
         backgroundColor: 'var(--material-regular-background)',
         backdropFilter: `blur(var(--material-regular-blur))`,
       }}
     >
-      <div
-        className="flex items-center gap-2 border-b p-3"
-        style={{ borderColor: 'var(--color-separator)' }}
-      >
-        <b style={{ ...textRoleStyle('body'), color: 'var(--color-label-primary)' }}>결과 {totalCount}곳</b>
-        {!collapsed ? <ResultsSortToggle value={sort} onChange={onSortChange} showRating={showRatingSort} /> : null}
-        {!collapsed ? routeSummarySlot : null}
-        <Button variant="link" size="sm" className="ml-auto" onClick={onToggleCollapse}>
-          {collapsed ? '펼치기' : '접기'}
-        </Button>
+      {/* 감독 수정 발주 2번: 한 줄에 다 넣으면(제목+정렬+경로 요약+접기) 좁은 목록창 폭(300~340px)
+          에서 정렬 라벨이 세로로 꺾인다 — 1줄(제목·정렬·접기) / 2줄(경로 요약)로 나눈다. */}
+      <div className="flex flex-col gap-1.5 border-b p-3" style={{ borderColor: 'var(--color-separator)' }}>
+        <div className="flex items-center gap-2">
+          <b className="shrink-0 whitespace-nowrap text-body text-label-primary">결과 {totalCount}곳</b>
+          {!collapsed ? <ResultsSortToggle value={sort} onChange={onSortChange} showRating={showRatingSort} /> : null}
+          <Button variant="link" size="sm" className="ml-auto shrink-0" onClick={onToggleCollapse}>
+            {collapsed ? '펼치기' : '접기'}
+          </Button>
+        </div>
+        {!collapsed && routeSummarySlot ? <div className="min-w-0">{routeSummarySlot}</div> : null}
       </div>
 
       {!collapsed ? (

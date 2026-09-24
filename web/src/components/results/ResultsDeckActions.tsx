@@ -1,8 +1,9 @@
 // 카드 뭉치 아래 조작줄: ✕ 다음 · 남은 N · ♥ 찜 · 찜 N(누르면 찜 목록). 끌기의 버튼 대체판
 // (와이어프레임 W16 터치 대체). 1차 행동(보내기)과 구분해 강조색을 쓰지 않는다(W17).
+// 감독 수정 발주 5번: 글자가 지도 위에 배경 없이 뜨지 않도록, 전체를 유리 알약 하나로 묶는다.
+// p-1.5(6px) + 버튼 44px(--size-hit-min)이 더해져 알약 높이가 자연스럽게 56px가 된다.
 
 import { Heart, X } from 'lucide-react'
-import { textRoleStyle } from '@/components/place/textRole'
 import { cn } from '@/lib/utils'
 
 export interface ResultsDeckActionsProps {
@@ -17,29 +18,34 @@ export interface ResultsDeckActionsProps {
 
 export function ResultsDeckActions({ remaining, likedCount, onPass, onLike, onOpenLikes, disabled, className }: ResultsDeckActionsProps) {
   return (
-    <div className={cn('flex items-center gap-3', className)}>
+    <div
+      className={cn('pointer-events-auto inline-flex items-center gap-m rounded-chip border p-1.5', className)}
+      style={{
+        backgroundColor: 'var(--material-regular-background)',
+        borderColor: 'var(--material-regular-border)',
+        backdropFilter: 'blur(var(--material-regular-blur))',
+        boxShadow: 'var(--shadow-elevation2)',
+      }}
+    >
       <button
         type="button"
         onClick={onPass}
         disabled={disabled}
         aria-label="다음 장소"
-        className="flex size-[var(--size-hit-min)] items-center justify-center rounded-full border text-xl disabled:opacity-40"
-        style={{ borderColor: 'var(--color-separator)', backgroundColor: 'var(--color-background-tertiary)', color: 'var(--color-label-primary)' }}
+        className="flex size-[var(--size-hit-min)] items-center justify-center rounded-full border text-label-primary disabled:opacity-40"
+        style={{ borderColor: 'var(--color-separator)', backgroundColor: 'var(--color-background-tertiary)' }}
       >
         <X className="size-5" aria-hidden="true" />
       </button>
 
-      <span style={{ ...textRoleStyle('annotation'), color: 'var(--color-label-secondary)', minWidth: '3.5rem', textAlign: 'center' }}>
-        {remaining > 0 ? `남은 ${remaining}` : '끝'}
-      </span>
+      <span className="min-w-14 text-center text-footnote text-label-secondary">{remaining > 0 ? `남은 ${remaining}` : '끝'}</span>
 
       <button
         type="button"
         onClick={onLike}
         disabled={disabled}
         aria-label="찜하기"
-        className="flex size-[var(--size-hit-min)] items-center justify-center rounded-full text-xl disabled:opacity-40"
-        style={{ backgroundColor: 'var(--color-label-primary)', color: 'var(--color-background-tertiary)' }}
+        className="flex size-[var(--size-hit-min)] items-center justify-center rounded-full bg-label-primary text-background-tertiary disabled:opacity-40"
       >
         <Heart className="size-5" aria-hidden="true" fill="currentColor" />
       </button>
@@ -48,8 +54,7 @@ export function ResultsDeckActions({ remaining, likedCount, onPass, onLike, onOp
         <button
           type="button"
           onClick={onOpenLikes}
-          className="ml-1 underline-offset-2 hover:underline"
-          style={{ ...textRoleStyle('caption'), color: 'var(--color-label-secondary)' }}
+          className="relative flex h-[var(--size-hit-min)] items-center whitespace-nowrap px-1 text-footnote text-label-secondary underline-offset-2 before:absolute before:-inset-1 before:content-[''] hover:underline"
         >
           찜 {likedCount}
         </button>

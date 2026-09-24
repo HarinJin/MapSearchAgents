@@ -10,7 +10,7 @@
 import * as React from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { PlaceSwipeCard, type PlaceSwipeCardEvidenceEntry, type PlaceSwipeCardPlace } from '@/components/place/PlaceSwipeCard'
-import { textRoleStyle } from '@/components/place/textRole'
+import { readableColor } from '@/components/place/contrastColor'
 import { cn } from '@/lib/utils'
 import { tokens } from '@/tokens/tokens'
 import type { DistributionContext } from '@/lib/format'
@@ -58,6 +58,10 @@ export interface ResultsSwipeDeckProps {
   places: PlaceSwipeCardPlace[]
   /** id 순서 — [0]이 맨 위 카드(lib/store/resultsStore의 queue). */
   queue: string[]
+  /** 목록·마커와 같은 번호를 매기는 기준(lib/store/resultsStore의 order — 정렬을 바꿔도 안 변하는
+   * 고정 순번). 없으면 places 배열 순서로 번호를 매긴다(감독 수정 발주 3번 — queue 기준 번호는
+   * 카드를 넘길수록 앞 장소들이 계속 1번으로 당겨져 목록·마커 번호와 어긋났다). */
+  order?: string[]
   /** 묶음 마커를 열어 포커 패 부채꼴로 펼친 상태인지. */
   fan?: boolean
   /** fan일 때 "같은 곳에 N곳" 라벨. 없으면 펼쳐진 카드 수를 쓴다. */
@@ -82,6 +86,7 @@ export interface ResultsSwipeDeckProps {
 export function ResultsSwipeDeck({
   places,
   queue,
+  order,
   fan = false,
   clusterCount,
   onCloseFan,
@@ -112,6 +117,7 @@ export function ResultsSwipeDeck({
   const total = fan ? queue.length : Math.min(queue.length, 3)
   const visibleIds = queue.slice(0, total)
   const topId = queue[0] ?? null
+  const numberSource = order ?? places.map((p) => p.id)
 
   React.useEffect(() => {
     if (prevTopRef.current !== topId) {
@@ -194,20 +200,28 @@ export function ResultsSwipeDeck({
   if (visibleIds.length === 0) return null
 
   return (
-    <div className={cn('flex flex-col items-center gap-2', className)}>
+    <div className={cn('pointer-events-auto flex flex-col items-center gap-2', className)}>
       {fan ? (
-        <div className="flex items-center gap-2" style={{ ...textRoleStyle('caption'), color: 'var(--color-label-secondary)' }}>
+        <div className="flex items-center gap-2 text-caption1 text-label-secondary">
           <span>같은 곳에 {clusterCount ?? visibleIds.length}곳</span>
-          <button type="button" onClick={onCloseFan} className="underline-offset-2 hover:underline" style={{ color: 'var(--color-system-blue)' }}>
+          <button
+            type="button"
+            onClick={onCloseFan}
+            className="relative underline-offset-2 before:absolute before:-inset-2 before:content-[''] hover:underline"
+            style={{ color: readableColor.systemBlue }}
+          >
             전체 카드로
           </button>
         </div>
       ) : null}
 
+      {/* absolute+inset 대신 grid로 모든 겹침 카드를 같은 칸에 놓는다 — 카드 높이가 이제 내용에
+          맞춰 달라지므로(감독 수정 발주 4번), 이 칸도 고정 높이 대신 가장 큰 카드 높이로 저절로
+          늘어난다. */}
       <div
         ref={deckRef}
-        className="relative"
-        style={{ width: size === 'sm' ? 'var(--size-card-w-sm)' : 'var(--size-card-w)', height: size === 'sm' ? 'var(--size-card-h-sm)' : 'var(--size-card-h)' }}
+        className="relative grid w-full"
+        style={{ width: size === 'sm' ? 'var(--size-card-w-sm)' : 'var(--size-card-w)' }}
         role="group"
         aria-label="AI가 고른 장소 카드. 오른쪽으로 넘기면 찜, 왼쪽은 다음"
       >
@@ -220,11 +234,12 @@ export function ResultsSwipeDeck({
             const exitTarget = exitTargets.current.get(id)
             const liveDragX = isTop ? dragX : 0
             const liveRotate = layout.rotate + (isTop && isDragging ? dragX / 18 : 0)
+            const displayIndex = numberSource.indexOf(id) + 1 || depthFromTop + 1
 
             return (
               <motion.div
                 key={id}
-                className={cn('absolute inset-0 touch-none', isTop ? 'cursor-grab active:cursor-grabbing' : '')}
+                className={cn('[grid-area:1/1] w-full touch-none', isTop ? 'cursor-grab active:cursor-grabbing' : '')}
                 style={{ zIndex: total - depthFromTop }}
                 initial={false}
                 animate={{ x: layout.x + liveDragX, y: layout.y, rotate: liveRotate, scale: layout.scale }}
@@ -254,7 +269,7 @@ export function ResultsSwipeDeck({
               >
                 <PlaceSwipeCard
                   place={place}
-                  index={queue.indexOf(id) + 1}
+                  index={displayIndex}
                   note={notesByPlaceId?.[id]}
                   evidence={evidenceByPlaceId?.[id]}
                   distributionCtx={distributionCtx}
@@ -264,14 +279,14 @@ export function ResultsSwipeDeck({
                 {isTop ? (
                   <>
                     <span
-                      className="pointer-events-none absolute left-4 top-4 rounded-md border-2 px-2.5 py-1 text-base font-extrabold"
-                      style={{ borderColor: 'var(--color-label-primary)', backgroundColor: 'var(--color-background-tertiary)', color: 'var(--color-label-primary)', opacity: likeStamp, transform: 'rotate(-12deg)' }}
+                      className="pointer-events-none absolute left-4 top-4 rounded-md border-2 border-label-primary bg-background-tertiary px-2.5 py-1 text-base font-extrabold text-label-primary"
+                      style={{ opacity: likeStamp, transform: 'rotate(-12deg)' }}
                     >
                       찜!
                     </span>
                     <span
-                      className="pointer-events-none absolute right-4 top-4 rounded-md border-2 px-2.5 py-1 text-base font-extrabold"
-                      style={{ borderColor: 'var(--color-label-primary)', backgroundColor: 'var(--color-background-tertiary)', color: 'var(--color-label-primary)', opacity: passStamp, transform: 'rotate(12deg)' }}
+                      className="pointer-events-none absolute right-4 top-4 rounded-md border-2 border-label-primary bg-background-tertiary px-2.5 py-1 text-base font-extrabold text-label-primary"
+                      style={{ opacity: passStamp, transform: 'rotate(12deg)' }}
                     >
                       다음
                     </span>

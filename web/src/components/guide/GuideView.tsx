@@ -1,6 +1,7 @@
 // 가이드 보기(앱 안 화면). sections·tips·warnings(.claude/skills/map-search/references/guide-schema.md).
 // 리뷰 근거는 원문+번역을 같이 보여준다. placeIds는 places 배열에서 찾아 이름·지도 링크를 붙인다.
 
+import { Lightbulb, TriangleAlert } from 'lucide-react'
 import { PlaceMapLink } from '@/components/place/PlaceMapLink'
 import { textRoleStyle } from '@/components/place/textRole'
 import { Button } from '@/components/foundation/button'
@@ -69,7 +70,9 @@ export function GuideView({ guide, places, onClose, className }: GuideViewProps)
 
       {guide.tips.length > 0 ? (
         <section className="flex flex-col gap-1.5 rounded-[var(--radius-card)] border p-3" style={{ borderColor: 'var(--color-separator)' }}>
-          <b style={{ ...textRoleStyle('annotation'), color: 'var(--color-label-primary)' }}>💡 팁</b>
+          <b className="flex items-center gap-1" style={{ ...textRoleStyle('annotation'), color: 'var(--color-label-primary)' }}>
+            <Lightbulb className="size-3.5" aria-hidden="true" /> 팁
+          </b>
           <ul className="flex flex-col gap-1">
             {guide.tips.map((tip, i) => (
               <li key={i} style={{ ...textRoleStyle('annotation'), color: 'var(--color-label-secondary)' }}>
@@ -85,7 +88,9 @@ export function GuideView({ guide, places, onClose, className }: GuideViewProps)
           className="flex flex-col gap-1.5 rounded-[var(--radius-card)] border p-3"
           style={{ borderColor: 'var(--color-condition-partial-border)', backgroundColor: 'var(--color-condition-partial-bg)' }}
         >
-          <b style={{ ...textRoleStyle('annotation'), color: 'var(--color-condition-partial-text)' }}>⚠️ 주의</b>
+          <b className="flex items-center gap-1" style={{ ...textRoleStyle('annotation'), color: 'var(--color-condition-partial-text)' }}>
+            <TriangleAlert className="size-3.5" aria-hidden="true" /> 주의
+          </b>
           <ul className="flex flex-col gap-1">
             {guide.warnings.map((warning, i) => (
               <li key={i} style={{ ...textRoleStyle('annotation'), color: 'var(--color-condition-partial-text)' }}>

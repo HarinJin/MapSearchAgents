@@ -1,7 +1,6 @@
 // 조건별 근거 배지. docs/ux-evidence-modules.md §4.5. status 글리프(✓/~/?/✗) + 조건 라벨 +
 // evidence 문구(60자 클립은 백엔드가 이미 함) + 출처 태그(지도/API/리뷰/추정).
 
-import { textRoleStyle } from './textRole'
 import { EVIDENCE_STATUS_GLYPH, EVIDENCE_SOURCE_LABEL, evidenceStatusColorVar, evidenceSourceColorVar } from './evidenceGlyph'
 import { cn } from '@/lib/utils'
 import type { EvidenceItem } from '@/lib/api/types'
@@ -18,8 +17,8 @@ export function PlaceEvidenceBadge({ item, label, className }: PlaceEvidenceBadg
   const sourceColor = evidenceSourceColorVar(item.source)
   return (
     <span
-      className={cn('inline-flex max-w-full items-center gap-1 rounded-[var(--radius-chip)] border px-2 py-0.5', className)}
-      style={{ ...textRoleStyle('caption'), borderColor: 'var(--color-separator)' }}
+      className={cn('inline-flex min-w-0 max-w-full shrink-0 items-center gap-1 whitespace-nowrap rounded-chip border px-2 py-0.5 text-caption1', className)}
+      style={{ borderColor: 'var(--color-separator)' }}
       title={item.evidence}
     >
       <span style={{ color: statusColor }} aria-hidden="true">
