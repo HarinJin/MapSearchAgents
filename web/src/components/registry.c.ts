@@ -1,0 +1,158 @@
+// 부품공 C(map-layer·map-control·route·agent) 담당 부품 대장.
+// docs/frontend-build-spec.md 5절 부품 대장. registry.ts는 여러 명이 같이 쓰므로 통째로
+// 덮어쓰지 않고 이 파일에 내 담당분만 적는다. fe-assembler가 componentRegistry에 합친다.
+import type { ComponentRegistryEntry } from './registry'
+
+export const entriesC: ComponentRegistryEntry[] = [
+  // --- map-layer ---------------------------------------------------------
+  {
+    name: 'MapStage',
+    group: 'map-layer',
+    file: 'components/map-layer/MapStage.tsx',
+    parent: 'MapScreen',
+    slot: null,
+    briefElement: '3-4 지도(바탕). OpenFreeMap positron을 애플 지도 색으로 덮어씀',
+    owner: 'C',
+  },
+  {
+    name: 'MapLayerAnchorPin',
+    group: 'map-layer',
+    file: 'components/map-layer/MapLayerAnchorPin.tsx',
+    parent: 'MapStage',
+    slot: null,
+    briefElement: '3-4 기준점 마커(searchParams.location)',
+    owner: 'C',
+  },
+  {
+    name: 'MapLayerDestinationPin',
+    group: 'map-layer',
+    file: 'components/map-layer/MapLayerDestinationPin.tsx',
+    parent: 'MapStage',
+    slot: null,
+    briefElement: '3-4 도착지 마커(searchParams.destination / route.destination)',
+    owner: 'C',
+  },
+  {
+    name: 'MapLayerRouteLine',
+    group: 'map-layer',
+    file: 'components/map-layer/MapLayerRouteLine.tsx',
+    parent: 'MapStage',
+    slot: null,
+    briefElement: '3-4 경로선(route.decodedPoints 그대로, 8절 5번)',
+    owner: 'C',
+  },
+  {
+    name: 'MapLayerRadiusRing',
+    group: 'map-layer',
+    file: 'components/map-layer/MapLayerRadiusRing.tsx',
+    parent: 'MapStage',
+    slot: null,
+    briefElement: '3-4 검색 반경 원(searchParams.radius)',
+    owner: 'C',
+  },
+  {
+    name: 'MapLayerPlaceMarker',
+    group: 'map-layer',
+    file: 'components/map-layer/MapLayerPlaceMarker.tsx',
+    parent: 'MapStage',
+    slot: null,
+    briefElement: '3-4 결과 마커(번호·카테고리 색), 와이어프레임 3절 카드↔지도 짝(기본·맨 위·넘김·찜·결정)',
+    owner: 'C',
+  },
+  {
+    name: 'MapLayerClusterMarker',
+    group: 'map-layer',
+    file: 'components/map-layer/MapLayerClusterMarker.tsx',
+    parent: 'MapStage',
+    slot: null,
+    briefElement: '3-4 결과 마커 20m 이내 묶음, 와이어프레임 3절 묶음 마커 펼치기',
+    owner: 'C',
+  },
+  {
+    name: 'MapLayerDeviationLine',
+    group: 'map-layer',
+    file: 'components/map-layer/MapLayerDeviationLine.tsx',
+    parent: 'MapStage',
+    slot: null,
+    briefElement: '3-4 경로 이탈 거리(장소에서 경로선까지 가장 가까운 점)',
+    owner: 'C',
+  },
+
+  // --- map-control ---------------------------------------------------------
+  {
+    name: 'MapControlZoom',
+    group: 'map-control',
+    file: 'components/map-control/MapControlZoom.tsx',
+    parent: 'ControlSlot',
+    slot: null,
+    briefElement: '4절 ControlSlot 지도 조작(확대·축소), 좁은 화면 숨김',
+    owner: 'C',
+  },
+  {
+    name: 'MapControlFitResults',
+    group: 'map-control',
+    file: 'components/map-control/MapControlFitResults.tsx',
+    parent: 'ControlSlot',
+    slot: null,
+    briefElement: '4절 ControlSlot 지도 조작(결과 전체 보기)',
+    owner: 'C',
+  },
+  {
+    name: 'MapControlMyLocation',
+    group: 'map-control',
+    file: 'components/map-control/MapControlMyLocation.tsx',
+    parent: 'ControlSlot',
+    slot: null,
+    briefElement: '4절 ControlSlot 지도 조작(내 위치), 3-2 되묻기 카드 📍 버튼과 짝',
+    owner: 'C',
+  },
+
+  // --- route ---------------------------------------------------------
+  {
+    name: 'RouteSummary',
+    group: 'route',
+    file: 'components/route/RouteSummary.tsx',
+    parent: 'ResultsListPanel',
+    slot: 'head',
+    briefElement: '4절 ResultsListPanel 머리줄 "경로 검색일 때", 3-4 경로 이탈 거리',
+    owner: 'C',
+  },
+
+  // --- agent ---------------------------------------------------------
+  {
+    name: 'AgentStage',
+    group: 'agent',
+    file: 'components/agent/AgentStage.tsx',
+    parent: 'DockSlot',
+    slot: null,
+    briefElement: '3-1 캐릭터 무대, 4절 AgentStage(DockSlot 윗변 왼쪽 18px 걸침 — 자리 잡기는 A 몫)',
+    owner: 'C',
+  },
+  {
+    name: 'AgentCharacter',
+    group: 'agent',
+    file: 'components/agent/AgentCharacter.tsx',
+    parent: 'AgentStage',
+    slot: 'character',
+    briefElement: '3-1 캐릭터(머리 그림 + eye-rig.js를 옮긴 눈 연출), 상태 6가지·따라보기',
+    owner: 'C',
+  },
+  {
+    name: 'AgentBubble',
+    group: 'agent',
+    file: 'components/agent/AgentBubble.tsx',
+    parent: 'AgentStage',
+    slot: 'bubble',
+    briefElement: '3-1 상단 바 "지금 무엇을 하는지" 진행 문구 / 답변 요약 한 줄',
+    owner: 'C',
+  },
+  {
+    name: 'AgentTipCard',
+    group: 'agent',
+    file: 'components/agent/AgentTipCard.tsx',
+    parent: 'DeckSlot',
+    slot: 'waiting',
+    briefElement: '6절 4번 "기다리는 동안 보여줄 콘텐츠: 질문 방식 팁 카드"(recommend-playbook.md 1절)',
+    owner: 'C',
+  },
+]

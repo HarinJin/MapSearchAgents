@@ -421,6 +421,15 @@ export const character = {
     transitionMs: { value: '330ms', source: '파생', note: '표정 전환 체감 시간. eye-rig.js의 프레임당 보간 계수(k=0.14, 60fps)에서 95% 도달 시간을 역산' },
     blinkMs: { value: '130ms', source: '파생', note: '눈 깜빡임 길이. eye-rig.js blinkUntil 값 그대로 계승' },
   },
+  // 캐릭터 머리 그림은 라이트/다크와 무관하게 항상 "검정 굵은 손그림 선 + 흰 채움"(계획서
+  // 3-4절)이라, 눈도 라이트/다크에 안 뒤집히는 고정 색을 써야 흰 머리 위에서 사라지지 않는다.
+  // dark를 일부러 안 넣는다 — build-tokens.mjs가 dark 없는 잎은 다크 모드에서도 같은 값을
+  // 그대로 둔다(color.label.primary처럼 다크에서 흰색으로 뒤집히는 토큰과는 다른 용도).
+  eyeColor: {
+    value: '#1C1C1E',
+    source: '파생',
+    note: '눈(SVG) 채움색. eye-rig.js 원본의 고정값 #141414를 계승하되 색.label.primary 라이트값과 맞춤. 다크 모드에서도 뒤집히지 않아야 흰 머리 그림 위에서 보인다(2026-09-25 AgentCharacter 스토리 확인 중 발견)',
+  },
 } satisfies Record<string, TokenNode>
 
 // ---------------------------------------------------------------------------

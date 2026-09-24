@@ -116,6 +116,7 @@
   --character-wobble-bob-amplitude: 1.2%;
   --character-expression-transition-ms: 330ms;
   --character-expression-blink-ms: 130ms;
+  --character-eye-color: #1C1C1E;
 }
 
 @media (prefers-color-scheme: dark) {
