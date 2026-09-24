@@ -37,6 +37,8 @@ export interface EyeRigOptions {
   face: EyeRigFace
   /** prefers-reduced-motion — 둥실·두리번을 끄고 눈 깜빡임만 남긴다(계획서 3-2절, 발주서 7절 접근성). */
   reducedMotion?: boolean
+  /** 발밑 그림자 불투명도(0~1). 검색창에 걸터앉는 자리에서는 0.15로 낮춘다(검수 지시 4번). 기본 1. */
+  shadowOpacity?: number
 }
 
 export interface FollowPoint {
@@ -86,6 +88,7 @@ export function createEyeRig(host: HTMLElement, opts: EyeRigOptions): EyeRigHand
   // 그림자는 반투명 채움 토큰을 그대로 쓴다(생 rgba 금지 — check:tokens 참조).
   shadow.style.cssText =
     'position:absolute;left:22%;right:22%;bottom:4%;height:7%;border-radius:50%;background:var(--color-fill-primary)'
+  shadow.style.opacity = String(opts.shadowOpacity ?? 1)
   const body = document.createElement('img')
   body.src = opts.body
   body.alt = ''

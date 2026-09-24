@@ -4,7 +4,9 @@
 import { useState } from 'react'
 import { LocateFixed } from 'lucide-react'
 
+import { readMotionDurationMs } from '@/components/map-layer/cssVar'
 import { useMapInstance } from '@/components/map-layer/MapContext'
+import { tokens } from '@/tokens/tokens'
 import { cn } from '@/lib/utils'
 
 import type { LatLng } from '@/lib/geo'
@@ -14,6 +16,9 @@ export interface MapControlMyLocationProps {
   onError?: (message: string) => void
   className?: string
 }
+
+// motion.duration.long(450ms) — "지도 이동"이 이 토큰의 명시된 용례다(tokens.ts 참조).
+const LOCATE_DURATION_MS = String(tokens.motion.duration.long.value)
 
 export function MapControlMyLocation({ onLocate, onError, className }: MapControlMyLocationProps) {
   const map = useMapInstance()
@@ -29,7 +34,7 @@ export function MapControlMyLocation({ onLocate, onError, className }: MapContro
       (pos) => {
         setLocating(false)
         const location = { lat: pos.coords.latitude, lng: pos.coords.longitude }
-        map?.flyTo({ center: [location.lng, location.lat], zoom: 15, duration: 700 })
+        map?.flyTo({ center: [location.lng, location.lat], zoom: 15, duration: readMotionDurationMs(LOCATE_DURATION_MS) })
         onLocate?.(location)
       },
       (err) => {
@@ -48,7 +53,8 @@ export function MapControlMyLocation({ onLocate, onError, className }: MapContro
       aria-label="내 위치로 이동"
       aria-busy={locating}
       className={cn(
-        'grid place-items-center rounded-[var(--radius-button)] border border-[var(--material-regular-border)] bg-[var(--material-regular-background)] text-[var(--color-system-blue)] shadow-[var(--shadow-elevation1)] backdrop-blur-[var(--material-regular-blur)] transition-transform active:scale-95 disabled:opacity-40',
+        // ShellOverlayFrame(부품공 A)이 조상에 pointer-events:none을 두므로 뿌리에서 다시 켠다(검수 지시 1번).
+        'pointer-events-auto grid place-items-center rounded-[var(--radius-button)] border border-[var(--material-regular-border)] bg-[var(--material-regular-background)] text-[var(--color-system-blue)] shadow-[var(--shadow-elevation1)] backdrop-blur-[var(--material-regular-blur)] transition-transform active:scale-95 disabled:opacity-40',
         className,
       )}
       style={{ width: 'var(--size-hit-min)', height: 'var(--size-hit-min)' }}

@@ -5,7 +5,7 @@
 // decodedPoints만 주고 총 이동 시간은 주지 않는다(도보/차량 소요 시간 API를 안 거친다).
 // 없는 시간을 지어내지 않는다(발주서 8절 1번) — 대신 route.decodedPoints를 그대로 따라 잰
 // "경로 길이(약)"만 보여준다. 이탈 거리는 결정한 장소가 있을 때만 표시한다.
-import { Flag, MapPin, Route as RouteIcon } from 'lucide-react'
+import { Flag, MapPin, Route as RouteIcon, Signpost } from 'lucide-react'
 
 import { formatDistance } from '@/lib/format/distance'
 import { haversineMeters } from '@/lib/geo'
@@ -48,8 +48,9 @@ export function RouteSummary({ route, deviation, className }: RouteSummaryProps)
       </span>
       {lengthLabel ? <span>경로 길이(약) {lengthLabel}</span> : null}
       {deviation ? (
-        <span className="text-[var(--color-system-orange)]">
-          🛣️ {deviation.placeName}까지 경로에서 {formatDistance(deviation.distanceMeters)}
+        <span className="flex items-center gap-1 text-[var(--color-system-orange)]">
+          <Signpost className="h-3.5 w-3.5 shrink-0" />
+          {deviation.placeName}까지 경로에서 {formatDistance(deviation.distanceMeters)}
         </span>
       ) : null}
     </div>

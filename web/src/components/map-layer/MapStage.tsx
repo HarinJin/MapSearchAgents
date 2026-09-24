@@ -1,25 +1,36 @@
 // 지도 바탕(발주서 5절 map-layer). react-map-gl/maplibre + OpenFreeMap(키 없음, positron 스타일).
-// 로드 뒤 애플 지도 느낌으로 8개 지도 색을 덮어쓰고(mapStyle.ts), 라벨은 name:ko를 먼저 쓴다.
 // 지도 좌표 기준 부품(MapLayer*)은 children으로 넣는다 — Marker/Source/Layer는 이 <Map> 안에서만
 // 동작한다. map-control 부품은 MapContext로 지도 인스턴스를 받아 이 밖에서도 조작할 수 있다.
+//
+// 2026-09-25 검수 반려 반영:
+// - "첫 그림에 영어+한국어 두 줄이 보였다가 바뀌는 깜빡임" → 지도를 그리기 전에 스타일 JSON을
+//   fetch해 고친 뒤(mapStyle.ts loadAppleMapStyle) 그 객체를 <Map mapStyle=...>에 넣는다.
+//   fetch가 끝나기 전에는 지도를 그리지 않고 땅색 배경만 보여준다(깜빡일 원본 스타일이 아예 없음).
+// - 테마 전환: dark prop과 무관하게 prefers-color-scheme 변화·html의 data-theme/class 변화를
+//   스스로 감지해 지도 색만 다시 입힌다(스타일을 다시 안 불러와 타일이 안 깜빡인다).
+// - 지도 이동(flyTo/fitBounds) 길이는 motion.duration.long 토큰에서 읽고, 동작 줄이기
+//   (prefers-reduced-motion)면 0으로 둔다(검수 지시 7번).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { AttributionControl, Map as MapGL } from 'react-map-gl/maplibre'
 
+import { tokens } from '@/tokens/tokens'
 import { cn } from '@/lib/utils'
 
+import { readMotionDurationMs } from './cssVar'
 import { MapInstanceContext } from './MapContext'
-import { applyAppleMapStyle } from './mapStyle'
+import { applyPatchesToMap, loadAppleMapStyle, readMapStyleTokens } from './mapStyle'
 
 import type { LatLng } from '@/lib/geo'
 import type { MapLayerMouseEvent, MapRef } from 'react-map-gl/maplibre'
-
-/** OpenFreeMap은 키가 필요 없다(하린 결정 2026-09-25). positron을 애플 지도 느낌으로 덮어쓴다. */
-const OPENFREEMAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron'
+import type { StyleSpecification } from 'maplibre-gl'
 
 /** 대한민국 대략 중심 — focus/fitPoints가 아직 없을 때만 쓰는 첫 화면 기본값. */
 const DEFAULT_VIEW = { longitude: 127.0276, latitude: 37.4979, zoom: 11 }
+
+/** 지도 이동(flyTo/fitBounds) 길이. "지도 이동"은 이 토큰의 명시된 용례다(tokens.ts 참조). */
+const MOVE_DURATION_MS = String(tokens.motion.duration.long.value)
 
 export interface MapStageFocus {
   lat: number
@@ -45,6 +56,11 @@ export interface MapStageProps {
   onMapClick?: (lngLat: LatLng) => void
   /** 떠 있는 모듈이 가리는 만큼 안쪽 여백 — flyTo/fitBounds에 그대로 넘긴다. */
   padding?: MapStagePadding
+  /**
+   * 선택 사항. MapStage는 이제 prefers-color-scheme·data-theme 변화를 스스로 감지해 지도
+   * 색을 다시 입히므로 보통은 안 줘도 된다. 스토리·시험처럼 자동 감지가 안 통하는 곳(예:
+   * html 루트가 아니라 안쪽 요소에만 data-theme를 준 경우)에서 강제로 다시 입히고 싶을 때만 쓴다.
+   */
   dark?: boolean
   className?: string
   /**
@@ -57,14 +73,25 @@ export interface MapStageProps {
   onMapReady?: (map: maplibregl.Map | null) => void
 }
 
-export function MapStage({ children, focus, fitPoints, onMapClick, padding, dark = false, className, onMapReady }: MapStageProps) {
+export function MapStage({ children, focus, fitPoints, onMapClick, padding, dark, className, onMapReady }: MapStageProps) {
   const mapRef = useRef<MapRef | null>(null)
   const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null)
+  const [styleSpec, setStyleSpec] = useState<StyleSpecification | null>(null)
+
+  // 지도를 그리기 전에 스타일을 통째로 고쳐 둔다 — 원본 스타일이 화면에 한 프레임도 안 뜬다.
+  useEffect(() => {
+    let cancelled = false
+    loadAppleMapStyle().then((spec) => {
+      if (!cancelled) setStyleSpec(spec)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const handleLoad = useCallback(() => {
     const map = mapRef.current?.getMap()
     if (!map) return
-    applyAppleMapStyle(map)
     setMapInstance(map)
     onMapReady?.(map)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -72,9 +99,24 @@ export function MapStage({ children, focus, fitPoints, onMapClick, padding, dark
 
   useEffect(() => () => onMapReady?.(null), [onMapReady])
 
-  // 라이트/다크 전환은 CSS 변수가 이미 바뀐 뒤 dark prop만 다시 읽어 재적용을 트리거한다.
+  // 테마 전환 자가 감지: OS 설정(prefers-color-scheme)과 html의 data-theme/class 속성 변화를
+  // 둘 다 지켜보다가, 둘 중 하나라도 바뀌면 색만 다시 입힌다(스타일을 다시 안 불러온다).
   useEffect(() => {
-    if (mapInstance) applyAppleMapStyle(mapInstance)
+    if (!mapInstance) return
+    const reapply = () => applyPatchesToMap(mapInstance, readMapStyleTokens())
+    const mql = window.matchMedia('(prefers-color-scheme: dark)')
+    mql.addEventListener('change', reapply)
+    const observer = new MutationObserver(reapply)
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
+    return () => {
+      mql.removeEventListener('change', reapply)
+      observer.disconnect()
+    }
+  }, [mapInstance])
+
+  // dark prop이 명시적으로 바뀌면(주로 스토리·시험용) 강제로 한 번 더 입힌다.
+  useEffect(() => {
+    if (mapInstance && dark !== undefined) applyPatchesToMap(mapInstance, readMapStyleTokens())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapInstance, dark])
 
@@ -89,7 +131,7 @@ export function MapStage({ children, focus, fitPoints, onMapClick, padding, dark
         bottom: padding?.bottom ?? 0,
         left: padding?.left ?? 0,
       },
-      duration: 900,
+      duration: readMotionDurationMs(MOVE_DURATION_MS),
       essential: true,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -108,7 +150,7 @@ export function MapStage({ children, focus, fitPoints, onMapClick, padding, dark
         bottom: (padding?.bottom ?? 0) + 40,
         left: (padding?.left ?? 0) + 40,
       },
-      duration: 900,
+      duration: readMotionDurationMs(MOVE_DURATION_MS),
       maxZoom: 16,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -133,21 +175,24 @@ export function MapStage({ children, focus, fitPoints, onMapClick, padding, dark
   )
 
   return (
-    // react-map-gl의 <Map>은 className을 받지 않는다(2026-09-25 확인, 타입에 없음) — 배경·클래스는
-    // 감싸는 div에 두고, <Map> 자신은 style(절대 위치)만 받는다.
+    // react-map-gl의 <Map>은 className을 받지 않는다 — 배경·클래스는 감싸는 div에 두고,
+    // <Map> 자신은 style(절대 위치)만 받는다. styleSpec이 아직 없으면(fetch 중) 땅색 배경만
+    // 보여주고 지도를 그리지 않는다(원본 스타일이 잠깐이라도 뜨는 것을 막는다).
     <div className={cn('absolute inset-0 bg-[var(--color-map-style-land)]', className)}>
-      <MapGL
-        ref={mapRef}
-        mapStyle={OPENFREEMAP_STYLE_URL}
-        initialViewState={initialViewState}
-        onLoad={handleLoad}
-        onClick={handleClick}
-        attributionControl={false}
-        style={{ position: 'absolute', inset: 0 }}
-      >
-        <AttributionControl compact customAttribution="OpenFreeMap · © OpenStreetMap 기여자" />
-        <MapInstanceContext.Provider value={mapInstance}>{children}</MapInstanceContext.Provider>
-      </MapGL>
+      {styleSpec ? (
+        <MapGL
+          ref={mapRef}
+          mapStyle={styleSpec}
+          initialViewState={initialViewState}
+          onLoad={handleLoad}
+          onClick={handleClick}
+          attributionControl={false}
+          style={{ position: 'absolute', inset: 0 }}
+        >
+          <AttributionControl compact customAttribution="OpenFreeMap · © OpenStreetMap 기여자" />
+          <MapInstanceContext.Provider value={mapInstance}>{children}</MapInstanceContext.Provider>
+        </MapGL>
+      ) : null}
     </div>
   )
 }

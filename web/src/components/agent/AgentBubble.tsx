@@ -17,7 +17,8 @@ export function AgentBubble({ name, text, onClick, className }: AgentBubbleProps
       type={onClick ? 'button' : undefined}
       onClick={onClick}
       className={cn(
-        'max-w-[16.25rem] rounded-[var(--radius-bubble-tail)] border border-[var(--material-regular-border)] bg-[var(--material-regular-background)] px-3 py-2 text-left text-[var(--type-footnote-size)] leading-snug text-[var(--color-label-primary)] shadow-[var(--shadow-elevation1)] backdrop-blur-[var(--material-regular-blur)]',
+        // ShellOverlayFrame(부품공 A)이 조상에 pointer-events:none을 두므로 뿌리에서 다시 켠다(검수 지시 1번, 치명).
+        'pointer-events-auto max-w-[16.25rem] rounded-[var(--radius-bubble-tail)] border border-[var(--material-regular-border)] bg-[var(--material-regular-background)] px-3 py-2 text-left text-[var(--type-footnote-size)] leading-snug text-[var(--color-label-primary)] shadow-[var(--shadow-elevation1)] backdrop-blur-[var(--material-regular-blur)]',
         onClick && 'cursor-pointer transition-transform active:scale-[0.98]',
         className,
       )}

@@ -15,3 +15,14 @@ export function readCssVarNumber(name: string, fallback: number): number {
   const n = parseFloat(raw)
   return Number.isFinite(n) ? n : fallback
 }
+
+/** 지도 이동(flyTo/fitBounds)·확대축소 애니메이션 길이를 정할 때 쓴다(검수 지시 7번). */
+export function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/** motion.duration.* 토큰 값("450ms")을 숫자(ms)로 읽는다. prefers-reduced-motion이면 0. */
+export function readMotionDurationMs(tokenMs: string): number {
+  return prefersReducedMotion() ? 0 : parseFloat(tokenMs) || 0
+}

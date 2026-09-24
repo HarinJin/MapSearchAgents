@@ -22,6 +22,12 @@ export interface AgentCharacterProps {
   size?: AgentCharacterSize
   /** 화면 좌표(page 기준) — 맨 위 카드나 끌고 있는 카드를 바라볼 때(발주서 5절 "따라보기"). */
   lookAt?: FollowPoint | null
+  /**
+   * 검색창 위에 걸터앉는 자리(AgentStage)에서는 발밑 그림자가 어색해서 흐리게 한다
+   * (검수 지시 4번). 기본값 false(일반적인 둥실 그림자) — AgentStage가 자기 캐릭터에는
+   * true를 넘긴다.
+   */
+  dimShadow?: boolean
   className?: string
 }
 
@@ -31,7 +37,10 @@ const SIZE_VAR: Record<AgentCharacterSize, string> = {
   sm: 'var(--size-char-sm)',
 }
 
-export function AgentCharacter({ cast, state, size = 'lg', lookAt, className }: AgentCharacterProps) {
+/** 걸터앉는 자리의 그림자 흐림 정도(검수 지시: "끄거나 opacity 0.15"). */
+const SITTING_SHADOW_OPACITY = 0.15
+
+export function AgentCharacter({ cast, state, size = 'lg', lookAt, dimShadow = false, className }: AgentCharacterProps) {
   const hostRef = useRef<HTMLDivElement | null>(null)
   const rigRef = useRef<EyeRigHandle | null>(null)
   const reducedMotion = usePrefersReducedMotion()
@@ -39,16 +48,21 @@ export function AgentCharacter({ cast, state, size = 'lg', lookAt, className }: 
   useEffect(() => {
     const host = hostRef.current
     if (!host) return
-    const rig = createEyeRig(host, { body: cast.body, face: cast.face, reducedMotion })
+    const rig = createEyeRig(host, {
+      body: cast.body,
+      face: cast.face,
+      reducedMotion,
+      shadowOpacity: dimShadow ? SITTING_SHADOW_OPACITY : 1,
+    })
     rigRef.current = rig
     rig.set(state)
     return () => {
       rig.destroy()
       rigRef.current = null
     }
-    // cast.id·reducedMotion이 바뀌면 통째로 다시 만든다(머리 그림·얼굴 자리 값이 캐릭터마다 다름).
+    // cast.id·reducedMotion·dimShadow가 바뀌면 통째로 다시 만든다(머리 그림·얼굴 자리 값이 캐릭터마다 다름).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cast.id, reducedMotion])
+  }, [cast.id, reducedMotion, dimShadow])
 
   useEffect(() => {
     rigRef.current?.set(state)
@@ -67,7 +81,15 @@ export function AgentCharacter({ cast, state, size = 'lg', lookAt, className }: 
       data-agent-id={cast.id}
       data-agent-state={state}
       className={cn('relative shrink-0 select-none overflow-visible', className)}
-      style={{ width: SIZE_VAR[size], height: SIZE_VAR[size] }}
+      style={{
+        width: SIZE_VAR[size],
+        height: SIZE_VAR[size],
+        // 머리 그림 안 투명 여백 때문에 실제 그려진 부분이 틀의 64~78%로 보이던 문제(검수 지시
+        // 4번) — 원본 PNG는 그대로 두고(cast.ts도 안 바꿈) 박스 중심 기준으로 확대해 보정한다.
+        // 눈(SVG)도 이 div 안에서 같이 확대되므로 얼굴 자리(%) 값을 다시 계산할 필요가 없다.
+        transform: `scale(var(--character-head-scale-${cast.id}))`,
+        transformOrigin: '50% 50%',
+      }}
     />
   )
 }

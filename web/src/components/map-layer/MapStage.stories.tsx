@@ -1,6 +1,7 @@
 // MapStage 스토리. fixtures 실제 데이터(search-response.kids.json = 반경 검색,
 // search-response.route.json = 경로 검색 15곳·190점 폴리라인)로 지도 타일이 실제로 뜨는지,
 // 애플 지도 색 덮어쓰기·라벨(name:ko)·경로선·반경 원·마커가 함께 동작하는지 본다.
+import { useEffect } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import kidsFixture from '@fixtures/search-response.kids.json'
@@ -82,11 +83,60 @@ export const RouteSearch: Story = {
   },
 }
 
-export const Dark: Story = {
-  name: '다크 모드',
+// MapStage는 html 루트(document.documentElement)의 data-theme/class를 지켜본다(검수 지시
+// 3번) — 그래서 다크/라이트를 실제로 시험하려면 로컬 div가 아니라 html 루트에 넣어야 한다.
+// useEffect로 넣으면 자식(MapStage)의 마운트 이펙트(스타일 fetch)가 먼저 돌아 버려서
+// 첫 렌더 시점의 테마를 놓친다 — 렌더링 중에 바로 반영해 MapStage가 뜨기 전에 확정한다.
+function ForceHtmlTheme({ theme, children }: { theme: 'light' | 'dark'; children: React.ReactNode }) {
+  if (typeof document !== 'undefined') document.documentElement.dataset.theme = theme
+  useEffect(() => {
+    return () => {
+      delete document.documentElement.dataset.theme
+    }
+  }, [])
+  return <>{children}</>
+}
+
+export const Dark_Zoom12: Story = {
+  name: '다크 모드 · 서울 줌 12',
   render: () => (
-    <div style={stageBox} data-theme="dark">
-      <MapStage dark focus={{ lat: 37.5665, lng: 126.978, zoom: 12 }} />
-    </div>
+    <ForceHtmlTheme theme="dark">
+      <div style={stageBox}>
+        <MapStage focus={{ lat: 37.5665, lng: 126.978, zoom: 12 }} />
+      </div>
+    </ForceHtmlTheme>
+  ),
+}
+
+export const Dark_Zoom15: Story = {
+  name: '다크 모드 · 서울 줌 15(건물·도로 이름 확인)',
+  render: () => (
+    <ForceHtmlTheme theme="dark">
+      <div style={stageBox}>
+        <MapStage focus={{ lat: 37.5665, lng: 126.978, zoom: 15 }} />
+      </div>
+    </ForceHtmlTheme>
+  ),
+}
+
+export const Light_Zoom12: Story = {
+  name: '라이트 모드 · 서울 줌 12',
+  render: () => (
+    <ForceHtmlTheme theme="light">
+      <div style={stageBox}>
+        <MapStage focus={{ lat: 37.5665, lng: 126.978, zoom: 12 }} />
+      </div>
+    </ForceHtmlTheme>
+  ),
+}
+
+export const Light_Zoom15: Story = {
+  name: '라이트 모드 · 서울 줌 15(건물·도로 이름 확인)',
+  render: () => (
+    <ForceHtmlTheme theme="light">
+      <div style={stageBox}>
+        <MapStage focus={{ lat: 37.5665, lng: 126.978, zoom: 15 }} />
+      </div>
+    </ForceHtmlTheme>
   ),
 }

@@ -64,6 +64,9 @@ export function AgentStage({ stages, bubble, onBubbleClick, lookAt, primarySize 
   const [pleasedUntil, setPleasedUntil] = useState<Partial<Record<CastId, number>>>({})
   const prevStatusRef = useRef<Partial<Record<CastId, AgentStageStatus>>>({})
   const lastActiveIdRef = useRef<CastId>(CAST[0].id)
+  // 결과가 온 뒤(턴이 한 번이라도 진행된 뒤)에는 쉬는 캐릭터도 크게 두고 맨 위 카드를
+  // 본다 — "아무 일도 없던 첫 화면"에서만 작게 둔다(검수 지시 5번).
+  const hasEverBeenActiveRef = useRef(false)
   const [, forceTick] = useState(0)
 
   const statusKey = CAST.map((c) => stages[c.stage]?.status ?? 'idle').join('|')
@@ -104,7 +107,10 @@ export function AgentStage({ stages, bubble, onBubbleClick, lookAt, primarySize 
   const primary = visible[0] ?? null
   const small = visible.slice(1, 3)
 
-  if (primary) lastActiveIdRef.current = primary.cast.id
+  if (primary) {
+    lastActiveIdRef.current = primary.cast.id
+    hasEverBeenActiveRef.current = true
+  }
 
   const anyCodeStageWorking = (Object.keys(stages) as StageName[]).some(
     (stage) => isCodeOnlyStage(stage) && stages[stage]?.status === 'working',
@@ -113,22 +119,29 @@ export function AgentStage({ stages, bubble, onBubbleClick, lookAt, primarySize 
   const regime: 'active' | 'code-only' | 'resting' = primary ? 'active' : anyCodeStageWorking ? 'code-only' : 'resting'
 
   const restingCast = CAST.find((c) => c.id === lastActiveIdRef.current) ?? CAST[0]
+  // 첫 화면(한 번도 안 움직였을 때)만 작게, 결과가 온 뒤 쉬는 중이면 그대로 크게 두고
+  // 맨 위 카드를 본다(검수 지시 5번).
+  const restingSize: AgentCharacterSize = hasEverBeenActiveRef.current ? primarySize : 'sm'
 
   return (
-    <div className={cn('flex items-end gap-2', className)}>
+    // ShellOverlayFrame(부품공 A)이 조상에 pointer-events:none을 두므로 뿌리에서 다시 켠다(검수 지시 1번).
+    // AgentStage 자신의 높이는 캐릭터 높이만큼만 — 말풍선은 같은 줄, 캐릭터 오른쪽 아래 정렬(검수 지시 5번).
+    <div className={cn('pointer-events-auto flex items-end gap-2', className)}>
       {regime === 'active' && primary ? (
         <div className="flex items-end gap-1">
-          <AgentCharacter cast={primary.cast} state={eyeStateFor(primary.cast.id, primary.status)} size={primarySize} lookAt={lookAt} />
+          <AgentCharacter cast={primary.cast} state={eyeStateFor(primary.cast.id, primary.status)} size={primarySize} lookAt={lookAt} dimShadow />
           {small.length > 0 ? (
             <div className="-ml-2 flex items-end gap-0.5">
               {small.map(({ cast, status }) => (
-                <AgentCharacter key={cast.id} cast={cast} state={eyeStateFor(cast.id, status)} size="sm" />
+                <AgentCharacter key={cast.id} cast={cast} state={eyeStateFor(cast.id, status)} size="sm" dimShadow />
               ))}
             </div>
           ) : null}
         </div>
       ) : null}
-      {regime === 'resting' ? <AgentCharacter cast={restingCast} state="idle" size="sm" /> : null}
+      {regime === 'resting' ? (
+        <AgentCharacter cast={restingCast} state="idle" size={restingSize} lookAt={hasEverBeenActiveRef.current ? lookAt : null} dimShadow />
+      ) : null}
       {bubble ? <AgentBubble name={bubble.name} text={bubble.text} onClick={onBubbleClick} /> : null}
     </div>
   )

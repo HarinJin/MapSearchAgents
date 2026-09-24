@@ -2,6 +2,10 @@
 // docs/wireframe-2026-09-24.md 3절 "카드 ↔ 지도 짝" 상태(기본·맨 위·넘김·찜·결정).
 // 좌표는 항상 부르는 쪽이 준다 — 20m 묶음일 때 벌어진 좌표는 web/src/lib/geo/cluster.ts
 // computeMarkerPositions()가 계산하므로 이 부품은 결과만 그린다.
+//
+// 2026-09-25 검수 반려 반영: 누름 영역은 44px(HIG 최소 터치)로 넓히되 보이는 원 크기는
+// 그대로 두려고 바깥(투명, 44px 이상 히트박스)과 안쪽(보이는 원)을 분리했다. 맨 위 카드
+// 마커는 다른 마커 위로 오도록 Marker 자체에 z-index를 준다.
 import { Heart } from 'lucide-react'
 import { Marker } from 'react-map-gl/maplibre'
 
@@ -47,34 +51,43 @@ export function MapLayerPlaceMarker({ place, lat, lng, number, state, onSelect }
       : 'var(--size-marker-size)'
 
   return (
-    <Marker longitude={lng} latitude={lat} anchor="center" onClick={() => onSelect?.(place.id)}>
+    // 맨 위 카드 마커는 다른 마커 위로(검수 지시 6번). react-map-gl Marker의 style은 그 마커
+    // 자신을 감싸는 컨테이너에 그대로 적용된다.
+    <Marker longitude={lng} latitude={lat} anchor="center" style={isTop || isChosen ? { zIndex: 900 } : undefined}>
       <button
         type="button"
-        className={cn(
-          'relative grid place-items-center rounded-full border-2 text-[var(--type-caption2-size)] font-bold transition-transform duration-200',
-          'shadow-[var(--shadow-elevation2)]',
-          isPassed && 'opacity-35',
-        )}
-        style={{
-          width: sizeVar,
-          height: sizeVar,
-          background: emphasized ? categoryColorVar(place.categoryCode) : 'var(--color-background-tertiary)',
-          borderColor: emphasized ? categoryColorVar(place.categoryCode) : categoryColorVar(place.categoryCode),
-          color: emphasized ? 'white' : 'var(--color-label-primary)',
-          boxShadow: isChosen ? '0 0 0 0.375rem var(--color-fill-secondary)' : undefined,
-        }}
+        onClick={() => onSelect?.(place.id)}
+        // 뿌리(누름 영역)는 항상 최소 44px — 보이는 원은 안쪽 span이 따로 맡는다(검수 지시 6번).
+        className="pointer-events-auto grid place-items-center"
+        style={{ minWidth: 'var(--size-hit-min)', minHeight: 'var(--size-hit-min)' }}
         aria-label={`${place.displayName}${isChosen ? ' (결정한 곳)' : isLiked ? ' (찜)' : ''}`}
         aria-pressed={isTop}
       >
-        {number ?? ''}
-        {isLiked ? (
-          <span
-            className="absolute -top-2 -right-1.5 grid h-3.5 w-3.5 place-items-center rounded-full bg-[var(--color-background-tertiary)] text-[var(--color-system-pink)] shadow-[var(--shadow-elevation1)]"
-            aria-hidden
-          >
-            <Heart className="h-2.5 w-2.5" fill="currentColor" strokeWidth={0} />
-          </span>
-        ) : null}
+        <span
+          className={cn(
+            'relative grid place-items-center rounded-full border-2 text-[var(--type-caption2-size)] font-bold transition-transform duration-200',
+            'shadow-[var(--shadow-elevation2)]',
+            isPassed && 'opacity-35',
+          )}
+          style={{
+            width: sizeVar,
+            height: sizeVar,
+            background: emphasized ? categoryColorVar(place.categoryCode) : 'var(--color-background-tertiary)',
+            borderColor: categoryColorVar(place.categoryCode),
+            color: emphasized ? 'white' : 'var(--color-label-primary)',
+            boxShadow: isChosen ? '0 0 0 0.375rem var(--color-fill-secondary)' : undefined,
+          }}
+        >
+          {number ?? ''}
+          {isLiked ? (
+            <span
+              className="absolute -top-2 -right-1.5 grid h-3.5 w-3.5 place-items-center rounded-full bg-[var(--color-background-tertiary)] text-[var(--color-system-pink)] shadow-[var(--shadow-elevation1)]"
+              aria-hidden
+            >
+              <Heart className="h-2.5 w-2.5" fill="currentColor" strokeWidth={0} />
+            </span>
+          ) : null}
+        </span>
       </button>
     </Marker>
   )
