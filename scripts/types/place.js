@@ -159,6 +159,7 @@ export function normalizeKakaoPlace(rawPlace = {}) {
     rating: null,
     reviewCount: null,
     photoUrl: null,
+    priceLevel: null,
 
     // Travel distance (Distance Matrix enrichment)
     travelDistance: null,    // 실거리 (meters)
@@ -267,6 +268,7 @@ export function normalizeGooglePlace(rawPlace = {}) {
     rating,
     reviewCount,
     photoUrl,
+    priceLevel: rawPlace.price_level ?? null,   // "PRICE_LEVEL_MODERATE" 등 enum 또는 null
 
     // Travel distance (Distance Matrix enrichment)
     travelDistance: null,
@@ -378,9 +380,10 @@ export const AgentResponseSchema = {
   // 메타
   meta: {
     apiCalls: 0,
-    strategyUsed: '',           // radius, route, multi_point
+    cacheHits: 0,
+    strategyUsed: '',           // radius, route, point_travel
     duplicatesRemoved: 0,
-    enrichmentStatus: 'none'    // none, partial, complete
+    enrichmentStatus: 'none'    // none, complete
   }
 };
 

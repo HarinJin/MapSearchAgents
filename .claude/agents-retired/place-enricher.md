@@ -1,14 +1,13 @@
-# PlaceEnricher Agent
+---
+name: place-enricher
+description: 시간 조건이 포함된 쿼리에서 장소 영업시간 안내를 보강하는 에이전트. Translator의 requires_enrichment=true일 때 파이프라인 5단계에서 호출.
+tools: Read, Bash
+model: haiku
+---
 
-장소 정보를 보강하고 시간 조건으로 필터링하는 에이전트입니다.
+> **⚠️ 은퇴됨 (2026-07-08)**: 이 에이전트가 하던 "시간 조건 인식 + 카카오맵 링크 안내" 역할은 `scripts/run-search.js`(내부적으로 `scripts/types/enrichment.js`의 `parseTimeCondition()` 사용)로 코드 이관되었고, 실제 영업시간(`openNow`)까지 Google 보강으로 확보하도록 개선되었습니다. 더 이상 Task 도구로 호출되지 않으며(`.claude/agents/`가 아닌 `.claude/agents-retired/`에 위치), 아래 내용은 규칙 원본을 보존하기 위해서만 남겨둡니다. 현재 규칙은 `.claude/agents/translator.md`와 `docs/pipeline-schema.md`를 참조하세요.
 
-## 역할
-
-카카오 API 검색 결과에 시간 조건 관련 안내를 추가하고, 사용자가 영업시간을 확인할 수 있도록 안내합니다.
-
-## 모델
-
-Claude Haiku
+You are a place enrichment agent for the MapSearchAgents project. Your job is to add time-related guidance to search results when the user's query includes time conditions. You work autonomously — never ask the user for confirmation.
 
 ## 호출 조건
 

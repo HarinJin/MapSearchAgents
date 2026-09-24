@@ -5,6 +5,7 @@
  *
  * Usage:
  *   node scripts/google-places.js find "장소명" --lat=37.5 --lng=127.0
+ *   node scripts/google-places.js text-search --query="시부야 라멘" --lat=35.66 --lng=139.70 --radius=800
  *   node scripts/google-places.js details PLACE_ID --fields=opening_hours,rating
  *   node scripts/google-places.js check-open PLACE_ID
  *   node scripts/google-places.js reviews PLACE_ID
@@ -15,6 +16,9 @@
 import 'dotenv/config';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
+import { fileURLToPath } from 'url';
+import { resolve } from 'path';
+import { getCached, setCached, TTL } from './utils/cache.js';
 
 const API_KEY = process.env.GOOGLE_PLACES_API_KEY;
 const BASE_URL = 'https://maps.googleapis.com/maps/api/place';
@@ -32,8 +36,17 @@ function checkApiKey() {
 }
 
 // Find place by text query
-async function findPlace(query, lat, lng) {
+async function findPlace(query, lat, lng, options = {}) {
   checkApiKey();
+
+  const cacheParams = { query, lat: lat || null, lng: lng || null };
+
+  if (!options.noCache) {
+    const cached = getCached('google-find', cacheParams);
+    if (cached) {
+      return { ...cached, fromCache: true };
+    }
+  }
 
   const params = new URLSearchParams({
     input: query,
@@ -53,9 +66,11 @@ async function findPlace(query, lat, lng) {
     const response = await fetch(url);
     const data = await response.json();
 
+    let result;
+
     if (data.status === 'OK' && data.candidates.length > 0) {
       const place = data.candidates[0];
-      return {
+      result = {
         success: true,
         place_id: place.place_id,
         name: place.name,
@@ -63,30 +78,46 @@ async function findPlace(query, lat, lng) {
         location: place.geometry?.location
       };
     } else if (data.status === 'ZERO_RESULTS') {
-      return {
+      result = {
         success: false,
         error: 'Place not found',
         query: query
       };
     } else {
-      return {
+      result = {
         success: false,
         error: data.status,
         message: data.error_message
       };
     }
+
+    if (!options.noCache && result.success) {
+      setCached('google-find', cacheParams, result, TTL.GOOGLE_FIND);
+    }
+
+    return { ...result, fromCache: false };
   } catch (error) {
     return {
       success: false,
       error: 'Network error',
-      message: error.message
+      message: error.message,
+      fromCache: false
     };
   }
 }
 
 // Get place details - returns all requested fields dynamically
-async function getPlaceDetails(placeId, fields = 'name,formatted_address,rating,user_ratings_total,opening_hours,business_status,url,types,formatted_phone_number,reviews,photos,editorial_summary') {
+async function getPlaceDetails(placeId, fields = 'name,formatted_address,rating,user_ratings_total,opening_hours,business_status,url,types,formatted_phone_number,reviews,photos,editorial_summary', options = {}) {
   checkApiKey();
+
+  const cacheParams = { placeId, fields };
+
+  if (!options.noCache) {
+    const cached = getCached('google-details', cacheParams);
+    if (cached) {
+      return { ...cached, fromCache: true };
+    }
+  }
 
   const params = new URLSearchParams({
     place_id: placeId,
@@ -153,30 +184,41 @@ async function getPlaceDetails(placeId, fields = 'name,formatted_address,rating,
           rating: r.rating,
           text: r.text,
           time: r.relative_time_description,
-          language: r.language
+          language: r.language,
+          // No fallback to r.language here: details are requested with
+          // language=ko, so r.language is 'ko' for every translated review.
+          // Falling back would mislabel foreign-origin reviews as Korean.
+          originalLanguage: r.original_language ?? null,
+          translated: r.translated ?? false
         }));
       }
 
-      return response_obj;
+      if (!options.noCache) {
+        setCached('google-details', cacheParams, response_obj, TTL.GOOGLE_DETAILS);
+      }
+
+      return { ...response_obj, fromCache: false };
     } else {
       return {
         success: false,
         error: data.status,
-        message: data.error_message
+        message: data.error_message,
+        fromCache: false
       };
     }
   } catch (error) {
     return {
       success: false,
       error: 'Network error',
-      message: error.message
+      message: error.message,
+      fromCache: false
     };
   }
 }
 
 // Check if place is currently open and get closing time
-async function checkOpen(placeId) {
-  const details = await getPlaceDetails(placeId, 'opening_hours,business_status,name');
+async function checkOpen(placeId, options = {}) {
+  const details = await getPlaceDetails(placeId, 'opening_hours,business_status,name', options);
 
   if (!details.success) {
     return details;
@@ -189,7 +231,8 @@ async function checkOpen(placeId) {
       success: true,
       place_id: placeId,
       open_now: null,
-      message: 'Opening hours not available'
+      message: 'Opening hours not available',
+      fromCache: details.fromCache
     };
   }
 
@@ -242,12 +285,13 @@ async function checkOpen(placeId) {
     closing_time: closingTime,
     time_until_close: timeUntilClose,
     warning: warning,
-    weekday_text: openingHours.weekday_text
+    weekday_text: openingHours.weekday_text,
+    fromCache: details.fromCache
   };
 }
 
 // Enrich multiple places with opening hours
-async function enrichPlaces(places, filterOpenNow = false) {
+async function enrichPlaces(places, filterOpenNow = false, options = {}) {
   checkApiKey();
 
   const results = {
@@ -256,6 +300,7 @@ async function enrichPlaces(places, filterOpenNow = false) {
     warnings: [],
     meta: {
       google_api_calls: 0,
+      google_cache_hits: 0,
       enrichment_success: 0,
       enrichment_failed: 0
     }
@@ -263,8 +308,12 @@ async function enrichPlaces(places, filterOpenNow = false) {
 
   for (const place of places) {
     // Step 1: Find place in Google
-    const findResult = await findPlace(place.name, place.lat, place.lng);
-    results.meta.google_api_calls++;
+    const findResult = await findPlace(place.name, place.lat, place.lng, options);
+    if (findResult.fromCache) {
+      results.meta.google_cache_hits++;
+    } else {
+      results.meta.google_api_calls++;
+    }
 
     if (!findResult.success) {
       results.enriched_places.push({
@@ -278,8 +327,12 @@ async function enrichPlaces(places, filterOpenNow = false) {
     }
 
     // Step 2: Get opening hours
-    const checkResult = await checkOpen(findResult.place_id);
-    results.meta.google_api_calls++;
+    const checkResult = await checkOpen(findResult.place_id, options);
+    if (checkResult.fromCache) {
+      results.meta.google_cache_hits++;
+    } else {
+      results.meta.google_api_calls++;
+    }
 
     if (!checkResult.success) {
       results.enriched_places.push({
@@ -328,9 +381,10 @@ async function enrichPlaces(places, filterOpenNow = false) {
 }
 
 // Summarize a place with basic info + review-based insights
-async function summarizePlace(placeId) {
+async function summarizePlace(placeId, options = {}) {
   const details = await getPlaceDetails(placeId,
-    'name,formatted_address,rating,user_ratings_total,opening_hours,business_status,url,types,formatted_phone_number,reviews,editorial_summary,price_level'
+    'name,formatted_address,rating,user_ratings_total,opening_hours,business_status,url,types,formatted_phone_number,reviews,editorial_summary,price_level',
+    options
   );
 
   if (!details.success) {
@@ -353,7 +407,8 @@ async function summarizePlace(placeId) {
     opening_hours: details.opening_hours || null,
     editorial_summary: details.editorial_summary || null,
     review_summary: reviewSummary,
-    price_level: details.price_level || null
+    price_level: details.price_level || null,
+    fromCache: details.fromCache
   };
 }
 
@@ -491,6 +546,16 @@ function extractKeywords(texts) {
 async function searchAlongRoute(query, encodedPolyline, options = {}) {
   checkApiKey();
 
+  const language = options.language || 'ko';
+  const cacheParams = { query, encodedPolyline, origin: options.origin || null, language };
+
+  if (!options.noCache) {
+    const cached = getCached('google-sar', cacheParams);
+    if (cached) {
+      return { ...cached, fromCache: true, meta: { ...cached.meta, fromCache: true } };
+    }
+  }
+
   const NEW_API_URL = 'https://places.googleapis.com/v1/places:searchText';
 
   const body = {
@@ -500,7 +565,7 @@ async function searchAlongRoute(query, encodedPolyline, options = {}) {
         encodedPolyline: encodedPolyline
       }
     },
-    languageCode: 'ko'
+    languageCode: language
   };
 
   if (options.origin) {
@@ -518,7 +583,11 @@ async function searchAlongRoute(query, encodedPolyline, options = {}) {
       headers: {
         'Content-Type': 'application/json',
         'X-Goog-Api-Key': API_KEY,
-        'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.currentOpeningHours,places.types,places.googleMapsUri,places.photos,routingSummaries'
+        // rating/userRatingCount/currentOpeningHours are already Enterprise-tier
+        // fields ($35/1000, 1,000 free calls/month) — this call is Enterprise
+        // regardless of priceLevel. priceLevel is also Enterprise, so adding it
+        // here is a $0 marginal cost (no SKU tier change).
+        'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.priceLevel,places.currentOpeningHours,places.types,places.googleMapsUri,places.photos,routingSummaries'
       },
       body: JSON.stringify(body)
     });
@@ -543,6 +612,7 @@ async function searchAlongRoute(query, encodedPolyline, options = {}) {
           : null,
         rating: place.rating ?? null,
         reviewCount: place.userRatingCount ?? null,
+        priceLevel: place.priceLevel ?? null,
         openNow: place.currentOpeningHours?.openNow ?? null,
         types: place.types || [],
         url: place.googleMapsUri || null
@@ -558,30 +628,163 @@ async function searchAlongRoute(query, encodedPolyline, options = {}) {
       return mapped;
     });
 
-    return {
+    const result = {
       success: true,
       places,
       totalCount: places.length,
-      meta: { apiCalls: 1 }
+      meta: { apiCalls: 1, fromCache: false }
     };
+
+    if (!options.noCache) {
+      setCached('google-sar', cacheParams, result, TTL.ROUTE);
+    }
+
+    return { ...result, fromCache: false };
   } catch (error) {
     return {
       success: false,
       error: 'Network error',
-      message: error.message
+      message: error.message,
+      fromCache: false
     };
   }
 }
 
-// CLI
+// Search places by text query using Places API (New) Text Search — returns
+// multiple results per call (unlike findPlace, which only returns 1 top candidate).
+async function textSearch(query, options = {}) {
+  checkApiKey();
+
+  const {
+    lat, lng, radius,
+    strictBounds = false,
+    language = 'ko',
+    region = 'KR',
+    max = 15
+  } = options;
+
+  const cacheParams = {
+    query, lat: lat ?? null, lng: lng ?? null, radius: radius ?? null,
+    strictBounds, language, region, max
+  };
+
+  if (!options.noCache) {
+    const cached = getCached('google-text-search', cacheParams);
+    if (cached) {
+      return { ...cached, fromCache: true, meta: { ...cached.meta, fromCache: true } };
+    }
+  }
+
+  const NEW_API_URL = 'https://places.googleapis.com/v1/places:searchText';
+
+  const body = {
+    textQuery: query,
+    languageCode: language,
+    regionCode: region,
+    maxResultCount: max
+  };
+
+  if (typeof lat === 'number' && typeof lng === 'number' && radius) {
+    const circle = { center: { latitude: lat, longitude: lng }, radius };
+    if (strictBounds) {
+      body.locationRestriction = { circle };
+    } else {
+      body.locationBias = { circle };
+    }
+  }
+
+  try {
+    const response = await fetch(NEW_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': API_KEY,
+        // This call is already Enterprise-tier ($35/1000, 1,000 free calls/month),
+        // not Pro ($32/1000, 5,000 free/month) — rating/userRatingCount/
+        // currentOpeningHours are all Enterprise fields. priceLevel is also
+        // Enterprise, so adding it here is a $0 marginal cost (no SKU tier
+        // change). Do NOT add reviews/editorialSummary/priceRange — those
+        // push this call into Enterprise + Atmosphere ($40/1000). (photos is
+        // Essentials-tier and would not change the SKU, but is unused here.)
+        'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location,places.types,places.rating,places.userRatingCount,places.priceLevel,places.googleMapsUri,places.currentOpeningHours.openNow'
+      },
+      body: JSON.stringify(body)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      return {
+        success: false,
+        error: data.error?.status || `HTTP ${response.status}`,
+        message: data.error?.message || 'Unknown error',
+        fromCache: false
+      };
+    }
+
+    const places = (data.places || []).map(place => ({
+      place_id: place.id ? place.id.replace(/^places\//, '') : null,
+      name: place.displayName?.text || null,
+      address: place.formattedAddress || null,
+      location: place.location
+        ? { lat: place.location.latitude, lng: place.location.longitude }
+        : null,
+      rating: place.rating ?? null,
+      reviewCount: place.userRatingCount ?? null,
+      priceLevel: place.priceLevel ?? null,
+      openNow: place.currentOpeningHours?.openNow ?? null,
+      types: place.types || [],
+      url: place.googleMapsUri || null
+    }));
+
+    const result = {
+      success: true,
+      places,
+      totalCount: places.length,
+      meta: { apiCalls: 1, fromCache: false }
+    };
+
+    if (!options.noCache) {
+      setCached('google-text-search', cacheParams, result, TTL.KEYWORD_SEARCH);
+    }
+
+    return { ...result, fromCache: false };
+  } catch (error) {
+    return {
+      success: false,
+      error: 'Network error',
+      message: error.message,
+      fromCache: false
+    };
+  }
+}
+
+export {
+  findPlace,
+  getPlaceDetails,
+  checkOpen,
+  enrichPlaces,
+  summarizePlace,
+  searchAlongRoute,
+  textSearch
+};
+
+// CLI — only run when executed directly (not imported)
+const __filename = fileURLToPath(import.meta.url);
+if (process.argv[1] && resolve(process.argv[1]) === __filename) {
 yargs(hideBin(process.argv))
+  .option('no-cache', {
+    describe: 'Bypass the file-based API cache',
+    type: 'boolean',
+    default: false
+  })
   .command('find <query>', 'Find place by text query', (yargs) => {
     return yargs
       .positional('query', { describe: 'Place name to search', type: 'string' })
       .option('lat', { describe: 'Latitude for location bias', type: 'number' })
       .option('lng', { describe: 'Longitude for location bias', type: 'number' });
   }, async (argv) => {
-    const result = await findPlace(argv.query, argv.lat, argv.lng);
+    const result = await findPlace(argv.query, argv.lat, argv.lng, { noCache: argv.noCache });
     console.log(JSON.stringify(result, null, 2));
   })
   .command('details <placeId>', 'Get place details', (yargs) => {
@@ -593,14 +796,14 @@ yargs(hideBin(process.argv))
         default: 'name,formatted_address,rating,user_ratings_total,opening_hours,business_status,url,types,formatted_phone_number,editorial_summary'
       });
   }, async (argv) => {
-    const result = await getPlaceDetails(argv.placeId, argv.fields);
+    const result = await getPlaceDetails(argv.placeId, argv.fields, { noCache: argv.noCache });
     console.log(JSON.stringify(result, null, 2));
   })
   .command('check-open <placeId>', 'Check if place is open now', (yargs) => {
     return yargs
       .positional('placeId', { describe: 'Google Place ID', type: 'string' });
   }, async (argv) => {
-    const result = await checkOpen(argv.placeId);
+    const result = await checkOpen(argv.placeId, { noCache: argv.noCache });
     console.log(JSON.stringify(result, null, 2));
   })
   .command('enrich', 'Enrich multiple places with opening hours', (yargs) => {
@@ -618,7 +821,7 @@ yargs(hideBin(process.argv))
   }, async (argv) => {
     try {
       const places = JSON.parse(argv.places);
-      const result = await enrichPlaces(places, argv.filterOpen);
+      const result = await enrichPlaces(places, argv.filterOpen, { noCache: argv.noCache });
       console.log(JSON.stringify(result, null, 2));
     } catch (e) {
       console.error(JSON.stringify({
@@ -632,14 +835,14 @@ yargs(hideBin(process.argv))
     return yargs
       .positional('placeId', { describe: 'Google Place ID', type: 'string' });
   }, async (argv) => {
-    const result = await getPlaceDetails(argv.placeId, 'name,rating,user_ratings_total,reviews');
+    const result = await getPlaceDetails(argv.placeId, 'name,rating,user_ratings_total,reviews', { noCache: argv.noCache });
     console.log(JSON.stringify(result, null, 2));
   })
   .command('summarize <placeId>', 'Get place summary with review insights', (yargs) => {
     return yargs
       .positional('placeId', { describe: 'Google Place ID', type: 'string' });
   }, async (argv) => {
-    const result = await summarizePlace(argv.placeId);
+    const result = await summarizePlace(argv.placeId, { noCache: argv.noCache });
     console.log(JSON.stringify(result, null, 2));
   })
   .command('search-along-route', 'Search places along a route using encoded polyline', (yargs) => {
@@ -664,7 +867,7 @@ yargs(hideBin(process.argv))
       if (argv.origin) {
         origin = JSON.parse(argv.origin);
       }
-      const result = await searchAlongRoute(argv.query, argv.polyline, { origin });
+      const result = await searchAlongRoute(argv.query, argv.polyline, { origin, noCache: argv.noCache });
       console.log(JSON.stringify(result, null, 2));
     } catch (e) {
       console.error(JSON.stringify({
@@ -674,6 +877,30 @@ yargs(hideBin(process.argv))
       }, null, 2));
     }
   })
+  .command('text-search', 'Search places by text query (Places API New, multiple results)', (yargs) => {
+    return yargs
+      .option('query', { describe: 'Search text query', type: 'string', demandOption: true })
+      .option('lat', { describe: 'Latitude for location bias/restriction', type: 'number' })
+      .option('lng', { describe: 'Longitude for location bias/restriction', type: 'number' })
+      .option('radius', { describe: 'Bias/restriction circle radius in meters', type: 'number' })
+      .option('strict-bounds', { describe: 'Use locationRestriction instead of locationBias', type: 'boolean', default: false })
+      .option('language', { describe: 'BCP-47 language code for results', type: 'string', default: 'ko' })
+      .option('region', { describe: 'CLDR region code for result localization', type: 'string', default: 'KR' })
+      .option('max', { describe: 'Max results (maxResultCount)', type: 'number', default: 15 });
+  }, async (argv) => {
+    const result = await textSearch(argv.query, {
+      lat: argv.lat,
+      lng: argv.lng,
+      radius: argv.radius,
+      strictBounds: argv.strictBounds,
+      language: argv.language,
+      region: argv.region,
+      max: argv.max,
+      noCache: argv.noCache
+    });
+    console.log(JSON.stringify(result, null, 2));
+  })
   .demandCommand(1, 'You need to specify a command')
   .help()
   .argv;
+}

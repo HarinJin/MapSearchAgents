@@ -1,5 +1,7 @@
 # Agentic Map Search - 프로젝트 구현 가이드
 
+> **2026-07-08 기준**: 이 문서는 초기 설계 당시(Translator → MapSearch → APIPicker 다중 에이전트 체인)를 서술하는 역사 문서입니다. MapSearch/APIPicker/PlaceEnricher는 이후 은퇴했고 그 역할은 결정론적 스크립트 `scripts/run-search.js`로 이관되었습니다. 현재 아키텍처는 `docs/pipeline-schema.md`, `docs/pipeline-overview.md`, 루트 `CLAUDE.md`를 참조하세요.
+
 Author: HARIN (KEZ_WORKS)  
 Created: 2025-01-20  
 Purpose: Claude Code 기반 에이전트 시스템 구축 TODO

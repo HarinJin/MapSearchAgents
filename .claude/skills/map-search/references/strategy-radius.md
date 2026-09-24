@@ -1,6 +1,6 @@
 # 반경 검색 전략
 
-MapSearch Agent가 참조하는 반경(radius) 기반 검색 전략 문서입니다.
+Translator Agent가 plan.radius를 결정할 때 참조하는 반경(radius) 기반 검색 전략 문서입니다. (과거 MapSearch Agent가 참조했으나, MapSearch는 은퇴했고 이 결정도 Translator로 이관되었습니다. `.claude/agents-retired/map-search.md` 참조.)
 
 ## 개요
 

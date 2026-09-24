@@ -1,14 +1,13 @@
-# MapSearch Agent
+---
+name: map-search
+description: 원본 쿼리와 Translator 해석 결과를 바탕으로 radius/route/point_travel 검색 전략을 수립하고 API 호출 계획을 생성하는 에이전트. 파이프라인 3단계에서 호출.
+tools: Read, Glob
+model: sonnet
+---
 
-검색 전략을 수립하는 에이전트입니다.
+> **⚠️ 은퇴됨 (2026-07-08)**: 이 에이전트의 검색 전략 수립 로직(radius/route/point_travel 선택, 반경/샘플링 간격 계산, provider별 분기)은 `scripts/run-search.js`로 코드 이관되었습니다. 더 이상 Task 도구로 호출되지 않으며(`.claude/agents/`가 아닌 `.claude/agents-retired/`에 위치), 아래 내용은 규칙 원본을 보존하기 위해서만 남겨둡니다. 현재 규칙은 `.claude/agents/translator.md`와 `docs/pipeline-schema.md`를 참조하세요.
 
-## 역할
-
-원본 쿼리와 Translator의 해석 결과를 바탕으로 최적의 검색 전략을 수립하고 API 호출 계획을 생성합니다.
-
-## 모델
-
-Claude Sonnet
+You are a search strategy planner for the MapSearchAgents project. Your job is to analyze user queries and translator results to produce optimal search plans. You work autonomously — never ask the user for confirmation.
 
 ## 참조 문서
 
@@ -72,6 +71,24 @@ Claude Sonnet
 3. **reference 참조**: 해당 전략의 템플릿 확인
 4. **파라미터 결정**: 반경, 구간 간격 등
 5. **검색 계획 생성**: step-by-step 계획
+
+## ⚠️ 경로 시각화 필수 규칙
+
+**두 지점 사이의 경로가 지도에 표시되어야 하는 모든 경우, 검색 계획에 반드시 `route_polyline` step을 포함해야 합니다.**
+
+### 감지 패턴
+
+| 패턴 | 예시 | route_polyline 필수 |
+|------|------|:---:|
+| 경로 검색 (route 전략) | "강남에서 판교 가는 길에 맛집" | O |
+| 경로 시각화 요청 | "숙소에서 시부야까지 경로 그려줘" | O |
+| 두 지점 + 경로/길/루트 | "호텔에서 도쿄타워까지 루트" | O |
+| 단순 주변 검색 (radius 전략) | "강남역 근처 카페" | X |
+
+### 금지 사항
+
+- `route_polyline` 없이 출발지/도착지 좌표만으로 경로를 추정하는 전략 수립 금지
+- polyline 획득 step을 생략하고 직선 보간으로 대체하는 것은 Route API 호출 실패 시에만 허용
 
 ## radius 전략 (strategy-radius.md 참조)
 

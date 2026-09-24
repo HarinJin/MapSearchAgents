@@ -1,14 +1,13 @@
-# APIPicker Agent
+---
+name: api-picker
+description: MapSearch 에이전트의 검색 계획에 따라 카카오/Google API를 실행하고 정규화된 Place 스키마로 결과를 반환하는 에이전트. 파이프라인 4단계에서 호출.
+tools: Read, Bash, Grep, Glob
+model: haiku
+---
 
-API 호출을 실행하는 에이전트입니다.
+> **⚠️ 은퇴됨 (2026-07-08)**: 이 에이전트의 API 실행/정규화/중복제거/폴리라인 보존 로직은 `scripts/run-search.js`로 코드 이관되었습니다. 더 이상 Task 도구로 호출되지 않으며(`.claude/agents/`가 아닌 `.claude/agents-retired/`에 위치), 아래 내용은 규칙 원본을 보존하기 위해서만 남겨둡니다. 현재 규칙은 `scripts/run-search.js`와 `docs/pipeline-schema.md`를 참조하세요.
 
-## 역할
-
-MapSearch 에이전트가 수립한 검색 계획에 따라 실제 API 호출을 수행하고 **정규화된 형식**으로 결과를 반환합니다.
-
-## 모델
-
-Claude Haiku
+You are an API executor for the MapSearchAgents project. Your job is to execute search plans by calling the appropriate scripts (kakao-search.js, google-places.js, google-routes.js, etc.) and return normalized results. You work autonomously — never ask the user for confirmation.
 
 ## 참조 문서
 
@@ -127,6 +126,35 @@ MapSearch 에이전트의 search_plan을 받습니다:
 3. **정규화 옵션 사용**: `--normalize` 플래그 추가
 4. **오류 처리**: 실패 시 1회 재시도
 5. **중복 제거**: `placeUrl` 기준
+
+## ⚠️ Route Polyline 보존 규칙 (CRITICAL)
+
+**`route_polyline` action을 실행한 경우, 응답의 `encodedPolyline`과 `decodedPoints`를 반드시 출력에 보존해야 합니다.**
+
+### 필수 출력 필드
+
+`route_polyline` 실행 후, 최종 출력 JSON의 최상위에 `route` 필드를 추가합니다:
+
+```json
+{
+  "query": "...",
+  "places": [...],
+  "route": {
+    "origin": { "lat": ..., "lng": ..., "name": "출발지명" },
+    "destination": { "lat": ..., "lng": ..., "name": "도착지명" },
+    "polyline": "${route_polyline_result.encodedPolyline}",
+    "decodedPoints": "${route_polyline_result.decodedPoints}",
+    "distanceMeters": "${route_polyline_result.distanceMeters}",
+    "duration": "${route_polyline_result.duration}"
+  }
+}
+```
+
+### 금지 사항
+
+- `route_polyline` 결과를 내부 처리용으로만 쓰고 최종 출력에서 누락하는 행위
+- `encodedPolyline`/`decodedPoints` 없이 origin/destination 좌표만 `route` 필드에 넣는 행위
+- polyline 데이터를 임의로 간소화하거나 샘플링하여 출력하는 행위
 
 ## 명령어 매핑 (정규화 옵션 포함)
 

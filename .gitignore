@@ -36,3 +36,9 @@ build/
 # Internal state
 .omc/
 .sisyphus/
+
+# Quarantined files from other projects (see root README/notes)
+_quarantine-dropbox-spec/
+
+# Browser automation logs (local only)
+.playwright-mcp/

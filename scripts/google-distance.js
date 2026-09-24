@@ -17,6 +17,9 @@
 import 'dotenv/config';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
+import { fileURLToPath } from 'url';
+import { resolve } from 'path';
+import { getCached, setCached, TTL } from './utils/cache.js';
 
 const API_KEY = process.env.GOOGLE_PLACES_API_KEY;
 const DISTANCE_MATRIX_URL = 'https://maps.googleapis.com/maps/api/distancematrix/json';
@@ -78,7 +81,16 @@ function autoMode(threshold) {
  * @param {string} mode - "driving" | "walking"
  * @returns {Promise<Array<{distance: number, duration: number}|null>>}
  */
-async function callDistanceMatrix(origin, destinations, mode) {
+async function callDistanceMatrix(origin, destinations, mode, noCache = false) {
+  const cacheParams = { origin, destinations, mode };
+
+  if (!noCache) {
+    const cached = getCached('google-distance-matrix', cacheParams);
+    if (cached) {
+      return { elements: cached, fromCache: true };
+    }
+  }
+
   const originsParam = `${origin.lat},${origin.lng}`;
   const destinationsParam = destinations
     .map(d => `${d.lat},${d.lng}`)
@@ -105,7 +117,7 @@ async function callDistanceMatrix(origin, destinations, mode) {
     throw new Error('Distance Matrix API returned no rows');
   }
 
-  return row.elements.map((element) => {
+  const elements = row.elements.map((element) => {
     if (element.status !== 'OK') {
       return null;
     }
@@ -114,6 +126,12 @@ async function callDistanceMatrix(origin, destinations, mode) {
       duration: element.duration.value    // seconds
     };
   });
+
+  if (!noCache) {
+    setCached('google-distance-matrix', cacheParams, elements, TTL.DISTANCE_MATRIX);
+  }
+
+  return { elements, fromCache: false };
 }
 
 /**
@@ -126,9 +144,9 @@ async function callDistanceMatrix(origin, destinations, mode) {
  * @param {string|null} modeOverride - Explicit mode ("driving"|"walking"), or null for auto
  * @returns {Promise<object>}
  */
-async function filterByDistance(origin, places, threshold, modeOverride) {
+async function filterByDistance(origin, places, threshold, modeOverride, noCache = false) {
   const mode = modeOverride || autoMode(threshold);
-  const meta = { apiCalls: 0, threshold, mode };
+  const meta = { apiCalls: 0, cacheHits: 0, threshold, mode };
 
   // Attempt Google Distance Matrix API
   try {
@@ -139,8 +157,12 @@ async function filterByDistance(origin, places, threshold, modeOverride) {
     // Batch requests (max 25 destinations per call)
     for (let i = 0; i < places.length; i += BATCH_SIZE) {
       const batch = places.slice(i, i + BATCH_SIZE);
-      const elements = await callDistanceMatrix(origin, batch, mode);
-      meta.apiCalls++;
+      const { elements, fromCache } = await callDistanceMatrix(origin, batch, mode, noCache);
+      if (fromCache) {
+        meta.cacheHits++;
+      } else {
+        meta.apiCalls++;
+      }
 
       for (let j = 0; j < batch.length; j++) {
         results.push({
@@ -247,7 +269,11 @@ function filterByHaversine(origin, places, threshold, mode, errorMessage) {
   };
 }
 
-// CLI
+export { filterByDistance, haversineDistance };
+
+// CLI — only run when executed directly (not imported)
+const __filename = fileURLToPath(import.meta.url);
+if (process.argv[1] && resolve(process.argv[1]) === __filename) {
 yargs(hideBin(process.argv))
   .command(
     'filter',
@@ -273,6 +299,11 @@ yargs(hideBin(process.argv))
           describe: 'Travel mode: "driving" or "walking" (auto-determined if omitted)',
           type: 'string',
           choices: ['driving', 'walking']
+        })
+        .option('no-cache', {
+          describe: 'Bypass the file-based API cache',
+          type: 'boolean',
+          default: false
         });
     },
     async (argv) => {
@@ -320,7 +351,8 @@ yargs(hideBin(process.argv))
         origin,
         places,
         argv.threshold,
-        argv.mode || null
+        argv.mode || null,
+        argv.noCache
       );
 
       console.log(JSON.stringify(result, null, 2));
@@ -329,3 +361,4 @@ yargs(hideBin(process.argv))
   .demandCommand(1, 'You need to specify a command')
   .help()
   .argv;
+}

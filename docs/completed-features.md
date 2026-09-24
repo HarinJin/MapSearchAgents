@@ -1,5 +1,7 @@
 # 완료된 기능 - 에이전트 응답 형식 표준화
 
+> **2026-07-08 기준**: 이 문서가 서술하는 APIPicker/PlaceEnricher 구조는 run-search.js로 대체됨 (docs/pipeline-schema.md 참조)
+
 ## 개요
 
 Google Maps GPT Extension 프로젝트를 분석하여 MapSearchAgents 프로젝트에 적용할 패턴을 추출하고, 카카오 API 기반의 표준화된 에이전트 응답 형식을 구축했습니다.

@@ -328,6 +328,19 @@
     .place-card .card-closing-warning {
       font-size: 0.7rem; color: var(--color-warning); font-weight: 500;
     }
+    .place-card .card-pricing {
+      margin-top: 6px; padding: 6px 8px; border-radius: 6px;
+      background: var(--color-bg-hover); font-size: 0.72rem; line-height: 1.5;
+    }
+    .place-card .card-pricing-title {
+      font-weight: 600; color: var(--color-primary); margin-bottom: 2px;
+    }
+    .place-card .card-pricing-detail {
+      color: var(--color-text-secondary);
+    }
+    .place-card .card-pricing-duration {
+      color: var(--color-text-muted); font-size: 0.68rem;
+    }
 
     .badge-row {
       display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;
@@ -337,6 +350,15 @@
       padding: 2px 6px; border-radius: 999px;
       font-size: 0.65rem; font-weight: 500;
     }
+    .card-extra-section {
+      margin-top: 6px; padding: 5px 8px; border-radius: 6px;
+      background: var(--color-bg-hover); font-size: 0.7rem; line-height: 1.6;
+    }
+    .card-extra-field { color: var(--color-text-secondary); }
+    .card-extra-field .extra-label {
+      font-weight: 600; color: var(--color-text-primary); margin-right: 4px;
+    }
+    .card-extra-field .extra-label::after { content: ':'; }
     .badge.tag { background: #E0F2FE; color: #0369A1; }
     .badge.suit { background: #ECFDF5; color: #065F46; }
     .badge.trip-role { background: #FEF3C7; color: #92400E; }
@@ -895,16 +917,12 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <!-- Leaflet MarkerCluster JS -->
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-  <!-- Kakao Maps SDK (replace YOUR_KAKAO_JS_KEY with your JavaScript API key from Kakao Developers) -->
-  <script src="//dapi.kakao.com/v2/maps/sdk.js?appkey=YOUR_KAKAO_JS_KEY&libraries=services&autoload=false"
-    onerror="window.__kakaoFailed=true"></script>
 
   <script>
     // ============================================
     // Configuration
     // ============================================
     const CONFIG = {
-      kakaoJsKey: 'YOUR_KAKAO_JS_KEY', // Replace with your Kakao JS API key
       defaultZoom: 14,
       walkingSpeed: 80,   // meters per minute
       drivingSpeed: 500,  // meters per minute (30km/h urban)
@@ -971,6 +989,24 @@
     // ============================================
     // Utilities
     // ============================================
+    function escapeHtml(value) {
+      if (value == null) return '';
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /** Only allow http(s) links and embedded data:image URIs; block javascript:/vbscript:/etc, then escape for attribute use */
+    function safeUrl(value) {
+      if (!value) return '';
+      const url = String(value).trim();
+      if (!/^https?:\/\//i.test(url) && !/^data:image\//i.test(url)) return '';
+      return escapeHtml(url);
+    }
+
     function haversineDistance(lat1, lon1, lat2, lon2) {
       const R = 6371000;
       const toRad = d => d * Math.PI / 180;
@@ -1096,10 +1132,11 @@
         if (place.distance) meta += `<span style="color:#94A3B8">${formatDistance(place.distance)}</span>`;
 
         return `
-          <div class="popup-name">${place.displayName}</div>
-          <div class="popup-category">${place.detailCategory || place.categoryGroupName}</div>
+          <div class="popup-name">${escapeHtml(place.displayName)}</div>
+          <div class="popup-category">${escapeHtml(place.detailCategory || place.categoryGroupName)}</div>
           ${meta ? `<div class="popup-meta">${meta}</div>` : ''}
-          <a href="${place.placeUrl}" target="_blank" class="popup-link" onclick="event.stopPropagation()">
+          ${place.trialPrice ? `<div style="margin:4px 0;padding:3px 6px;background:#F0FDF4;border-radius:4px;font-size:0.75rem;font-weight:600;color:#059669">💰 ${escapeHtml(place.trialPrice)}</div>` : ''}
+          <a href="${safeUrl(place.placeUrl)}" target="_blank" class="popup-link" onclick="event.stopPropagation()">
             ${place.provider === 'google' ? 'Google Maps' : '카카오맵'}에서 보기
           </a>
         `;
@@ -1184,9 +1221,9 @@
       const el = document.getElementById('leftHeader');
       const pinSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;opacity:0.85"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>';
       el.innerHTML = `
-        <h1>${APP_DATA.query}</h1>
-        <div class="query-text">${pinSvg} ${APP_DATA.searchParams.location?.name || ''} ${APP_DATA.searchParams.radius ? `반경 ${(APP_DATA.searchParams.radius/1000).toFixed(0)}km` : ''}</div>
-        <div class="result-count">${APP_DATA.places.length}개 장소 · ${APP_DATA.scenarios.join(', ')} 시나리오</div>
+        <h1>${escapeHtml(APP_DATA.query)}</h1>
+        <div class="query-text">${pinSvg} ${escapeHtml(APP_DATA.searchParams.location?.name || '')} ${APP_DATA.searchParams.radius ? `반경 ${(APP_DATA.searchParams.radius/1000).toFixed(0)}km` : ''}</div>
+        <div class="result-count">${APP_DATA.places.length}개 장소 · ${escapeHtml(APP_DATA.scenarios.join(', '))} 시나리오</div>
       `;
     }
 
@@ -1199,7 +1236,7 @@
         const isActive = AppState.activeCategories.has(code);
         html += `<button class="filter-chip ${isActive ? 'active' : ''}" data-cat="${code}" aria-pressed="${isActive}" onclick="toggleCategory('${code}')">
           <span class="chip-dot" style="background:${getCatColor(code)}"></span>
-          ${getCatName(code)}
+          ${escapeHtml(getCatName(code))}
         </button>`;
       });
 
@@ -1218,7 +1255,7 @@
       if (APP_DATA.timeCondition) {
         html += `<div class="scenario-banner info">
           <span class="banner-icon">⏰</span>
-          <span>${APP_DATA.timeCondition.userGuidance || '시간 조건이 적용되었습니다'}</span>
+          <span>${escapeHtml(APP_DATA.timeCondition.userGuidance || '시간 조건이 적용되었습니다')}</span>
         </div>`;
       }
 
@@ -1241,7 +1278,7 @@
         APP_DATA.limitations.forEach(lim => {
           html += `<div class="scenario-banner info">
             <span class="banner-icon">ℹ️</span>
-            <span>${lim}</span>
+            <span>${escapeHtml(lim)}</span>
           </div>`;
         });
       }
@@ -1269,38 +1306,45 @@
         html += `<div class="category-section">
           <div class="category-section-title">
             <span class="cat-dot" style="background:${getCatColor(catCode)}"></span>
-            ${getCatIcon(catCode)} ${getCatName(catCode)} (${catPlaces.length})
+            ${getCatIcon(catCode)} ${escapeHtml(getCatName(catCode))} (${catPlaces.length})
           </div>`;
 
         catPlaces.forEach(place => {
           const idx = APP_DATA.places.indexOf(place);
           const isActive = AppState.selectedPlaceId === place.id;
           const inPlan = isPlaceInPlan(place.id);
+          const safeName = escapeHtml(place.displayName);
 
           html += `<div class="place-card fade-in ${isActive ? 'active' : ''} ${inPlan ? 'in-plan' : ''}"
             role="listitem" data-id="${place.id}" draggable="true"
-            aria-label="${place.displayName}"
+            aria-label="${safeName}"
             onclick="selectPlace('${place.id}', 'list')"
             ondragstart="onPlaceDragStart(event, '${place.id}')">
-            <button class="add-to-plan-btn" onclick="event.stopPropagation(); addToPlan('${place.id}')" aria-label="${place.displayName} 일정에 추가">+ 일정 추가</button>
+            <button class="add-to-plan-btn" onclick="event.stopPropagation(); addToPlan('${place.id}')" aria-label="${safeName} 일정에 추가">+ 일정 추가</button>
             <div class="card-top">
               <div class="card-number" style="background:${getCatColor(place.categoryCode)}">${idx + 1}</div>
               <div class="card-info">
-                <div class="card-name">${place.displayName}</div>
-                <div class="card-detail-cat">${place.detailCategory || place.categoryGroupName}</div>
+                <div class="card-name">${safeName}</div>
+                <div class="card-detail-cat">${escapeHtml(place.detailCategory || place.categoryGroupName)}</div>
               </div>
-              ${place.photoUrl ? `<img class="card-thumb" src="${place.photoUrl}" alt="${place.displayName} 사진" loading="lazy" onerror="this.style.display='none'">` : ''}
+              ${place.photoUrl ? `<img class="card-thumb" src="${safeUrl(place.photoUrl)}" alt="${safeName} 사진" loading="lazy" onerror="this.style.display='none'">` : ''}
             </div>
-            <div class="card-address">${place.roadAddress || place.formattedAddress}</div>
+            <div class="card-address">${escapeHtml(place.roadAddress || place.formattedAddress)}</div>
             <div class="card-meta">
               ${place.rating != null ? `<span class="card-rating">⭐ ${place.rating}${place.reviewCount ? ` (${place.reviewCount.toLocaleString()})` : ''}</span>` : ''}
               ${place.openNow === true ? '<span class="card-open open">🟢 영업중</span>' : ''}
               ${place.openNow === false ? '<span class="card-open closed">🔴 영업종료</span>' : ''}
               ${place.distance ? `<span class="card-distance">${formatDistance(place.distance)}</span>` : ''}
             </div>
-            ${place.closingWarning ? `<div class="card-closing-warning">⚠️ ${place.closingWarning}</div>` : ''}
+            ${place.closingWarning ? `<div class="card-closing-warning">⚠️ ${escapeHtml(place.closingWarning)}</div>` : ''}
+            ${place.trialPrice ? `<div class="card-pricing">
+              <div class="card-pricing-title">💰 ${escapeHtml(place.trialPrice)}</div>
+              ${place.trialDetail ? `<div class="card-pricing-detail">${escapeHtml(place.trialDetail)}</div>` : ''}
+              ${place.classDuration ? `<div class="card-pricing-duration">⏱ ${escapeHtml(place.classDuration)}</div>` : ''}
+            </div>` : ''}
             ${renderBadges(place)}
-            <a href="${place.placeUrl}" target="_blank" class="card-link" onclick="event.stopPropagation()">${place.provider === 'google' ? 'Google Maps' : '카카오맵'}에서 보기 →</a>
+            ${renderExtraFields(place)}
+            <a href="${safeUrl(place.placeUrl)}" target="_blank" class="card-link" onclick="event.stopPropagation()">${place.provider === 'google' ? 'Google Maps' : '카카오맵'}에서 보기 →</a>
           </div>`;
           globalIndex++;
         });
@@ -1311,16 +1355,54 @@
       el.innerHTML = html;
     }
 
+    /**
+     * 템플릿이 화면에 표시하는(또는 표시 가능한) place 필드 목록.
+     * generate-page.js가 scripts/types/rendered-fields.js의 값으로 치환해 주입한다.
+     * 치환에 실패한 경우(예: 템플릿을 직접 열람) 아래 리터럴이 fallback으로 쓰인다.
+     */
+    const KNOWN_RENDERED_FIELDS = new Set(/* __RENDERED_FIELDS__ */[
+      'id','name','displayName','address','formattedAddress','roadAddress',
+      'lat','lng','location','rating','reviewCount','place_url','placeUrl',
+      'phone','category','categoryCode','categoryGroupName','detailCategory',
+      'tags','suitability','openNow','hours','openingHours','website',
+      'photoUrl','provider','distance','closingWarning','dayGroup','areaGroup',
+      'tripRole','priceHint','editorialSummary','_raw',
+      'trialPrice','trialDetail','dropIn','classDuration','pricingNote',
+      'trialInfo','recommendReason',
+    ]);
+
+    /** 전용 마크업 없이 renderExtraFields()가 라벨을 붙여 자동 렌더링하는 필드 (fallback, 위와 동일 규칙) */
+    const EXTRA_FIELD_LABELS = /* __EXTRA_FIELD_LABELS__ */{
+      trialInfo: '체험 정보',
+      recommendReason: '추천 이유',
+      dropIn: '드롭인',
+      pricingNote: '가격 참고',
+      website: '웹사이트',
+    };
+
+    function renderExtraFields(place) {
+      const entries = Object.entries(place)
+        .filter(([k, v]) => (!KNOWN_RENDERED_FIELDS.has(k) || EXTRA_FIELD_LABELS.hasOwnProperty(k)) && v != null && v !== '' && typeof v !== 'object')
+        .map(([k, v]) => {
+          const label = escapeHtml(EXTRA_FIELD_LABELS[k] || k);
+          const isUrl = typeof v === 'string' && v.startsWith('http');
+          const display = isUrl ? `<a href="${safeUrl(v)}" target="_blank" style="color:var(--color-primary)">${escapeHtml(v)}</a>` : escapeHtml(v);
+          return `<div class="card-extra-field"><span class="extra-label">${label}</span> ${display}</div>`;
+        });
+      if (entries.length === 0) return '';
+      return `<div class="card-extra-section">${entries.join('')}</div>`;
+    }
+
     function renderBadges(place) {
       let badges = '';
       if (place.tags?.length) {
-        badges += place.tags.map(t => `<span class="badge tag">${t}</span>`).join('');
+        badges += place.tags.map(t => `<span class="badge tag">${escapeHtml(t)}</span>`).join('');
       }
       if (place.suitability?.length) {
-        badges += place.suitability.map(s => `<span class="badge suit">${s}</span>`).join('');
+        badges += place.suitability.map(s => `<span class="badge suit">${escapeHtml(s)}</span>`).join('');
       }
       if (place.tripRole) {
-        badges += `<span class="badge trip-role">${place.tripRole}</span>`;
+        badges += `<span class="badge trip-role">${escapeHtml(place.tripRole)}</span>`;
       }
       if (place.dayGroup !== null && place.dayGroup !== undefined) {
         badges += `<span class="badge day-group">${place.dayGroup}일차</span>`;
@@ -1335,7 +1417,7 @@
       const el = document.getElementById('legendBar');
       const cats = [...new Set(APP_DATA.places.map(p => p.categoryCode))];
       el.innerHTML = cats.map(code =>
-        `<div class="legend-item"><span class="legend-dot" style="background:${getCatColor(code)}"></span>${getCatName(code)}</div>`
+        `<div class="legend-item"><span class="legend-dot" style="background:${getCatColor(code)}"></span>${escapeHtml(getCatName(code))}</div>`
       ).join('');
     }
 
@@ -1359,7 +1441,7 @@
       el.innerHTML = `
         <div class="header-top">
           <input class="plan-title-input" type="text" placeholder="여행 제목을 입력하세요"
-            value="${AppState.travelPlan.title}"
+            value="${escapeHtml(AppState.travelPlan.title)}"
             onchange="AppState.travelPlan.title = this.value"
             aria-label="여행 계획 제목">
           <div class="header-actions">
@@ -1417,17 +1499,17 @@
           <div class="drag-handle">≡</div>
           <div class="slot-number" style="background:${color}">${i + 1}</div>
           <div class="slot-info">
-            <div class="slot-name">${place.displayName}</div>
-            <div class="slot-category">${getCatIcon(place.categoryCode)} ${place.detailCategory || place.categoryGroupName}${place.tripRole ? ` · ${place.tripRole}` : ''}</div>
+            <div class="slot-name">${escapeHtml(place.displayName)}</div>
+            <div class="slot-category">${getCatIcon(place.categoryCode)} ${escapeHtml(place.detailCategory || place.categoryGroupName)}${place.tripRole ? ` · ${escapeHtml(place.tripRole)}` : ''}</div>
             <div class="slot-time-input">
-              <input type="time" value="${timeSlot.start || ''}"
+              <input type="time" value="${escapeHtml(timeSlot.start || '')}"
                 onchange="updateTimeSlot('${place.id}', 'start', this.value)" placeholder="시작">
               <span>~</span>
-              <input type="time" value="${timeSlot.end || ''}"
+              <input type="time" value="${escapeHtml(timeSlot.end || '')}"
                 onchange="updateTimeSlot('${place.id}', 'end', this.value)" placeholder="종료">
             </div>
             <textarea class="slot-note" rows="1" placeholder="메모..."
-              onchange="updateNote('${place.id}', this.value)">${note}</textarea>
+              onchange="updateNote('${place.id}', this.value)">${escapeHtml(note)}</textarea>
           </div>
           <button class="slot-remove" onclick="event.stopPropagation(); removeFromPlan(${i})">✕</button>
         </div>`;
@@ -1509,42 +1591,42 @@
           const matchingPlaces = section.placeIds.map(id => APP_DATA.places.find(p => p.id === id)).filter(Boolean);
           html += `<div class="guide-section${si < 3 ? ' open' : ''}" id="guideSection${si}">
             <div class="guide-section-header" onclick="toggleGuideSection(${si})">
-              <span class="guide-section-icon">${section.icon}</span>
+              <span class="guide-section-icon">${escapeHtml(section.icon)}</span>
               <div class="guide-section-info">
-                <div class="guide-section-title">${section.title}</div>
-                <div class="guide-section-desc">${section.description}</div>
+                <div class="guide-section-title">${escapeHtml(section.title)}</div>
+                <div class="guide-section-desc">${escapeHtml(section.description)}</div>
               </div>
               <span class="guide-section-count">${matchingPlaces.length}곳</span>
               <span class="guide-section-toggle">▼</span>
             </div>
             <div class="guide-section-body">
-              ${section.reason ? `<div class="guide-section-reason">${section.reason}</div>` : ''}`;
+              ${section.reason ? `<div class="guide-section-reason">${escapeHtml(section.reason)}</div>` : ''}`;
 
           matchingPlaces.forEach(place => {
-            const dist = place.distance >= 1000 ? (place.distance/1000).toFixed(1)+'km' : place.distance+'m';
+            const dist = place.distance != null ? (place.distance >= 1000 ? (place.distance/1000).toFixed(1)+'km' : place.distance+'m') : '';
             const rating = place.rating ? `⭐ ${place.rating}` : '';
             const reviews = place.reviewCount ? `(${place.reviewCount})` : '';
             const evidenceForPlace = (section.evidence || []).filter(e => e.placeId === place.id);
 
             html += `<div class="guide-place-item" data-id="${place.id}" onclick="selectPlace('${place.id}', 'guide')">
               <div class="guide-place-name">
-                <span>${place.displayName}</span>
+                <span>${escapeHtml(place.displayName)}</span>
                 <span style="font-size:0.75rem;color:var(--color-primary)">${dist}</span>
               </div>
-              <div class="guide-place-meta">${rating} ${reviews}${place.priceHint && place.priceHint !== '미확인' ? ' · ' + place.priceHint : ''}</div>`;
+              <div class="guide-place-meta">${rating} ${reviews}${place.trialPrice ? ' · 💰 ' + escapeHtml(place.trialPrice) : (place.priceHint && place.priceHint !== '미확인' ? ' · ' + escapeHtml(place.priceHint) : '')}</div>`;
 
             evidenceForPlace.forEach((ev, ei) => {
-              const stars = '★'.repeat(ev.rating) + '☆'.repeat(5 - ev.rating);
-              const displayText = ev.translatedText || ev.text;
+              const stars = ev.rating ? '★'.repeat(ev.rating) + '☆'.repeat(5 - ev.rating) : '';
+              const displayText = escapeHtml(ev.translatedText || ev.text);
               const hasOriginal = ev.translatedText && ev.text;
               const origId = `orig_${si}_${place.id}_${ei}`;
               html += `<div class="guide-evidence">
                 <div class="guide-evidence-text">"${displayText}"</div>
                 ${hasOriginal ? `<div class="guide-evidence-original-toggle" onclick="event.stopPropagation();var el=document.getElementById('${origId}');el.style.display=el.style.display==='none'?'block':'none';this.textContent=el.style.display==='none'?'원문 보기 ▸':'원문 접기 ▾'">원문 보기 ▸</div>
-                <div class="guide-evidence-original" id="${origId}" style="display:none">"${ev.text}"</div>` : ''}
+                <div class="guide-evidence-original" id="${origId}" style="display:none">"${escapeHtml(ev.text)}"</div>` : ''}
                 <div class="guide-evidence-author">
                   <span style="color:#D97706">${stars}</span>
-                  <span>— ${ev.author}</span>
+                  ${ev.author ? `<span>— ${escapeHtml(ev.author)}</span>` : ''}
                 </div>
               </div>`;
             });
@@ -1561,7 +1643,7 @@
         html += `<div class="guide-tips">
           <div class="guide-tips-title">💡 실용 팁</div>`;
         guide.tips.forEach(tip => {
-          html += `<div class="guide-tip-item"><span class="guide-tip-bullet">·</span><span>${tip}</span></div>`;
+          html += `<div class="guide-tip-item"><span class="guide-tip-bullet">·</span><span>${escapeHtml(tip)}</span></div>`;
         });
         html += `</div>`;
       }
@@ -1573,7 +1655,7 @@
         guide.warnings.forEach(w => {
           html += `<div class="guide-warning-item">
             <span>⚠️</span>
-            <span><span class="guide-warning-place">${w.placeName}</span>: ${w.text}</span>
+            <span><span class="guide-warning-place">${escapeHtml(w.placeName)}</span>: ${escapeHtml(w.text)}</span>
           </div>`;
         });
         html += `</div>`;
@@ -1898,7 +1980,7 @@
       } else {
         listEl.innerHTML = plans.map((plan, i) => `
           <div class="saved-plan-item" onclick="loadPlan(${i})">
-            <div class="plan-name">${plan.title || plan.query}</div>
+            <div class="plan-name">${escapeHtml(plan.title || plan.query)}</div>
             <div class="plan-date">${new Date(plan.savedAt).toLocaleDateString('ko-KR')} ${new Date(plan.savedAt).toLocaleTimeString('ko-KR', {hour:'2-digit',minute:'2-digit'})}</div>
           </div>
         `).join('');

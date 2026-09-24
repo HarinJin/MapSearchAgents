@@ -1,6 +1,6 @@
 # 경로 검색 전략
 
-MapSearch Agent가 참조하는 경로(route) 기반 검색 전략 문서입니다.
+Translator Agent가 plan.strategy="route"의 radius(폴리라인 샘플링 반경)를 결정할 때 참조하는 경로(route) 기반 검색 전략 문서입니다. (과거 MapSearch Agent가 참조했으나, MapSearch는 은퇴했고 이 결정도 Translator로 이관되었습니다. `.claude/agents-retired/map-search.md` 참조. 실제 검색 실행은 `scripts/run-search.js`가 코드로 수행하며, 폴리라인 샘플링 간격은 `sampleAlongPolyline()`이 radius로부터 자동 계산합니다.)
 
 ## 개요
 

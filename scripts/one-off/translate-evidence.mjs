@@ -7,7 +7,7 @@
  * translatedText (한국어 번역)를 추가합니다.
  *
  * Usage:
- *   node scripts/translate-evidence.mjs --input=output/koh-lanta-final.json
+ *   node scripts/one-off/translate-evidence.mjs --input=output/koh-lanta-final.json
  */
 
 import { readFileSync, writeFileSync } from 'fs';

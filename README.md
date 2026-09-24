@@ -1,6 +1,6 @@
 # MapSearchAgents
 
-A map search system built on Claude's multi-agent architecture. A chain of specialized agents — translator, map-search strategist, API picker, and place enricher — work under a central orchestrator to turn natural language queries into rich, actionable map results.
+A map search system built on Claude's multi-agent architecture. A single LLM agent — the Translator — interprets natural language into a structured search plan; a deterministic script, `run-search.js`, executes that plan end-to-end (geocode, strategy execution, normalization, dedup, sort, conditional enrichment). An orchestrator (CLAUDE.md) ties the stages together, and an optional Insight agent turns the results into a narrative guide.
 
 ## How It Works
 
@@ -8,52 +8,69 @@ A map search system built on Claude's multi-agent architecture. A chain of speci
 "Good hangover soup spots on the way from Gangnam to Pangyo"
                             │
                 ┌───────────▼───────────┐
-                │   🎯  Orchestrator    │   Classifies query, routes to agents
+                │   🎯  Orchestrator    │   Classifies query, drives the pipeline
                 └───────────┬───────────┘
                             │
                 ┌───────────▼───────────┐
-                │   🔤  Translator      │   "hangover soup" → 해장국, 죽, 우동
-                │                       │   Detects: route query + slang
+                │   🔤  Translator      │   LLM. "hangover soup" → 해장국, 죽, 우동
+                │      (LLM)            │   Emits a SearchPlan: strategy="route", keywords=[...]
                 └───────────┬───────────┘
                             │
                 ┌───────────▼───────────┐
-                │   🗺️  MapSearch       │   Plans: segment route into zones,
-                │                       │   search each zone for keywords
+                │   ⚡  run-search.js   │   Code. geocode → strategy execution
+                │      (deterministic)  │   (radius/route/point_travel) → normalize →
+                │                       │   dedup → sort → conditional Google enrichment
+                │                       │   (all API calls go through a file cache)
                 └───────────┬───────────┘
                             │
                 ┌───────────▼───────────┐
-                │   ⚡  APIPicker       │   Executes: geocode → keyword search
-                │                       │   Returns: normalized Place objects
+                │   💡  Insight         │   LLM, conditional (≥5 results + reviews).
+                │      (LLM, if ≥5)     │   Builds guide sections, tips, warnings
                 └───────────┬───────────┘
                             │
                 ┌───────────▼───────────┐
-                │   🕐  PlaceEnricher   │   Adds: opening hours, time warnings
-                │      (if needed)      │   Filters by time conditions
+                │  validate-page-data   │   Code. Verifies/auto-fixes required
+                │  → generate-page.js   │   APP_DATA fields, then renders the HTML map
+                └───────────┬───────────┘
+                            │
+                ┌───────────▼───────────┐
+                │   ✅  PageValidator   │   LLM. Verifies the rendered HTML in a real
+                │      (LLM)            │   browser (console errors, place counts)
                 └───────────┬───────────┘
                             │
                     📍 Final Results
                   (with map links & context)
 ```
 
+The three LLM stages that used to exist between Translator and the HTML output — MapSearch (strategy planner), APIPicker (API executor), and PlaceEnricher (hours lookup) — have been **retired**. Their logic now lives in `scripts/run-search.js`, which performs the same steps deterministically and is cheaper and more reliable to re-run (their original prompts are kept for reference in `.claude/agents-retired/`).
+
 ## Features
 
 - **Natural Language Understanding** — Handles slang, colloquialisms, and contextual expressions (e.g., "hip cafes for working" → cozy cafes with wifi/outlets)
 - **Dual Map Provider** — Kakao Local API for Korean domestic search, Google Places API for international locations
 - **6 Search Scenarios** — Daily search, travel planning, family/kids, time-based, pet-friendly, activities & sports
-- **Route-Based Search** — Finds places along a route between two points, segmented into search zones
+- **Route-Based Search** — Finds places along a route between two points, using the real road polyline (not straight-line interpolation)
+- **Point-to-Point Travel Distance** — Filters by actual walking/driving distance from a point, not just straight-line radius
 - **Time-Aware Enrichment** — Checks opening hours, warns about closing times, filters by "open now"
 - **Interactive Map Output** — Generates standalone HTML maps with Leaflet, 3-panel layouts, and real road routing via OSRM
+- **File-Based API Cache** — Every API call (geocode, keyword search, routes, Google enrichment) is cached to disk with a per-category TTL, so repeated or refined queries don't re-hit paid/rate-limited APIs
+- **Conversational Local App** — A small Node HTTP server (`npm run app`) for chatting with the search pipeline in a browser instead of through Claude Code
 
 ## Architecture
 
-### Agent Pipeline
+### Pipeline Stages
 
-| Agent | Model | Role |
-|-------|-------|------|
-| **Translator** | Sonnet | Interprets slang, context, and time expressions into searchable keywords |
-| **MapSearch** | Sonnet | Designs the optimal search strategy (radius, route, or multi-point) |
-| **APIPicker** | Haiku | Executes API calls and returns normalized place data |
-| **PlaceEnricher** | Haiku | Adds opening hours and time-based filtering (triggered conditionally) |
+| Stage | Name | Type | Role |
+|-------|------|------|------|
+| 1 | Query classification | Operator | Detects queryType (simple/contextual/route/complex) and cross-cutting scenarios |
+| 2 | **Translator** | LLM (Sonnet) | Interprets slang/context/time/distance expressions into a `SearchPlan` JSON |
+| 3 | **run-search.js** | Code | geocode → strategy execution (radius/route/point_travel) → normalize → dedup → sort → conditional Google enrichment |
+| 4 | **Insight** | LLM, conditional | Analyzes reviews into guide sections/tips/warnings (only when ≥5 results and review data exist) |
+| 5 | **validate-page-data.js** | Code | Verifies required `APP_DATA` fields before HTML generation, auto-fixes common gaps |
+| 6 | **generate-page.js** | Code | Renders the standalone HTML map |
+| 7 | **PageValidator** | LLM | Verifies the rendered HTML in a real browser (console errors, place/marker counts) |
+
+Full schema contracts for the Translator's `SearchPlan` output and `run-search.js`'s `AgentResponse` output live in [`docs/pipeline-schema.md`](docs/pipeline-schema.md); a narrative walkthrough of the pipeline is in [`docs/pipeline-overview.md`](docs/pipeline-overview.md).
 
 ### Query Classification
 
@@ -62,7 +79,7 @@ A map search system built on Claude's multi-agent architecture. A chain of speci
 | `simple` | "cafes near Gangnam Station" | Single-point radius search |
 | `contextual` | "good places to chat over drinks" | Slang translation → keyword search |
 | `route` | "on the way from Gangnam to Pangyo" | Route segmentation → zone search |
-| `complex` | "comfort food on the way to Pangyo" | Route + slang (both agents) |
+| `complex` | "comfort food on the way to Pangyo" | Route + slang, resolved in one Translator call |
 
 ### Cross-Scenario Support
 
@@ -129,28 +146,42 @@ Open the project in Claude Code and ask naturally:
 "Family-friendly restaurants on the way from Gangnam to Pangyo"
 ```
 
-The orchestrator automatically classifies your query, activates the right agents, and returns results with clickable map links.
+The orchestrator (`CLAUDE.md`) classifies your query, calls the Translator to build a `SearchPlan`, runs `scripts/run-search.js` to execute it, and returns results with clickable map links — generating an interactive HTML map when appropriate.
+
+### Conversational Local App
+
+For a chat-style UI outside of Claude Code, run the bundled local server:
+
+```bash
+npm run app
+# → MapSearchAgents conversational app running at http://localhost:8787
+```
+
+This starts a plain Node `http` server (`app/server.mjs`, no framework) that serves a static chat UI (`app/public/`) and exposes `POST /api/search`. Each message is turned into a plan by a headless `claude -p --model haiku` call (with a regex fallback if the CLI is unavailable), which either triggers a new `run-search.js` search or refines the previous result set client-side with zero extra API calls. By default, Google-only paths (`provider: "google"` or `enrich: true`) are suppressed to avoid unexpected paid API usage; pass `allowPaid: true` in the request body to opt in.
 
 ### CLI Scripts (Direct)
 
 ```bash
-# Keyword search (Kakao)
+# Run the full deterministic pipeline from a Translator-shaped plan
+node scripts/run-search.js --plan='{"query":"강남역 근처 카페","provider":"kakao","strategy":"radius","origin":{"name":"강남역"},"keywords":["카페"]}'
+node scripts/run-search.js --file=plan.json
+node scripts/run-search.js --file=plan.json --dry-run     # preview API calls without executing
+node scripts/run-search.js --file=plan.json --no-cache    # bypass the file cache
+
+# Lower-level scripts (used internally by run-search.js; useful for debugging)
 node scripts/kakao-search.js keyword "카페" --x=127.028 --y=37.498 --radius=1000
-
-# Category search (Kakao)
 node scripts/kakao-search.js category FD6 --x=127.028 --y=37.498
-
-# Geocoding
 node scripts/kakao-search.js geocode "강남역"
-
-# Google Places search
 node scripts/google-places.js find "ramen" --lat=35.6595 --lng=139.7004
-
-# Check opening hours (Google)
 node scripts/google-places.js check-open PLACE_ID
-
-# Batch enrichment (Google)
 node scripts/google-places.js enrich --places='[{"name":"...", "lat":..., "lng":...}]'
+node scripts/kakao-routes.js route --origin='{"lat":...,"lng":...}' --destination='{"lat":...,"lng":...}'
+node scripts/google-routes.js route --origin='{"lat":...,"lng":...}' --destination='{"lat":...,"lng":...}' --mode=DRIVE
+node scripts/google-distance.js filter --origin='{"lat":...,"lng":...}' --places='[...]' --threshold=5000 --mode=walking
+
+# HTML generation + validation
+node scripts/validate-page-data.js --file=output/data.json
+node scripts/generate-page.js --file=output/data.json --open
 ```
 
 ### Category Codes (Kakao)
@@ -169,26 +200,43 @@ node scripts/google-places.js enrich --places='[{"name":"...", "lat":..., "lng":
 ```
 MapSearchAgents/
 ├── .claude/
-│   ├── agents/                  # Agent definitions
-│   │   ├── translator.md       # Slang/context interpreter
-│   │   ├── map-search.md       # Search strategy planner
-│   │   ├── api-picker.md       # API executor
-│   │   └── place-enricher.md   # Time-based enrichment
+│   ├── agents/                  # Active agent definitions
+│   │   ├── translator.md       # NL → SearchPlan interpreter
+│   │   ├── insight.md          # Review analysis → guide sections (conditional)
+│   │   └── page-validator.md   # Post-render browser verification
+│   ├── agents-retired/          # Retired agents, kept for reference only
+│   │   ├── map-search.md       # Was: search strategy planner
+│   │   ├── api-picker.md       # Was: API executor
+│   │   └── place-enricher.md   # Was: opening-hours enrichment
 │   └── skills/
-│       └── map-search/         # Skill config + reference docs
+│       └── map-search/         # Skill config + reference docs (slang dictionaries, guide schema)
+├── app/                          # Conversational local web app (npm run app)
+│   ├── server.mjs              # Node http server: NL → plan → run-search.js
+│   └── public/                 # Static chat UI
 ├── scripts/
-│   ├── kakao-search.js         # Kakao Local API CLI
+│   ├── run-search.js           # Deterministic pipeline: geocode → strategy → normalize → dedup → sort → enrich
+│   ├── validate-page-data.js   # Pre-render APP_DATA validation + auto-fix
+│   ├── generate-page.js        # HTML map generator
+│   ├── kakao-search.js         # Kakao Local API CLI (used internally by run-search.js)
+│   ├── kakao-routes.js         # Kakao route polyline CLI
 │   ├── google-places.js        # Google Places API CLI
+│   ├── google-routes.js        # Google route polyline CLI
+│   ├── google-distance.js      # Real-distance filtering (Distance Matrix)
 │   ├── types/
-│   │   ├── place.js            # Place data schema & normalization
-│   │   └── enrichment.js       # Time condition types
+│   │   ├── place.js            # Place/AgentResponse schema & normalization
+│   │   └── enrichment.js       # Time condition parsing/types
 │   └── utils/
+│       ├── cache.js             # File-based API cache (.cache/{namespace}/{hash}.json, per-category TTL)
 │       ├── geocode.js          # Address ↔ coordinate conversion
 │       ├── route-segment.js    # Route segmentation (Haversine)
 │       └── review-filter.js    # Keyword-based filtering
+├── docs/
+│   ├── pipeline-schema.md      # Formal SearchPlan / AgentResponse contract
+│   └── pipeline-overview.md    # Narrative pipeline walkthrough
 ├── data/
 │   └── slang-dictionary.json   # Slang → keyword mapping
 ├── output/                     # Generated HTML maps
+├── .cache/                     # File cache for API responses (gitignored)
 ├── CLAUDE.md                   # Orchestrator instructions
 ├── .env.example                # Environment template
 └── package.json
@@ -204,7 +252,8 @@ Each place returned by the pipeline is normalized into a three-layer structure:
 │  name, address, coordinates, category,  │
 │  phone, mapUrl, distance, provider      │
 ├─────────────────────────────────────────┤
-│  Layer 2: Enrichment (Google / Enricher)│
+│  Layer 2: Enrichment (Google, via       │
+│  run-search.js's conditional trigger)   │
 │  rating, reviewCount, openNow,          │
 │  closingTime, closingWarning, photoUrl  │
 ├─────────────────────────────────────────┤
@@ -214,7 +263,11 @@ Each place returned by the pipeline is normalized into a three-layer structure:
 └─────────────────────────────────────────┘
 ```
 
-Only non-null fields are included in the response.
+Only non-null fields are included in the response. The full formal schema (`SearchPlan` in, `AgentResponse` out) is defined in [`docs/pipeline-schema.md`](docs/pipeline-schema.md).
+
+## Caching
+
+Every API call made by `run-search.js` (geocode, keyword/category search, routes, distance matrix, Google find/details) is transparently cached to disk under `.cache/{namespace}/{sha1(params)}.json`. TTLs vary by category — geocoding results for 30 days, Google find/details for 7 days, routes/distance-matrix for 1 day, and keyword/category search for 6 hours. Use `--no-cache` on `run-search.js` (or set `plan.noCache`) to force a fresh call, e.g. when re-checking a time-sensitive "open now" query. Cache hit/miss counts are reported in the response's `meta.apiCalls` / `meta.cacheHits`.
 
 ## Map Visualization
 

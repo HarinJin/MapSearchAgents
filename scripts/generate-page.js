@@ -26,6 +26,7 @@ import {
   createAgentResponse,
   deduplicatePlaces,
 } from './types/place.js';
+import { KNOWN_RENDERED_FIELDS, EXTRA_FIELD_LABELS } from './types/rendered-fields.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -51,8 +52,6 @@ const VENDOR_FILES = {
  * 이미 정규화된 place(displayName + placeUrl 존재)는 그대로 통과
  */
 function ensureNormalizedFields(place, provider) {
-  if (place.displayName && place.placeUrl) return place;
-
   return {
     ...place,
     displayName: place.displayName || place.name || '',
@@ -153,6 +152,60 @@ function stripRawFields(obj) {
     return result;
   }
   return obj;
+}
+
+/**
+ * JSON 문자열을 <script> 태그 안에 안전하게 삽입하기 위해 이스케이프한다.
+ *
+ * place 데이터의 문자열 값에 "</script>"가 그대로 포함되면, HTML 파서가
+ * JSON.stringify 결과를 감싸는 <script> 태그를 그 지점에서 조기 종료시켜
+ * 이후 내용이 실행 가능한 HTML/스크립트로 노출된다 (escapeHtml 등 런타임 방어보다
+ * 앞선 파싱 단계의 문제라 템플릿 쪽 이스케이프로는 막을 수 없음).
+ * 모든 `<`를 유니코드 이스케이프로 바꾸면 JSON.parse/객체 리터럴 파싱 결과는
+ * 동일하게 유지되면서 태그로 해석될 여지를 없앤다.
+ */
+function escapeForInlineScript(jsonStr) {
+  return jsonStr.replace(/</g, '\\u003c');
+}
+
+/**
+ * 템플릿의 `/* __MARKER__ *\/ { ... }`(또는 `[ ... ]`) 형태 placeholder를 찾아
+ * 여는/닫는 문자의 중첩 깊이를 직접 세어 짝이 맞는 지점까지를 replacement로 치환한다.
+ *
+ * 두 가지 문제를 동시에 해결한다:
+ * 1) String.prototype.replace(regex, replacementString)은 replacement 안의
+ *    `$$`/`$&`/`$'` 등을 특수 패턴으로 해석해 JSON을 손상시킨다 — 이 함수는
+ *    슬라이스 접합만 사용하므로 replacement 문자열이 그대로 삽입된다.
+ * 2) fallback 리터럴에 중첩된 `{`/`}`(또는 `[`/`]`)가 있으면 non-greedy 정규식이
+ *    첫 닫는 문자에서 잘못 멈춘다 — 깊이 카운팅은 실제 중첩 깊이를 추적한다.
+ */
+function replaceBalancedPlaceholder(template, marker, openChar, closeChar, replacement) {
+  const markerIndex = template.indexOf(marker);
+  if (markerIndex === -1) {
+    throw new Error(`템플릿에서 ${marker} 마커를 찾을 수 없습니다`);
+  }
+  const openIndex = template.indexOf(openChar, markerIndex);
+  if (openIndex === -1) {
+    throw new Error(`템플릿에서 ${marker} 뒤의 여는 문자(${openChar})를 찾을 수 없습니다`);
+  }
+
+  let depth = 0;
+  let closeIndex = -1;
+  for (let i = openIndex; i < template.length; i++) {
+    if (template[i] === openChar) depth++;
+    else if (template[i] === closeChar) {
+      depth--;
+      if (depth === 0) {
+        closeIndex = i;
+        break;
+      }
+    }
+  }
+  if (closeIndex === -1) {
+    throw new Error(`템플릿에서 ${marker}의 짝이 맞는 닫는 문자(${closeChar})를 찾을 수 없습니다`);
+  }
+
+  return template.slice(0, openIndex) + replacement + template.slice(closeIndex + 1);
 }
 
 /**
@@ -331,12 +384,6 @@ function makePortable(html) {
   html = html.replace(/&key=AIza[A-Za-z0-9_-]+/g, '');
   html = html.replace(/\?key=AIza[A-Za-z0-9_-]+&?/g, '?');
 
-  // 5. Kakao Maps SDK script 제거 (포터블에서는 불필요)
-  html = html.replace(
-    /\s*<script[^>]*dapi\.kakao\.com[^>]*><\/script>\s*/,
-    '\n'
-  );
-
   return html;
 }
 
@@ -378,11 +425,20 @@ export async function generatePage(appData, options = {}) {
   // _raw 필드 제거
   const cleanData = stripRawFields(dataToEmbed);
 
-  // APP_DATA 주입
-  const jsonStr = JSON.stringify(cleanData, null, 2);
-  template = template.replace(
-    /\/\* __APP_DATA__ \*\/ \{\}/,
-    jsonStr
+  // APP_DATA 주입 (인라인 <script> 조기 종료 방지를 위해 "<"를 이스케이프)
+  // 세 곳 모두 슬라이스 접합 기반 replaceBalancedPlaceholder를 사용 — String.replace(regex, string)의
+  // $&/$$/$' 특수 치환과 non-greedy 정규식의 중첩 괄호 오절단을 동시에 피한다.
+  const jsonStr = escapeForInlineScript(JSON.stringify(cleanData, null, 2));
+  template = replaceBalancedPlaceholder(template, '/* __APP_DATA__ */', '{', '}', jsonStr);
+
+  // 렌더링 필드 목록 주입 (scripts/types/rendered-fields.js가 단일 소스)
+  template = replaceBalancedPlaceholder(
+    template, '/* __RENDERED_FIELDS__ */', '[', ']',
+    escapeForInlineScript(JSON.stringify(KNOWN_RENDERED_FIELDS))
+  );
+  template = replaceBalancedPlaceholder(
+    template, '/* __EXTRA_FIELD_LABELS__ */', '{', '}',
+    escapeForInlineScript(JSON.stringify(EXTRA_FIELD_LABELS))
   );
 
   // 타이틀 주입

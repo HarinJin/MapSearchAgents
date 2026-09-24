@@ -11,14 +11,14 @@
  * 시간 조건 스키마
  */
 export const TimeConditionSchema = {
-  type: 'none',                 // 'now', 'specific_time', 'time_range', 'day_part', 'none'
+  type: 'none',                 // 'now', 'specific_time', 'day_part', 'none' — parseTimeCondition()이 실제로 방출하는 타입만 나열
   originalText: '',             // "지금 영업중인", "오후 3시에" 등
 
   // specific_time인 경우
   hour: null,                   // 0-23
   minute: null,                 // 0-59
 
-  // time_range인 경우
+  // 예약된 필드 — parseTimeCondition()에는 이 값들을 채우는 방출 경로가 없음 (항상 null)
   startHour: null,
   endHour: null,
 

@@ -16,6 +16,9 @@
 import 'dotenv/config';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
+import { fileURLToPath } from 'url';
+import { resolve } from 'path';
+import { getCached, setCached, TTL } from './utils/cache.js';
 
 const API_KEY = process.env.KAKAO_REST_API_KEY;
 const NAVI_URL = 'https://apis-navi.kakaomobility.com/v1/directions';
@@ -85,6 +88,15 @@ function formatDuration(seconds) {
 async function computeRoute(origin, destination, priority = 'RECOMMEND', opts = {}) {
   checkApiKey();
 
+  const cacheParams = { origin, destination, priority, avoid: opts.avoid || null };
+
+  if (!opts.noCache) {
+    const cached = getCached('kakao-route', cacheParams);
+    if (cached) {
+      return { ...cached, fromCache: true, meta: { ...cached.meta, fromCache: true } };
+    }
+  }
+
   // Kakao uses "x,y" format where x=lng, y=lat
   const params = new URLSearchParams({
     origin: `${origin.lng},${origin.lat}`,
@@ -135,7 +147,7 @@ async function computeRoute(origin, destination, priority = 'RECOMMEND', opts = 
 
     const decodedPoints = extractPolylineFromSections(route.sections);
 
-    return {
+    const result = {
       success: true,
       distanceMeters: route.summary.distance,
       duration: formatDuration(route.summary.duration),
@@ -146,9 +158,16 @@ async function computeRoute(origin, destination, priority = 'RECOMMEND', opts = 
         provider: 'kakao',
         priority,
         fare: route.summary.fare,
-        bound: route.summary.bound
+        bound: route.summary.bound,
+        fromCache: false
       }
     };
+
+    if (!opts.noCache) {
+      setCached('kakao-route', cacheParams, result, TTL.ROUTE);
+    }
+
+    return { ...result, fromCache: false };
   } catch (error) {
     return {
       success: false,
@@ -158,7 +177,11 @@ async function computeRoute(origin, destination, priority = 'RECOMMEND', opts = 
   }
 }
 
-// CLI
+export { computeRoute, extractPolylineFromSections };
+
+// CLI — only run when executed directly (not imported)
+const __filename = fileURLToPath(import.meta.url);
+if (process.argv[1] && resolve(process.argv[1]) === __filename) {
 yargs(hideBin(process.argv))
   .command('route', 'Compute route between two points', (yargs) => {
     return yargs
@@ -181,6 +204,11 @@ yargs(hideBin(process.argv))
       .option('avoid', {
         describe: 'Avoid options (pipe-separated): ferries|toll|motorway|schoolzone|uturn',
         type: 'string'
+      })
+      .option('no-cache', {
+        describe: 'Bypass the file-based API cache',
+        type: 'boolean',
+        default: false
       });
   }, async (argv) => {
     let origin, destination;
@@ -208,10 +236,12 @@ yargs(hideBin(process.argv))
     }
 
     const result = await computeRoute(origin, destination, argv.priority, {
-      avoid: argv.avoid
+      avoid: argv.avoid,
+      noCache: argv.noCache
     });
     console.log(JSON.stringify(result, null, 2));
   })
   .demandCommand(1, 'You need to specify a command')
   .help()
   .argv;
+}

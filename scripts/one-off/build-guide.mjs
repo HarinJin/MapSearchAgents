@@ -7,7 +7,7 @@
  * APP_DATA.guide 구조를 생성합니다.
  *
  * Usage:
- *   node scripts/build-guide.mjs --details=output/details-raw.json --appdata=output/enriched.json
+ *   node scripts/one-off/build-guide.mjs --details=output/details-raw.json --appdata=output/enriched.json
  *   → output에 guide 필드가 추가된 JSON 저장
  */
 

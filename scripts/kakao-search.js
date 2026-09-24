@@ -14,6 +14,8 @@
 import 'dotenv/config';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
+import { fileURLToPath } from 'url';
+import { resolve } from 'path';
 import {
   normalizeKakaoPlaces,
   createAgentResponse,
@@ -21,6 +23,7 @@ import {
   deduplicatePlaces,
   sortPlaces
 } from './types/place.js';
+import { getCached, setCached, TTL } from './utils/cache.js';
 
 const KAKAO_API_KEY = process.env.KAKAO_REST_API_KEY;
 const BASE_URL = 'https://dapi.kakao.com/v2/local';
@@ -90,7 +93,20 @@ async function keywordSearch(query, options = {}) {
     sort: options.sort || 'accuracy'
   };
 
-  const result = await kakaoRequest('/search/keyword.json', params);
+  let result = null;
+  let fromCache = false;
+
+  if (!options.noCache) {
+    result = getCached('kakao-keyword', params);
+    if (result) fromCache = true;
+  }
+
+  if (!result) {
+    result = await kakaoRequest('/search/keyword.json', params);
+    if (!options.noCache) {
+      setCached('kakao-keyword', params, result, TTL.KEYWORD_SEARCH);
+    }
+  }
 
   // 원본 결과
   const rawResults = result.documents.map(doc => ({
@@ -116,7 +132,8 @@ async function keywordSearch(query, options = {}) {
         radius: options.radius || 2000,
         keywords: [query],
         sort: options.sort || 'accuracy'
-      }
+      },
+      meta: { fromCache }
     });
 
     return addPlacesToResponse(response, rawResults);
@@ -126,6 +143,7 @@ async function keywordSearch(query, options = {}) {
   return {
     success: true,
     results: rawResults.map(doc => ({
+      id: doc.id,
       place_name: doc.place_name,
       address: doc.address_name,
       road_address: doc.road_address_name,
@@ -140,8 +158,10 @@ async function keywordSearch(query, options = {}) {
     meta: {
       total_count: result.meta.total_count,
       pageable_count: result.meta.pageable_count,
-      is_end: result.meta.is_end
-    }
+      is_end: result.meta.is_end,
+      fromCache
+    },
+    fromCache
   };
 }
 
@@ -163,7 +183,20 @@ async function categorySearch(categoryCode, options = {}) {
     sort: options.sort || 'accuracy'
   };
 
-  const result = await kakaoRequest('/search/category.json', params);
+  let result = null;
+  let fromCache = false;
+
+  if (!options.noCache) {
+    result = getCached('kakao-category', params);
+    if (result) fromCache = true;
+  }
+
+  if (!result) {
+    result = await kakaoRequest('/search/category.json', params);
+    if (!options.noCache) {
+      setCached('kakao-category', params, result, TTL.CATEGORY_SEARCH);
+    }
+  }
 
   // 원본 결과
   const rawResults = result.documents.map(doc => ({
@@ -189,7 +222,8 @@ async function categorySearch(categoryCode, options = {}) {
         radius: options.radius || 2000,
         categoryCode,
         sort: options.sort || 'accuracy'
-      }
+      },
+      meta: { fromCache }
     });
 
     return addPlacesToResponse(response, rawResults);
@@ -199,6 +233,7 @@ async function categorySearch(categoryCode, options = {}) {
   return {
     success: true,
     results: rawResults.map(doc => ({
+      id: doc.id,
       place_name: doc.place_name,
       address: doc.address_name,
       road_address: doc.road_address_name,
@@ -213,16 +248,31 @@ async function categorySearch(categoryCode, options = {}) {
     meta: {
       total_count: result.meta.total_count,
       pageable_count: result.meta.pageable_count,
-      is_end: result.meta.is_end
-    }
+      is_end: result.meta.is_end,
+      fromCache
+    },
+    fromCache
   };
 }
 
 /**
  * Geocode (address to coordinates)
  */
-async function geocode(address) {
+async function geocode(address, options = {}) {
+  const cacheParams = { address };
+  let cached = null;
+
+  if (!options.noCache) {
+    cached = getCached('kakao-geocode', cacheParams);
+  }
+
+  if (cached) {
+    return { ...cached, fromCache: true };
+  }
+
   const result = await kakaoRequest('/search/address.json', { query: address });
+
+  let response;
 
   if (result.documents.length === 0) {
     // Try keyword search as fallback (for landmarks like "강남역")
@@ -236,7 +286,7 @@ async function geocode(address) {
     }
 
     const doc = keywordResult.documents[0];
-    return {
+    response = {
       success: true,
       results: [{
         address: doc.address_name,
@@ -247,24 +297,41 @@ async function geocode(address) {
         type: 'keyword_match'
       }]
     };
+  } else {
+    response = {
+      success: true,
+      results: result.documents.map(doc => ({
+        address: doc.address_name,
+        road_address: doc.road_address?.address_name || null,
+        x: parseFloat(doc.x),
+        y: parseFloat(doc.y),
+        type: doc.address_type
+      }))
+    };
   }
 
-  return {
-    success: true,
-    results: result.documents.map(doc => ({
-      address: doc.address_name,
-      road_address: doc.road_address?.address_name || null,
-      x: parseFloat(doc.x),
-      y: parseFloat(doc.y),
-      type: doc.address_type
-    }))
-  };
+  if (!options.noCache) {
+    setCached('kakao-geocode', cacheParams, response, TTL.GEOCODE);
+  }
+
+  return { ...response, fromCache: false };
 }
 
 /**
  * Reverse geocode (coordinates to address)
  */
-async function reverseGeocode(x, y) {
+async function reverseGeocode(x, y, options = {}) {
+  const cacheParams = { x, y };
+  let cached = null;
+
+  if (!options.noCache) {
+    cached = getCached('kakao-reverse-geocode', cacheParams);
+  }
+
+  if (cached) {
+    return { ...cached, fromCache: true };
+  }
+
   const result = await kakaoRequest('/geo/coord2address.json', { x, y });
 
   if (result.documents.length === 0) {
@@ -274,7 +341,7 @@ async function reverseGeocode(x, y) {
     };
   }
 
-  return {
+  const response = {
     success: true,
     results: result.documents.map(doc => ({
       address: doc.address?.address_name || null,
@@ -286,10 +353,19 @@ async function reverseGeocode(x, y) {
       }
     }))
   };
+
+  if (!options.noCache) {
+    setCached('kakao-reverse-geocode', cacheParams, response, TTL.GEOCODE);
+  }
+
+  return { ...response, fromCache: false };
 }
 
-// CLI setup
-const argv = yargs(hideBin(process.argv))
+// CLI setup — parse args first; only run the CLI body when executed directly (not imported)
+const __filename = fileURLToPath(import.meta.url);
+const isMain = process.argv[1] && resolve(process.argv[1]) === __filename;
+
+const argv = isMain ? yargs(hideBin(process.argv))
   .command('keyword <query>', 'Search places by keyword', (yargs) => {
     return yargs
       .positional('query', {
@@ -356,9 +432,14 @@ const argv = yargs(hideBin(process.argv))
     type: 'boolean',
     default: false
   })
+  .option('no-cache', {
+    describe: 'Bypass the file-based API cache',
+    type: 'boolean',
+    default: false
+  })
   .demandCommand(1, 'You need to specify a command')
   .help()
-  .argv;
+  .argv : undefined;
 
 // Execute command
 async function main() {
@@ -376,11 +457,11 @@ async function main() {
         break;
 
       case 'geocode':
-        result = await geocode(argv.address);
+        result = await geocode(argv.address, argv);
         break;
 
       case 'reverse':
-        result = await reverseGeocode(argv.x, argv.y);
+        result = await reverseGeocode(argv.x, argv.y, argv);
         break;
 
       case 'categories':
@@ -405,4 +486,8 @@ async function main() {
   }
 }
 
-main();
+export { keywordSearch, categorySearch, geocode, reverseGeocode, CATEGORY_CODES };
+
+if (isMain) {
+  main();
+}

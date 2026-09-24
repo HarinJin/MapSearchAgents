@@ -1,0 +1,1515 @@
+#!/usr/bin/env node
+
+/**
+ * Conversational local web app for MapSearchAgents.
+ *
+ * Node 18+ built-in `http` only (no Express/Fastify) — dotenv is fine.
+ * Serves app/public/ as static files and exposes POST /api/search, which
+ * turns a natural-language chat message into either:
+ *   - a new search, executed deterministically via scripts/run-search.js, or
+ *   - a client-side refinement of the previous result set (zero API calls).
+ *
+ * The natural-language -> plan step is a headless `claude -p` call (haiku).
+ * If the CLI is missing or returns something that doesn't parse into our
+ * plan schema, a small regex fallback parser takes over so the app still
+ * works end-to-end on Kakao's free API alone.
+ *
+ * Run: node app/server.mjs   (or `npm run app`)
+ */
+
+import 'dotenv/config';
+import http from 'http';
+import { readFile, writeFile, mkdir } from 'fs/promises';
+import { readFileSync } from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { randomUUID } from 'crypto';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
+
+import { runSearch } from '../scripts/run-search.js';
+import { filterPlaces } from '../scripts/types/place.js';
+import { getPlaceDetails } from '../scripts/google-places.js';
+import { getCached } from '../scripts/utils/cache.js';
+
+const execFileAsync = promisify(execFile);
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = path.join(__dirname, '..');
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const GUIDES_DIR = path.join(PROJECT_ROOT, 'output', 'guides');
+const GENERATE_PAGE_SCRIPT = path.join(PROJECT_ROOT, 'scripts', 'generate-page.js');
+const BUDGET_FILE = path.join(PROJECT_ROOT, '.cache', 'app-budget.json');
+const PORT = process.env.PORT ? Number(process.env.PORT) : (process.env.APP_PORT ? Number(process.env.APP_PORT) : 8787);
+const TRANSLATOR_TIMEOUT_MS = 60000;
+const ANSWER_TIMEOUT_MS = 45000;
+const GUIDE_TIMEOUT_MS = Number(process.env.GUIDE_TIMEOUT_MS) || 360000;
+const MAX_HISTORY = 6;
+
+// ---------------------------------------------------------------------------
+// Daily Google API budget — Text Search (radius/point_travel/route search)
+// and Details+reviews (guide enrichment) are tracked separately against a
+// per-day cap so the app can allow google search by default while still
+// having a hard ceiling on real spend. Persisted to .cache/app-budget.json
+// so the cap survives server restarts within the same KST day.
+//
+// Text Search here is billed at the Enterprise SKU ($35/1000 calls, only
+// 1,000 free calls/month) — not Pro ($32/1000, 5,000 free/month) — because
+// the fieldMask includes rating/userRatingCount/currentOpeningHours, all
+// Enterprise-tier fields (see docs/ux-evidence-modules.md §1.3). A cap of 30
+// calls/day is ~900/month, which stays inside the 1,000/month free tier;
+// the old default of 150/day (~4,500/month) assumed the cheaper Pro tier
+// and would have exceeded the free allowance every month.
+// ---------------------------------------------------------------------------
+const GOOGLE_DAILY_SEARCH_CAP = process.env.GOOGLE_DAILY_SEARCH_CAP ? Number(process.env.GOOGLE_DAILY_SEARCH_CAP) : 30;
+const GOOGLE_DAILY_DETAILS_CAP = process.env.GOOGLE_DAILY_DETAILS_CAP ? Number(process.env.GOOGLE_DAILY_DETAILS_CAP) : 60;
+
+function todayKst() {
+  const kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  return kst.toISOString().slice(0, 10);
+}
+
+let budgetCache = null;
+
+async function loadBudget() {
+  const date = todayKst();
+  if (budgetCache && budgetCache.date === date) return budgetCache;
+  try {
+    const raw = await readFile(BUDGET_FILE, 'utf-8');
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.date === date) {
+      budgetCache = { date, textSearchCalls: parsed.textSearchCalls || 0, detailsCalls: parsed.detailsCalls || 0 };
+      return budgetCache;
+    }
+  } catch {
+    // no budget file yet, or unreadable — start fresh for today
+  }
+  budgetCache = { date, textSearchCalls: 0, detailsCalls: 0 };
+  return budgetCache;
+}
+
+async function saveBudget(budget) {
+  budgetCache = budget;
+  await mkdir(path.dirname(BUDGET_FILE), { recursive: true });
+  await writeFile(BUDGET_FILE, JSON.stringify(budget, null, 2), 'utf-8');
+}
+
+async function addBudgetUsage(field, amount) {
+  if (!amount) return loadBudget();
+  const budget = await loadBudget();
+  budget[field] = (budget[field] || 0) + amount;
+  await saveBudget(budget);
+  return budget;
+}
+
+function budgetMetaFor(budget) {
+  return {
+    date: budget.date,
+    textSearchCalls: budget.textSearchCalls,
+    textSearchCap: GOOGLE_DAILY_SEARCH_CAP,
+    detailsCalls: budget.detailsCalls,
+    detailsCap: GOOGLE_DAILY_DETAILS_CAP
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Japan travel slang/context — condensed into the translator + answer
+// synthesis system prompts so google-provider Japan queries pick up slang
+// mapping and cash-only/reservation/rating-scale context automatically.
+// Missing file degrades silently (prompts fall back to their base text).
+// ---------------------------------------------------------------------------
+const JP_SLANG_PATH = path.join(PROJECT_ROOT, '.claude', 'skills', 'map-search', 'references', 'slang-travel-jp.md');
+
+function extractTableAfterHeading(markdown, headingText) {
+  const idx = markdown.indexOf(headingText);
+  if (idx === -1) return '';
+  const after = markdown.slice(idx);
+  const tableMatch = after.match(/\n(\|.+\|\n\|[-\s|]+\|\n(?:\|.*\|\n?)+)/);
+  return tableMatch ? tableMatch[1].trim() : '';
+}
+
+function tableToBullets(tableMd) {
+  const rows = tableMd.split('\n').slice(2);
+  return rows
+    .map((r) => r.trim())
+    .filter(Boolean)
+    .map((r) => {
+      const cells = r.split('|').map((c) => c.trim()).filter(Boolean);
+      return `- ${cells.join(' → ')}`;
+    })
+    .join('\n');
+}
+
+function buildJpSlangSummary(markdown) {
+  try {
+    const termLines = [];
+    const blocks = markdown.split(/\n---\n/);
+    for (const block of blocks) {
+      const titleMatch = block.match(/^####\s+(.+)$/m);
+      if (!titleMatch) continue;
+      const fields = {};
+      const rowRe = /\|\s*\*\*(.+?)\*\*\s*\|\s*(.+?)\s*\|/g;
+      let m;
+      while ((m = rowRe.exec(block))) fields[m[1].trim()] = m[2].trim();
+      const keyword = fields['검색 키워드 (한국어)'] || fields['검색 키워드 (일본어 병기 힌트)'];
+      const context = fields['주의/맥락'];
+      if (keyword) termLines.push(`- ${titleMatch[1].trim()}: ${keyword}${context ? ` (${context})` : ''}`);
+    }
+
+    const practicalTable = extractTableAfterHeading(markdown, '## 실무 맥락');
+    const ratingTable = extractTableAfterHeading(markdown, '## 일본 지역 검색 시 평점 해석 기준');
+
+    const parts = [];
+    if (termLines.length) parts.push(`### 은어 → 키워드\n${termLines.join('\n')}`);
+    if (practicalTable) parts.push(`### 실무 맥락 (disclaimer/tips로 안내)\n${tableToBullets(practicalTable)}`);
+    if (ratingTable) parts.push(`### 평점 해석 기준\n${tableToBullets(ratingTable)}`);
+
+    const summary = parts.join('\n\n');
+    return summary.length > 200 ? summary : markdown.slice(0, 3000);
+  } catch {
+    return markdown.slice(0, 3000);
+  }
+}
+
+let JP_SLANG_SUMMARY = '';
+try {
+  JP_SLANG_SUMMARY = buildJpSlangSummary(readFileSync(JP_SLANG_PATH, 'utf-8'));
+} catch {
+  JP_SLANG_SUMMARY = '';
+}
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon'
+};
+
+/**
+ * sessionId -> {
+ *   history: [{ message, action, plan?, filter?, resultCount }],
+ *   lastResponse: AgentResponseSchema | null,
+ *   lastPlan: object | null,
+ *   lastConditions: Array<{ label, searchable, reason? }>,
+ *   lastAnswer: AnswerSchema | null
+ * }
+ */
+const sessions = new Map();
+const MAX_SESSIONS = 100;
+
+function getSession(sessionId) {
+  let session = sessions.get(sessionId);
+  if (!session) {
+    session = { history: [], lastResponse: null, lastPlan: null, lastConditions: [], lastAnswer: null, activeGuideJobId: null };
+    sessions.set(sessionId, session);
+    if (sessions.size > MAX_SESSIONS) {
+      // Map preserves insertion order — the first key is the oldest session.
+      sessions.delete(sessions.keys().next().value);
+    }
+  }
+  return session;
+}
+
+// ---------------------------------------------------------------------------
+// Translator: natural language -> { action: "search", plan } |
+//                                  { action: "refine", filter }
+// ---------------------------------------------------------------------------
+
+const SYSTEM_PROMPT = `당신은 한국어 자연어 지도 검색 쿼리를 구조화된 JSON으로 변환하는 번역기입니다.
+출력은 오직 JSON 객체 하나뿐이어야 합니다. 마크다운 코드펜스, 설명, 주석을 절대 포함하지 마세요.
+
+## 출력 형식 (둘 중 하나)
+
+### 1) 새 검색이 필요한 경우
+{
+  "action": "search",
+  "plan": {
+    "query": "원본 발화",
+    "provider": "kakao" | "google",
+    "strategy": "radius" | "route" | "point_travel",
+    "origin": { "name": "장소명" } | { "lat": 37.5, "lng": 127.0, "name": "장소명" },
+    "destination": { "name": "장소명" },
+    "keywords": ["키워드1", "키워드2"],
+    "categoryCode": "FD6" | null,
+    "radius": 2000,
+    "distanceThreshold": 800,
+    "travelMode": "walking" | "driving" | null,
+    "timeCondition": "지금" | null,
+    "maxResults": 15,
+    "enrich": false
+  },
+  "conditions": [
+    { "id": "kebab-case-id", "kind": "distance|openNow|ratingMin|price|subjective|unsupported", "label": "조건에 대한 짧은 설명", "searchable": true, "threshold": 800 },
+    { "id": "kebab-case-id", "kind": "subjective|unsupported", "label": "조건에 대한 짧은 설명", "searchable": false, "reason": "왜 지도 API로 확인할 수 없는지" }
+  ]
+}
+destination은 strategy가 "route"일 때만 필요합니다. distanceThreshold/travelMode는 strategy가
+"point_travel"일 때만 필요합니다. 모르는 필드는 생략하거나 null로 두세요.
+
+**conditions는 필수입니다. 절대 비워두거나 생략하지 마세요.** 발화에 담긴 모든 조건(위치, 키워드뿐
+아니라 가격/할인/주차/영업시간/체류시간 적합성/좌석 유형/조용함 등 부가 조건 전부)을 하나씩
+항목으로 뽑아내세요. keywords/categoryCode/radius 등 plan에 실제로 반영해 검색 가능한 조건은
+searchable=true로, 카카오/구글 API가 절대 제공하지 않는 정보(주차 요금, 정확한 할인 혜택, 특정
+체류시간 동안의 적합성, 좌석 수, 콘센트 유무 등)는 searchable=false로 표시하고 reason에 왜 안 되는지
+한 문장으로 남기세요. **searchable=false 조건을 조용히 버리는 것은 절대 금지입니다** — 사용자는
+이 조건 때문에 질문한 것이므로, 답할 수 없다는 사실 자체가 중요한 정보입니다.
+
+**각 조건에는 id와 kind를 반드시 부여하세요.** id는 조건마다 고유한 kebab-case 문자열(예:
+"walk-dist", "open-now", "solo")이며 지어내되 같은 발화 안에서 중복되면 안 됩니다. kind는 다음
+6가지 중 하나입니다:
+- "distance": 위치/거리 조건 (예: "역 근처", "도보 10분 이내") — threshold(미터)를 함께 채우세요.
+  없으면 서버가 plan.radius를 사용합니다.
+- "openNow": 영업 중 여부 조건 (예: "지금 문 연", "24시")
+- "ratingMin": 평점 하한 조건 (예: "평점 4점 이상") — threshold(숫자)를 함께 채우세요. 없으면 4.0으로 간주됩니다.
+- "price": 가격대 조건 (예: "저렴한", "가성비")
+- "subjective": 리뷰나 맥락 해석이 필요한 주관적 조건 (예: "혼밥 적합", "조용한", "현지인 맛집") — searchable 여부와 무관
+- "unsupported": API도 리뷰도 확인 불가능한 조건 (예: "주차 요금", "콘센트 유무") — 항상 searchable=false
+distance/openNow/ratingMin/price는 서버 코드가 결정론적으로 판정하고, subjective/unsupported는
+답변 합성 단계에서 LLM이 리뷰 근거를 찾아 판정합니다.
+
+### 2) 이전 검색 결과를 좁히거나 넘기는 대화인 경우 (API 재호출 없이 클라이언트 필터만 적용)
+{
+  "action": "refine",
+  "filter": {
+    "keyword": "죽",
+    "categoryCode": "FD6",
+    "maxDistance": 1000,
+    "maxTravelDistance": 800
+  }
+}
+refine은 "죽집만 남겨줘", "저기 중에 카페만", "가까운 데만", "반려동물 되는 곳만" 처럼
+직전 결과 안에서 고르는 표현일 때만 사용하세요. "더 넓게", "다른 동네에서", "이번엔 ~에서"처럼
+새로운 위치/범위를 요구하면 반드시 action="search"입니다. 대화 히스토리가 없으면 항상 "search"입니다.
+
+## Provider 판단 (국내 vs 해외)
+- 한국 지명(역, 동, 구, 시, 도) 또는 지명 없음(현재 위치 기반) → "kakao"
+- 해외 지명(도쿄, 오사카, 시부야, 방콕, 파리, 뉴욕, 타이베이 등) → "google"
+
+## distanceMode / strategy 판단
+- "~에서 ~가는 길에", "~와 ~ 사이", "경유", "중간에" → strategy="route", origin+destination 모두 채움
+- "~에서 도보 10분", "~에서 5km 이내", "차로 15분 거리" → strategy="point_travel"
+  - 도보 N분 → distanceThreshold = N*80, travelMode="walking"
+  - 차로 N분 → distanceThreshold = N*500, travelMode="driving"
+  - Nkm/N킬로 → distanceThreshold = N*1000
+- 그 외 (근처, 주변, 단순 지명+카테고리) → strategy="radius"
+
+## 은어/맥락 → 검색 키워드 변환 (음식)
+- 속이 편한 → 해장국, 죽, 백반, 설렁탕, 곰탕, 한정식, 나물, 두부 (칼국수/우동/라면/파스타 제외)
+- 노가리, 한잔하기 좋은 → 호프, 포차, 펍, 치킨, 맥주
+- 해장 → 해장국, 콩나물국밥, 선지국, 뼈해장국, 북어국
+- 가성비, 저렴한 → 백반, 김밥, 분식, 덮밥, 정식
+- 혼밥, 혼자 먹기 좋은 → 혼밥, 1인, 덮밥, 라멘, 국수
+- 회식, 단체 모임 → 고기집, 삼겹살, 갈비, 이자카야
+- 몸보신, 보양식 → 삼계탕, 보양식, 한방, 흑염소, 추어탕
+- 야식, 늦게까지 → 야식, 치킨, 족발, 보쌈
+- 부정 표현: "기름진 거 말고"→튀김/치킨/삼겹살 제외, "매운 거 빼고"→떡볶이/불닭/마라 제외
+
+## 은어/맥락 → 검색 키워드 변환 (공간/활동)
+- 조용한, 작업하기 좋은, 힙한, 뷰 좋은, 감성적인 → 카페 키워드에 해당 뉘앙스 반영 (예: "루프탑 카페", "조용한 카페")
+- 데이트, 브런치, 혼술, 2차 → 상황에 맞는 업종 키워드로 변환
+- 강아지, 애견, 반려동물 → "애견동반 카페"/"펫 카페" 등 키워드 추가
+- 등산/러닝/클라이밍/캠핑/서핑/자전거/요가 → 해당 시설·코스 키워드로 변환
+
+## 시간 조건
+- "지금", "현재", "영업중인", "문 연" → timeCondition="지금"
+- "오전/오후 N시", "N시에" → timeCondition="N시"
+- 시간 조건이 있으면 결과에 영업시간 정보가 필요하다는 뜻이지만, plan.enrich는 서버가 별도로 결정하니 그대로 false로 둬도 됩니다.
+
+## categoryCode 참고
+FD6=음식점, CE7=카페, AT4=관광명소, CT1=문화시설, AD5=숙박 (모르면 null)
+
+## 예시
+발화: "강남역 근처 카페" (히스토리 없음)
+→ {"action":"search","plan":{"query":"강남역 근처 카페","provider":"kakao","strategy":"radius","origin":{"name":"강남역"},"keywords":["카페"],"categoryCode":"CE7","radius":2000,"maxResults":15,"enrich":false},"conditions":[{"id":"walk-dist","kind":"distance","label":"강남역 근처 카페","searchable":true,"threshold":2000}]}
+
+발화: "노가리 까기 좋은 곳" (히스토리 없음)
+→ {"action":"search","plan":{"query":"노가리 까기 좋은 곳","provider":"kakao","strategy":"radius","origin":{"name":"강남역"},"keywords":["호프","포차","펍"],"categoryCode":"FD6","radius":2000,"maxResults":15,"enrich":false},"conditions":[{"id":"chatty-vibe","kind":"subjective","label":"수다 떨기 좋은 분위기","searchable":false,"reason":"분위기/소음 수준은 지도 API가 제공하지 않음"}]}
+(origin 지명이 발화에 없으면 직전 대화의 origin을 재사용하세요. 아예 없으면 "위치 정보 없음"을 의미하는 origin.name에 발화에서 추정 가능한 가장 가까운 지명을 넣거나, 정말 없으면 origin을 생략하지 말고 사용자에게 위치를 물어야 함을 암시하도록 origin.name에 빈 문자열을 두세요.)
+
+발화: "잠실 근처에서 4시간정도 과외수업을 할 건데, 할인혜택포함 가장 주차비가 저렴한 카페는 어디야?" (히스토리 없음)
+→ {"action":"search","plan":{"query":"잠실 근처에서 4시간정도 과외수업을 할 건데, 할인혜택포함 가장 주차비가 저렴한 카페는 어디야?","provider":"kakao","strategy":"radius","origin":{"name":"잠실"},"keywords":["카페"],"categoryCode":"CE7","radius":2000,"maxResults":15,"enrich":false},"conditions":[{"id":"walk-dist","kind":"distance","label":"잠실 근처 카페","searchable":true,"threshold":2000},{"id":"cheap-parking","kind":"unsupported","label":"할인혜택 포함 가장 주차비가 저렴한 곳","searchable":false,"reason":"카카오/구글 API는 주차 요금·할인 정보를 제공하지 않음"},{"id":"long-stay","kind":"subjective","label":"4시간 체류에 적합한 곳","searchable":false,"reason":"장시간 체류 적합성은 리뷰 기반 추정만 가능하며 API로 확인 불가"}]}
+
+발화: "죽집만 남겨줘" (직전 검색 결과 있음, keywords=["해장국","죽","백반"])
+→ {"action":"refine","filter":{"keyword":"죽"}}
+(refine에서는 conditions 필드를 새로 만들지 않아도 됩니다 — 서버가 직전 검색의 conditions를 그대로 이어서 사용합니다.)
+
+발화: "반경 좀 더 넓혀줘" (직전 검색 결과 있음)
+→ {"action":"search","plan":{ ...직전 plan과 동일하되 radius를 1.5~2배로 늘림... },"conditions":[ ...직전 conditions를 그대로 유지... ]}
+
+발화: "강남에서 판교 가는 길에 속이 편한 음식점" (히스토리 없음)
+→ {"action":"search","plan":{"query":"강남에서 판교 가는 길에 속이 편한 음식점","provider":"kakao","strategy":"route","origin":{"name":"강남"},"destination":{"name":"판교"},"keywords":["해장국","죽","백반"],"categoryCode":"FD6","radius":1500,"maxResults":15,"enrich":false},"conditions":[{"id":"route-dist","kind":"distance","label":"강남에서 판교 가는 경로상 음식점","searchable":true,"threshold":1500},{"id":"gentle-menu","kind":"subjective","label":"속이 편한 메뉴","searchable":true}]}`;
+
+// slang-travel-jp.md, condensed — applies when a Japan place name pushes provider="google".
+const SYSTEM_PROMPT_FULL = SYSTEM_PROMPT + (JP_SLANG_SUMMARY
+  ? `\n\n## 일본 여행 은어/맥락 참고 (해외 지명이 일본 지역일 때 우선 적용)\n${JP_SLANG_SUMMARY}`
+  : '');
+
+function buildTranslatorPrompt(message, session) {
+  const recent = session.history.slice(-MAX_HISTORY);
+  const historyBlock = recent.length
+    ? recent
+        .map((h, i) => {
+          const detail = h.action === 'refine' ? `filter=${JSON.stringify(h.filter)}` : `plan=${JSON.stringify(h.plan)}`;
+          return `${i + 1}. 사용자: "${h.message}" → action=${h.action}, ${detail}, 결과 ${h.resultCount}개`;
+        })
+        .join('\n')
+    : '(이전 대화 없음)';
+
+  const lastResultBlock = session.lastResponse
+    ? `query="${session.lastResponse.query}", provider=${session.lastResponse.provider}, 장소 ${session.lastResponse.places.length}개, keywords=${JSON.stringify(session.lastResponse.searchParams.keywords)}, origin=${JSON.stringify(session.lastResponse.searchParams.location)}`
+    : '(이전 검색 결과 없음)';
+
+  return `사용자 발화: "${message}"
+
+## 대화 히스토리 (최근 ${MAX_HISTORY}개, 오래된 순)
+${historyBlock}
+
+## 직전 검색 결과 요약
+${lastResultBlock}
+
+위 발화를 분석하여 JSON 하나만 출력하세요.`;
+}
+
+function stripCodeFence(text) {
+  const trimmed = text.trim();
+  const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/);
+  return fenced ? fenced[1].trim() : trimmed;
+}
+
+async function callTranslatorLLM(message, session) {
+  const prompt = buildTranslatorPrompt(message, session);
+  const { stdout } = await execFileAsync(
+    'claude',
+    ['-p', prompt, '--model', 'haiku', '--output-format', 'json', '--safe-mode', '--system-prompt', SYSTEM_PROMPT_FULL],
+    { timeout: TRANSLATOR_TIMEOUT_MS, maxBuffer: 10 * 1024 * 1024 }
+  );
+
+  const cliResponse = JSON.parse(stdout);
+  if (cliResponse.is_error || typeof cliResponse.result !== 'string') {
+    throw new Error(`claude -p returned an error: ${cliResponse.result || 'unknown'}`);
+  }
+
+  const parsed = JSON.parse(stripCodeFence(cliResponse.result));
+  if (parsed.action !== 'search' && parsed.action !== 'refine') {
+    throw new Error(`Unexpected action from translator: ${parsed.action}`);
+  }
+  if (parsed.action === 'search' && !parsed.plan) {
+    throw new Error('translator returned action=search without a plan');
+  }
+  if (parsed.action === 'refine' && !parsed.filter) {
+    throw new Error('translator returned action=refine without a filter');
+  }
+  parsed.conditions = Array.isArray(parsed.conditions) ? parsed.conditions : [];
+  return parsed;
+}
+
+/**
+ * Regex fallback used when the `claude` CLI is unavailable or its output
+ * doesn't parse. Covers the common "{장소} 근처/주변 {키워드}" shape and a
+ * couple of refine phrasings, everything else surfaces as a clarification.
+ */
+// Category nouns the naive fallback regex can recognize as "the actual keyword"
+// inside a longer tail (e.g. "...가장 주차비가 저렴한 카페는 어디야?" -> "카페").
+// Everything before/after that noun in the tail is residual, unparsed text that
+// the fallback cannot interpret and must surface as an unsearchable condition
+// rather than silently discard.
+const FALLBACK_CATEGORY_HINT = /(카페|음식점|맛집|식당|레스토랑|병원|약국|편의점|공원|숙소|호텔|펜션|모텔|헬스장|클라이밍장|주차장)/;
+const FALLBACK_TRAILING_FILLER = /^(?:는|은|이|가)?\s*(?:어디야|어디|어디예요|알려줘|추천해줘|없을까|없나요|뭐야)?[?!.\s]*$/;
+
+function fallbackParse(message, session) {
+  if (session.lastResponse) {
+    const onlyMatch = message.match(/^(.+?)(?:만|만\s*남겨줘?|만\s*보여줘?)$/);
+    if (onlyMatch) {
+      return { action: 'refine', filter: { keyword: onlyMatch[1].trim() }, conditions: [] };
+    }
+  }
+
+  const nearMatch = message.match(/^(.+?)\s*(?:근처|주변)(?:에서|에|의)?\s*(.+)$/);
+  if (nearMatch) {
+    const [, place, rawTail] = nearMatch;
+    let keyword = rawTail.trim();
+    const conditions = [];
+
+    const hintMatch = keyword.match(FALLBACK_CATEGORY_HINT);
+    if (hintMatch) {
+      const hintIndex = keyword.lastIndexOf(hintMatch[0]);
+      const before = keyword.slice(0, hintIndex).trim();
+      const after = keyword.slice(hintIndex + hintMatch[0].length).trim();
+      keyword = hintMatch[0];
+
+      const residualParts = [before];
+      if (after && !FALLBACK_TRAILING_FILLER.test(after)) residualParts.push(after);
+      const residual = residualParts.filter(Boolean).join(' ').trim();
+      if (residual) {
+        conditions.push({ id: 'fallback-residual', kind: 'unsupported', label: residual, searchable: false, reason: '해석 불가 (폴백 모드)' });
+      }
+    }
+
+    conditions.push({ id: 'fallback-dist', kind: 'distance', label: `${place.trim()} 근처 ${keyword}`, searchable: true, threshold: 2000 });
+
+    return {
+      action: 'search',
+      plan: {
+        query: message,
+        provider: 'kakao',
+        strategy: 'radius',
+        origin: { name: place.trim() },
+        keywords: [keyword],
+        radius: 2000,
+        maxResults: 15,
+        enrich: false
+      },
+      conditions
+    };
+  }
+
+  return { action: 'error', message: '이해하지 못했어요. 예: "강남역 근처 카페" 처럼 위치와 찾는 것을 함께 말해주세요.' };
+}
+
+async function translate(message, session) {
+  try {
+    const result = await callTranslatorLLM(message, session);
+    return { ...result, translatorMode: 'llm' };
+  } catch (err) {
+    const result = fallbackParse(message, session);
+    return { ...result, translatorMode: 'fallback', translatorError: err.message };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Answer synthesis — turns a raw place list into a direct answer to the
+// user's actual question. Every field below is a fixed contract shared with
+// the frontend (app/public); do not rename them.
+//   { summary, conditions: [{label,status,note}], placeNotes, limitations, suggestions }
+// ---------------------------------------------------------------------------
+
+const ANSWER_SYSTEM_PROMPT = `당신은 지도 검색 결과를 바탕으로 사용자 질문에 직접 답하는 답변 합성기입니다.
+출력은 오직 JSON 객체 하나뿐이어야 합니다. 마크다운 코드펜스, 설명, 주석을 절대 포함하지 마세요.
+
+## 출력 형식
+{
+  "summary": "질문에 대한 직접 답변 2-4문장",
+  "conditions": [{"label": "조건", "status": "unknown"|"met"|"partial"|"unmet", "note": "설명"}],
+  "placeNotes": [{"placeId": "...", "note": "이 장소에 대한 한줄 맥락"}],
+  "placeEvidence": [{"placeId": "...", "items": [{"conditionId": "...", "status": "met"|"likely"|"unknown"|"unmet", "evidence": "...", "source": "review"|"inference"}]}],
+  "limitations": ["지도 API가 제공하지 않는 정보에 대한 안내"],
+  "suggestions": ["실행 가능한 자연어 문장 1-3개"]
+}
+
+## 규칙
+- summary는 반드시 사용자의 원래 질문에 답하는 형태여야 합니다. 목록을 나열만 하지 말고, 질문이
+  요구한 조건(가격, 주차, 체류 적합성 등)을 확인할 수 있는지/없는지부터 솔직하게 밝히세요. 확인할 수
+  없는 조건이 있다면 왜 확인할 수 없는지 먼저 말하고, 그럼에도 확인 가능했던 것들을 이어서 설명하세요.
+- conditions 배열은 입력으로 주어진 조건 목록과 1:1로 대응해야 합니다. searchable=false인 조건은
+  status="unknown"으로, searchable=true인 조건은 검색 결과가 실제로 그 조건을 충족했는지 판단해
+  met/partial/unmet 중 하나로 표시하세요.
+- placeNotes는 선택 사항이며, 특정 장소에 대해 뽑아낸 유의미한 맥락이 있을 때만 채우세요. 없으면 빈 배열.
+  placeId는 검색 결과 요약에 제공된 각 장소의 "id" 값을 그대로 사용하세요 (지어내지 마세요).
+- placeEvidence는 조건 목록에 kind="subjective" 또는 kind="unsupported"로 표시된 조건에 대해서만,
+  장소별로 그 조건이 어떻게 확인됐는지 근거를 채웁니다. **kind가 distance/openNow/ratingMin/price인
+  조건은 절대 placeEvidence에 넣지 마세요 — 서버 코드가 이미 결정론적으로 계산합니다.**
+  - conditionId는 입력 조건 목록의 "id" 값만 그대로 사용하세요. 목록에 없는 id를 지어내는 것은 금지입니다.
+  - 리뷰 데이터가 이번 입력에 제공되지 않았다면(검색 결과 요약에 리뷰 텍스트가 없다면) source="review"를
+    절대 주장하지 말고 항상 source="inference"만 쓰세요.
+  - source="inference"일 때는 status="met"을 절대 쓰지 마세요 — 추론만으로는 "likely"까지만 확정할 수
+    있습니다. status="met"은 실제 리뷰 원문에 명시된 근거(source="review")가 있을 때만 씁니다.
+  - evidence는 실제로 제공된 리뷰/필드에 있는 내용만 60자 이내로 요약하세요. 근거가 없으면
+    status="unknown", evidence="확인 불가"로 남기세요.
+  - 근거가 전혀 없는 장소는 배열에서 통째로 생략해도 됩니다 (빈 items를 억지로 채우지 마세요).
+- limitations에는 지도 API가 제공하지 않는 정보(주차 요금, 영업시간, 반려동물 동반, 접근성 등)에 대한
+  안내를 포함하세요.
+- suggestions는 사용자가 그대로 클릭해 다음 메시지로 보낼 수 있는 완결된 자연어 문장으로 작성하세요
+  (예: "리뷰에 주차 관련 언급이 있는 곳만 볼까요?").
+- summary는 절대 비워두지 마세요. 모르는 것은 모른다고 명시하세요.`;
+
+const ANSWER_SYSTEM_PROMPT_FULL = ANSWER_SYSTEM_PROMPT + (JP_SLANG_SUMMARY
+  ? `\n\n## 일본 지역 결과 해석 규칙\n- Google 평점 4.0 이상은 일본 기준 매우 우수한 평점입니다 (일본 사용자는 한국/동남아보다 평점을 짜게 줌) — 낮은 평점처럼 해석하지 마세요.\n- 현금 온리, 예약 필수 문화, 정기휴무(定休日) 등은 확인 가능하면 limitations에 반영하세요.`
+  : '');
+
+// Kakao places rarely carry a non-null `id` — placeUrl is the identifier the
+// rest of the codebase already dedupes on (see deduplicatePlaces), so this is
+// the shared fallback for placeNotes.placeId / placeEvidence.placeId to stay
+// referenceable by the frontend regardless of provider.
+function placeIdentifier(p) {
+  return p.id || p.placeUrl || null;
+}
+
+function summarizePlacesForPrompt(places = []) {
+  return places.slice(0, 10).map((p) => ({
+    id: placeIdentifier(p),
+    name: p.displayName,
+    category: p.category || p.categoryCode || null,
+    distance: p.distance ?? null,
+    travelDistance: p.travelDistance ?? null,
+    rating: p.rating ?? null
+  }));
+}
+
+function buildAnswerSynthesisPrompt({ message, conditions, response, meta, action }) {
+  return `사용자 원본 질문: "${message}"
+
+## 처리 유형
+${action === 'refine' ? '이전 검색 결과를 필터링한 결과' : '새 검색 결과'}
+
+## 조건 목록
+${JSON.stringify(conditions)}
+
+## 검색 결과 요약 (상위 10개, 총 ${response.places.length}개 중)
+${JSON.stringify(summarizePlacesForPrompt(response.places))}
+
+## 실행 메타 정보
+${JSON.stringify(meta)}
+
+위 정보를 바탕으로 JSON 하나만 출력하세요.`;
+}
+
+async function callAnswerSynthesisLLM(input) {
+  const prompt = buildAnswerSynthesisPrompt(input);
+  const { stdout } = await execFileAsync(
+    'claude',
+    ['-p', prompt, '--model', 'haiku', '--output-format', 'json', '--safe-mode', '--system-prompt', ANSWER_SYSTEM_PROMPT_FULL],
+    { timeout: ANSWER_TIMEOUT_MS, maxBuffer: 10 * 1024 * 1024 }
+  );
+
+  const cliResponse = JSON.parse(stdout);
+  if (cliResponse.is_error || typeof cliResponse.result !== 'string') {
+    throw new Error(`claude -p (answer synthesis) returned an error: ${cliResponse.result || 'unknown'}`);
+  }
+
+  const parsed = JSON.parse(stripCodeFence(cliResponse.result));
+  if (typeof parsed.summary !== 'string' || !parsed.summary.trim()) {
+    throw new Error('answer synthesis missing summary');
+  }
+  return {
+    summary: parsed.summary,
+    conditions: Array.isArray(parsed.conditions) ? parsed.conditions : [],
+    placeNotes: Array.isArray(parsed.placeNotes) ? parsed.placeNotes : [],
+    placeEvidence: Array.isArray(parsed.placeEvidence) ? parsed.placeEvidence : [],
+    limitations: Array.isArray(parsed.limitations) ? parsed.limitations : [],
+    suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : []
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Per-place condition evidence (docs/ux-evidence-modules.md §4). Conditions
+// with a deterministic `kind` (distance/openNow/ratingMin/price) are computed
+// here in code and always override whatever the LLM produced for that
+// conditionId; only subjective/unsupported conditions fall through to the
+// LLM's placeEvidence, and even then only after a hallucination-guard pass.
+// ---------------------------------------------------------------------------
+
+const PRICE_LEVEL_LABELS = {
+  PRICE_LEVEL_FREE: '저렴 (₩)',
+  PRICE_LEVEL_INEXPENSIVE: '저렴 (₩)',
+  PRICE_LEVEL_MODERATE: '보통 (₩₩)',
+  PRICE_LEVEL_EXPENSIVE: '비쌈 (₩₩₩)',
+  PRICE_LEVEL_VERY_EXPENSIVE: '매우 비쌈 (₩₩₩₩)'
+};
+
+function formatDistanceLabel(meters) {
+  return meters >= 1000 ? `${(meters / 1000).toFixed(1)}km` : `${Math.round(meters)}m`;
+}
+
+// Returns {status, evidence, source:'api'} when `condition.kind` is one the
+// server can settle deterministically from place/searchParams fields, or
+// null when it's a subjective/unsupported condition the LLM must judge.
+function deterministicEvidence(condition, place, searchParams) {
+  switch (condition.kind) {
+    case 'distance': {
+      const d = place.travelDistance ?? place.distanceFromStart ?? place.distance;
+      if (d == null) return { status: 'unknown', evidence: '거리 정보 없음', source: 'api' };
+      const threshold = condition.threshold ?? searchParams?.radius ?? null;
+      const label = (place.travelDistance != null ? '실거리 ' : '') + formatDistanceLabel(d);
+      if (threshold == null) return { status: 'unknown', evidence: label, source: 'api' };
+      return { status: d <= threshold ? 'met' : 'unmet', evidence: label, source: 'api' };
+    }
+    case 'openNow': {
+      if (place.openNow == null) return { status: 'unknown', evidence: '영업시간 미확인', source: 'api' };
+      return { status: place.openNow ? 'met' : 'unmet', evidence: place.openNow ? '🟢 영업중' : '🔴 영업종료', source: 'api' };
+    }
+    case 'ratingMin': {
+      if (place.rating == null) return { status: 'unknown', evidence: '평점 없음', source: 'api' };
+      const threshold = condition.threshold ?? 4.0;
+      return { status: place.rating >= threshold ? 'met' : 'unmet', evidence: `⭐${place.rating}`, source: 'api' };
+    }
+    case 'price': {
+      if (!place.priceLevel) return { status: 'unknown', evidence: '가격대 미제공', source: 'api' };
+      return { status: 'likely', evidence: PRICE_LEVEL_LABELS[place.priceLevel] || place.priceLevel, source: 'api' };
+    }
+    default:
+      return null;
+  }
+}
+
+// Hallucination guard for LLM-produced placeEvidence items (subjective/
+// unsupported conditions only — deterministic kinds never reach this).
+function sanitizeLlmEvidence(llm, detailsRawAvailable) {
+  let source = llm.source === 'review' || llm.source === 'inference' ? llm.source : 'inference';
+  let status = ['met', 'likely', 'unknown', 'unmet'].includes(llm.status) ? llm.status : 'unknown';
+  // No review data was fed to this synthesis call -> can't claim review-backed.
+  if (source === 'review' && !detailsRawAvailable) source = 'inference';
+  // Inference alone can't confirm a match -> cap at "likely".
+  if (source === 'inference' && status === 'met') status = 'likely';
+  const evidence = typeof llm.evidence === 'string' && llm.evidence.trim() ? llm.evidence.trim().slice(0, 60) : '확인 불가';
+  return { conditionId: llm.conditionId, status, evidence, source };
+}
+
+/**
+ * @param {Array} places - response.places (top 10 evaluated, matching summarizePlacesForPrompt)
+ * @param {Array} conditions - conditions with {id, kind, threshold?} from the translator
+ * @param {Object} answer - synthesizeAnswer() output; answer.placeEvidence carries the LLM's subjective/unsupported judgments
+ * @param {Object} searchParams - response.searchParams (radius fallback for distance conditions)
+ * @param {boolean} detailsRawAvailable - whether review data was available this turn (always false for /api/search — see docs/ux-evidence-modules.md §4.4)
+ */
+function buildPlaceEvidence(places, conditions, answer, searchParams, detailsRawAvailable = false) {
+  const knownConditionIds = new Set(conditions.map((c) => c.id).filter(Boolean));
+  const llmItemsByPlace = new Map(
+    (answer?.placeEvidence || []).map((pe) => [pe.placeId, Array.isArray(pe.items) ? pe.items : []])
+  );
+
+  return places.slice(0, 10).map((p) => {
+    const placeId = placeIdentifier(p);
+    const items = [];
+    for (const c of conditions) {
+      if (!c.id) continue;
+      const det = deterministicEvidence(c, p, searchParams);
+      if (det) {
+        // kind travels with every item so the frontend can tag the evidence
+        // source (지도/API/리뷰/추정) without guessing from evidence text shape.
+        items.push({ conditionId: c.id, kind: c.kind, ...det });
+        continue;
+      }
+      const llmItems = llmItemsByPlace.get(placeId) || [];
+      const llm = llmItems.find((i) => i && knownConditionIds.has(i.conditionId) && i.conditionId === c.id);
+      if (llm) items.push({ ...sanitizeLlmEvidence(llm, detailsRawAvailable), kind: c.kind });
+    }
+    return { placeId, items };
+  });
+}
+
+// answer.conditions comes back from the LLM (or templateAnswer's fallback)
+// as {label, status, note} — the ANSWER_SYSTEM_PROMPT output format has no id
+// field, so the frontend previously zipped it against placeEvidence's
+// conditionId order by position only, which breaks the instant the LLM
+// reorders or drops a condition. This restores the original translator
+// condition's id onto each answer.conditions item: first by exact label
+// match (the LLM copies labels faithfully far more often than order), then
+// falling back to positional order for anything a label match can't resolve.
+function attachConditionIds(llmConditions, originalConditions) {
+  const byLabel = new Map(originalConditions.filter((c) => c.id).map((c) => [c.label, c.id]));
+  const usedIds = new Set();
+  const withLabelMatch = llmConditions.map((lc) => {
+    const id = byLabel.get(lc.label);
+    if (id && !usedIds.has(id)) {
+      usedIds.add(id);
+      return { ...lc, id };
+    }
+    return { ...lc, id: null };
+  });
+
+  const remainingOriginal = originalConditions.filter((c) => c.id && !usedIds.has(c.id));
+  let fallbackIndex = 0;
+  return withLabelMatch.map((lc) => {
+    if (lc.id) return lc;
+    const fallback = remainingOriginal[fallbackIndex];
+    fallbackIndex++;
+    return { ...lc, id: fallback ? fallback.id : null };
+  });
+}
+
+// Canned limitation text for the unsearchable-condition categories the
+// project already documents (CLAUDE.md 한계 안내 표) plus parking, which
+// prompted this feature. Used only by the template fallback below.
+const FIXED_LIMITATIONS = [
+  { pattern: /주차/, text: '주차 요금/가능 여부는 지도 API가 제공하지 않습니다 — 각 장소 링크에서 확인해주세요.' },
+  { pattern: /영업\s*시간|영업중|문\s*연|24시/, text: '카카오 API는 영업시간을 제공하지 않습니다 — 각 장소 링크에서 확인해주세요.' },
+  { pattern: /반려동물|강아지|애견|펫/, text: '반려동물 동반 가능 여부는 키워드 기반 추정이며, 방문 전 확인을 권장합니다.' },
+  { pattern: /접근성|유모차|수유실|휠체어/, text: '접근성 정보(유모차, 수유실 등)는 방문 전 확인을 권장합니다.' }
+];
+
+function fixedLimitationFor(condition) {
+  const target = `${condition.label} ${condition.reason || ''}`;
+  const hit = FIXED_LIMITATIONS.find((f) => f.pattern.test(target));
+  return hit ? hit.text : `${condition.label}: ${condition.reason || '지도 API가 제공하지 않는 정보입니다'} — 각 장소 링크에서 직접 확인해주세요.`;
+}
+
+function templateAnswer({ conditions = [], response }) {
+  const unsearchable = conditions.filter((c) => c.searchable === false);
+  const count = response.places.length;
+  const unsearchableLabels = unsearchable.map((c) => c.label).join(', ');
+
+  const summary = unsearchable.length
+    ? `${count}개를 찾았지만 ${unsearchableLabels}은 지도 API가 제공하지 않아 직접 확인이 필요해요.`
+    : `${count}개를 찾았어요.`;
+
+  const conditionStatuses = conditions.map((c) => ({
+    label: c.label,
+    status: c.searchable === false ? 'unknown' : 'met',
+    note: c.searchable === false ? (c.reason || '지도 API 미제공 정보') : '검색 조건에 반영됨'
+  }));
+
+  const limitations = [...new Set(unsearchable.map(fixedLimitationFor))];
+  if (response.provider === 'google') {
+    limitations.push('해외 장소 정보는 실제와 다를 수 있습니다.');
+  }
+
+  const suggestions = unsearchable.length
+    ? ['리뷰에 관련 언급이 있는 곳만 골라볼까요? (유료 보강 필요)', '조건을 더 좁혀서 다시 찾아볼까요?']
+    : ['다른 조건으로 다시 찾아볼까요?'];
+
+  return { summary, conditions: conditionStatuses, placeNotes: [], placeEvidence: [], limitations, suggestions };
+}
+
+async function synthesizeAnswer(input) {
+  try {
+    const answer = await callAnswerSynthesisLLM(input);
+    return { ...answer, mode: 'llm' };
+  } catch (err) {
+    const answer = templateAnswer({ conditions: input.conditions, response: input.response });
+    return { ...answer, mode: 'fallback', fallbackError: err.message };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Cost guard — google search (Text Search / Search Along Route) is allowed by
+// default and metered against the daily budget instead of being blocked.
+// Review/rating enrichment (find + details, the expensive Enterprise-SKU
+// call) never runs during a search turn regardless of what the translator
+// produced — it only runs from the explicit /api/guide confirm flow.
+// ---------------------------------------------------------------------------
+
+function forceNoEnrich(plan) {
+  if (plan.enrich === true) {
+    return { plan: { ...plan, enrich: false }, enrichSuppressed: true };
+  }
+  return { plan, enrichSuppressed: false };
+}
+
+// ---------------------------------------------------------------------------
+// Guide generation — turns the last google search result into a
+// travel-planner HTML page with a review-derived guide (sections/tips/
+// warnings). Reviews are only fetched here, after explicit user confirmation,
+// capped at GUIDE_MAX_PLACES places to keep the Enterprise Details+reviews
+// call count bounded and predictable.
+// ---------------------------------------------------------------------------
+const GUIDE_MAX_PLACES = 10;
+const GUIDE_MODEL = 'sonnet';
+// Shared with GET /api/reviews (docs/ux-evidence-modules.md §3.5) so both
+// call sites hit the same getPlaceDetails() file cache — getCached()'s key
+// is an exact match on this fields string, so any drift here silently
+// breaks the "reuse the guide's Details cache" contract.
+const GUIDE_DETAILS_FIELDS = 'rating,user_ratings_total,photos,editorial_summary,opening_hours,reviews';
+// One Details (w/ reviews) call per place — Enterprise+Atmosphere SKU,
+// ~$0.025/call. Used only for the up-front cost preview shown to the user
+// before they confirm, not for billing.
+const GUIDE_COST_PER_PLACE = 0.025;
+// claude sonnet synthesis alone measures ~3m21s end to end (enrichment +
+// synthesis + page generation) — shown to the client as the expected wait.
+const GUIDE_ESTIMATED_SECONDS = 240;
+
+// ---------------------------------------------------------------------------
+// Guide jobs — POST /api/guide (confirm=true) used to block the HTTP request
+// for the full ~3-4min pipeline; that reliably raced GUIDE_TIMEOUT_MS. Now it
+// returns a jobId immediately and runs the pipeline in the background, polled
+// via GET /api/guide/status. In-memory only (no persistence across restarts,
+// matching the rest of this app's session/budget state).
+// ---------------------------------------------------------------------------
+const guideJobs = new Map();
+const GUIDE_JOB_MAX_AGE_MS = 30 * 60 * 1000;
+
+function cleanupGuideJobs() {
+  const cutoff = Date.now() - GUIDE_JOB_MAX_AGE_MS;
+  for (const [id, job] of guideJobs) {
+    if (job.startedAt < cutoff) guideJobs.delete(id);
+  }
+}
+
+const GUIDE_SYSTEM_PROMPT_BASE = `당신은 지도 검색 결과와 리뷰를 분석해 여행 가이드 JSON을 만드는 합성기입니다.
+출력은 오직 JSON 객체 하나뿐이어야 합니다. 마크다운 코드펜스, 설명, 주석을 절대 포함하지 마세요.
+
+## 출력 형식
+{
+  "sections": [{"id":"kebab-case","icon":"이모지 1개","title":"한국어 15자 이내","description":"한국어 30자 이내","reason":"한국어 2-3문장, 어떤 리뷰 근거로 분류했는지 + 검색 맥락과의 연관성","placeIds":["..."],"evidence":[{"placeId":"...","placeName":"...","text":"리뷰 원문(150자 이내, 초과 시 ... 부착)","translatedText":"한국어 번역(원문이 한국어면 그대로 복사)","author":"...","rating":1}]}],
+  "tips": ["한국어 실용 팁 5~10개"],
+  "warnings": [{"placeId":"...","placeName":"...","text":"한국어 주의사항"}]
+}
+
+## 규칙
+- sections는 최소 3개, 최대 10개. 검색 맥락에 따라 카테고리를 동적으로 만드세요 (하드코딩 금지, 1곳 이상 매칭되는 카테고리만, 매칭 수 내림차순).
+- placeIds / evidence.placeId / warnings.placeId는 반드시 "## 사용 가능한 place id 목록"에 있는 값만 그대로 사용하세요. 목록에 없는 id를 지어내지 마세요.
+- evidence는 섹션당 최대 3개, rating 높은 순 정렬, 같은 리뷰에서 중복 추출 금지.
+- warnings는 현금 온리/사전 예약 필요/대기 시간/정기휴무/가격 높음/모기·벌레/에어컨 없음 등을 감지하면 생성하고, 같은 장소+같은 메시지 조합은 1개만 포함하세요.
+- tips는 정확히 5개, 이동 수단/예약 타이밍/현지 관습/도보 가능 거리 등 검색 맥락 기반 실용 정보로 작성하세요.`;
+
+const GUIDE_SYSTEM_PROMPT = GUIDE_SYSTEM_PROMPT_BASE + (JP_SLANG_SUMMARY
+  ? `\n\n## 일본 여행 참고 (일본 지역 결과일 때 적용)\n${JP_SLANG_SUMMARY}`
+  : '');
+
+function estimateGuideCost(placesCount) {
+  return placesCount * GUIDE_COST_PER_PLACE;
+}
+
+function slugifyForGuide(query) {
+  const base = (query || 'guide')
+    .replace(/[^\w가-힣\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .slice(0, 40) || 'guide';
+  return `${base}-${Date.now()}`;
+}
+
+/**
+ * Enriches a slice of already-searched google places with rating/reviews.
+ * Text Search (New) already returns each place's Google place_id — normalizePlace
+ * carries it through as place.id — so this calls getPlaceDetails directly
+ * instead of re-resolving via findPlace first (run-search.js's own enrichment
+ * loop does find+details per place; skipping the redundant find here halves
+ * the call count, keeping guide generation at exactly 1 Details call/place).
+ */
+async function enrichPlacesForGuide(places) {
+  const counters = { apiCalls: 0, cacheHits: 0 };
+  const detailsRaw = [];
+  const enriched = [];
+
+  for (const place of places) {
+    if (!place.id) {
+      enriched.push(place);
+      continue;
+    }
+
+    const details = await getPlaceDetails(place.id, GUIDE_DETAILS_FIELDS);
+    if (details.fromCache) counters.cacheHits++; else counters.apiCalls++;
+    if (!details.success) {
+      enriched.push(place);
+      continue;
+    }
+
+    const updated = { ...place };
+    if (details.rating !== undefined) updated.rating = details.rating;
+    if (details.review_count !== undefined) updated.reviewCount = details.review_count;
+    if (details.photos?.[0]?.url) updated.photoUrl = details.photos[0].url;
+    if (details.opening_hours?.open_now !== undefined) updated.openNow = details.opening_hours.open_now;
+    if (details.editorial_summary) updated.editorialSummary = details.editorial_summary;
+    enriched.push(updated);
+
+    detailsRaw.push({
+      placeId: place.id,
+      name: details.name || place.displayName,
+      rating: details.rating ?? null,
+      reviews: details.reviews || []
+    });
+  }
+
+  return { places: enriched, detailsRaw, counters };
+}
+
+function summarizePlacesForGuidePrompt(places = []) {
+  return places.map((p) => ({
+    id: p.id,
+    name: p.displayName,
+    category: p.category || p.categoryGroupName || null,
+    rating: p.rating ?? null,
+    reviewCount: p.reviewCount ?? null,
+    address: p.formattedAddress || null
+  }));
+}
+
+// Slims reviews to the top 3 highest-rated per place (200 chars each) —
+// keeps the synthesis prompt small enough for the 180s claude -p budget
+// instead of shipping all 8 reviews at 400 chars.
+function summarizeReviewsForGuidePrompt(detailsRaw = []) {
+  return detailsRaw.map((d) => ({
+    placeId: d.placeId,
+    name: d.name,
+    rating: d.rating,
+    reviews: (d.reviews || [])
+      .slice()
+      .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
+      .slice(0, 3)
+      .map((r) => ({ author: r.author, rating: r.rating, text: (r.text || '').slice(0, 200) }))
+  }));
+}
+
+function buildGuidePrompt({ query, places, detailsRaw }) {
+  const placeIds = places.map((p) => p.id).filter(Boolean);
+  return `검색 맥락(원본 쿼리): "${query}"
+
+## 사용 가능한 place id 목록
+${JSON.stringify(placeIds)}
+
+## 장소 목록
+${JSON.stringify(summarizePlacesForGuidePrompt(places))}
+
+## 리뷰 데이터 (장소별)
+${JSON.stringify(summarizeReviewsForGuidePrompt(detailsRaw))}
+
+위 정보를 바탕으로 GuideSchema JSON 하나만 출력하세요.`;
+}
+
+async function callGuideSynthesisLLM(input) {
+  const prompt = buildGuidePrompt(input);
+  const { stdout } = await execFileAsync(
+    'claude',
+    ['-p', prompt, '--model', GUIDE_MODEL, '--output-format', 'json', '--safe-mode', '--system-prompt', GUIDE_SYSTEM_PROMPT],
+    { timeout: GUIDE_TIMEOUT_MS, maxBuffer: 10 * 1024 * 1024 }
+  );
+
+  const cliResponse = JSON.parse(stdout);
+  if (cliResponse.is_error || typeof cliResponse.result !== 'string') {
+    throw new Error(`claude -p (guide) returned an error: ${cliResponse.result || 'unknown'}`);
+  }
+
+  const parsed = JSON.parse(stripCodeFence(cliResponse.result));
+  if (!Array.isArray(parsed.sections) || parsed.sections.length === 0) {
+    throw new Error('guide synthesis missing sections');
+  }
+  return {
+    sections: parsed.sections,
+    tips: Array.isArray(parsed.tips) ? parsed.tips : [],
+    warnings: Array.isArray(parsed.warnings) ? parsed.warnings : []
+  };
+}
+
+// ---------------------------------------------------------------------------
+// HTTP handling
+// ---------------------------------------------------------------------------
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf-8')));
+    req.on('error', reject);
+  });
+}
+
+function sendJson(res, status, data) {
+  const body = JSON.stringify(data);
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(body) });
+  res.end(body);
+}
+
+async function serveStatic(req, res) {
+  const urlPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+
+  // Generated guide pages live under output/guides/, outside app/public/ —
+  // served from a dedicated root so PUBLIC_DIR's traversal guard doesn't
+  // need to know about output/.
+  if (urlPath.startsWith('/guides/')) {
+    const relative = urlPath.slice('/guides/'.length);
+    const filePath = path.normalize(path.join(GUIDES_DIR, relative));
+    if (filePath !== GUIDES_DIR && !filePath.startsWith(GUIDES_DIR + path.sep)) {
+      res.writeHead(403);
+      res.end('Forbidden');
+      return;
+    }
+    try {
+      const data = await readFile(filePath);
+      const ext = path.extname(filePath);
+      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+      res.end(data);
+    } catch {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not found');
+    }
+    return;
+  }
+
+  const relative = urlPath === '/' ? 'index.html' : urlPath.slice(1);
+  const filePath = path.normalize(path.join(PUBLIC_DIR, relative));
+
+  if (filePath !== PUBLIC_DIR && !filePath.startsWith(PUBLIC_DIR + path.sep)) {
+    res.writeHead(403);
+    res.end('Forbidden');
+    return;
+  }
+
+  try {
+    const data = await readFile(filePath);
+    const ext = path.extname(filePath);
+    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+    res.end(data);
+  } catch {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Not found');
+  }
+}
+
+async function handleGuide(req, res) {
+  let body;
+  try {
+    body = JSON.parse(await readBody(req));
+  } catch {
+    sendJson(res, 400, { error: 'Invalid JSON body' });
+    return;
+  }
+
+  const sessionId = body.session;
+  const session = sessionId ? sessions.get(sessionId) : null;
+  if (!session || !session.lastResponse) {
+    sendJson(res, 400, { error: '먼저 검색을 실행해주세요.' });
+    return;
+  }
+  if (session.lastResponse.provider !== 'google') {
+    sendJson(res, 400, { error: '가이드 생성은 해외(Google) 검색 결과에서만 가능해요.' });
+    return;
+  }
+  if ((session.lastResponse.places || []).length < 5) {
+    sendJson(res, 400, { error: `가이드를 만들기엔 결과가 너무 적어요 (${session.lastResponse.places.length}곳, 최소 5곳 필요).` });
+    return;
+  }
+
+  const placesCount = Math.min(session.lastResponse.places.length, GUIDE_MAX_PLACES);
+  const confirm = body.confirm === true;
+
+  if (!confirm) {
+    const estimatedCost = estimateGuideCost(placesCount);
+    sendJson(res, 200, {
+      confirm: false,
+      placesCount,
+      estimatedCost: Number(estimatedCost.toFixed(3)),
+      message: `${placesCount}곳 × 리뷰 수집 = 약 $${estimatedCost.toFixed(2)}`
+    });
+    return;
+  }
+
+  cleanupGuideJobs();
+
+  // At most one guide job running per session — hand back the existing job
+  // instead of kicking off a second Enterprise-SKU Details pass.
+  const existingJob = session.activeGuideJobId ? guideJobs.get(session.activeGuideJobId) : null;
+  if (existingJob && existingJob.status === 'running') {
+    sendJson(res, 200, { confirm: true, jobId: existingJob.id, status: 'running', estimatedSeconds: GUIDE_ESTIMATED_SECONDS });
+    return;
+  }
+
+  const preBudget = await loadBudget();
+  if (preBudget.detailsCalls + placesCount > GOOGLE_DAILY_DETAILS_CAP) {
+    sendJson(res, 200, {
+      error: true,
+      message: `오늘 리뷰 보강 예산을 다 썼어요 (${preBudget.detailsCalls}/${GOOGLE_DAILY_DETAILS_CAP}콜). 내일 다시 시도해주세요.`,
+      meta: { budget: budgetMetaFor(preBudget) }
+    });
+    return;
+  }
+
+  const jobId = randomUUID();
+  const job = { id: jobId, sessionId, status: 'running', url: null, degraded: false, placesCount: null, error: null, budget: null, startedAt: Date.now() };
+  guideJobs.set(jobId, job);
+  session.activeGuideJobId = jobId;
+
+  sendJson(res, 200, { confirm: true, jobId, status: 'running', estimatedSeconds: GUIDE_ESTIMATED_SECONDS });
+
+  // Fire-and-forget: the HTTP response is already sent above, this runs the
+  // actual ~3-4min enrichment+synthesis+page-generation pipeline afterward.
+  runGuideJob(job, session, placesCount);
+}
+
+/**
+ * Runs the guide pipeline (enrich -> synthesize -> generate page) for an
+ * already-registered job, updating `job` in place as it progresses. Never
+ * throws — all failures are captured onto job.status/job.error so the
+ * fire-and-forget caller doesn't need a .catch.
+ */
+async function runGuideJob(job, session, placesCount) {
+  try {
+    const targetPlaces = session.lastResponse.places.slice(0, placesCount);
+    const { places: enrichedPlaces, detailsRaw, counters } = await enrichPlacesForGuide(targetPlaces);
+
+    let budget = await loadBudget();
+    if (counters.apiCalls) {
+      budget = await addBudgetUsage('detailsCalls', counters.apiCalls);
+    }
+
+    let guide = null;
+    let degraded = false;
+    try {
+      guide = await callGuideSynthesisLLM({ query: session.lastResponse.query, places: enrichedPlaces, detailsRaw });
+    } catch (synthErr) {
+      degraded = true;
+      console.error(`[guide:${job.id}] synthesis failed: ${(synthErr.message || '').slice(0, 200)}`);
+      if (synthErr.stderr) console.error(`[guide:${job.id}] stderr: ${String(synthErr.stderr).slice(0, 1000)}`);
+      if (synthErr.code !== undefined) console.error(`[guide:${job.id}] exit code: ${synthErr.code} killed: ${synthErr.killed}`);
+    }
+
+    const appData = {
+      query: session.lastResponse.query,
+      provider: session.lastResponse.provider,
+      places: enrichedPlaces,
+      searchParams: session.lastResponse.searchParams,
+      scenarios: [],
+      ...(session.lastResponse.route ? { route: session.lastResponse.route } : {}),
+      ...(guide ? { guide } : {})
+    };
+
+    await mkdir(GUIDES_DIR, { recursive: true });
+    const slug = slugifyForGuide(session.lastResponse.query);
+    const dataPath = path.join(GUIDES_DIR, `${slug}-data.json`);
+    await writeFile(dataPath, JSON.stringify(appData), 'utf-8');
+
+    await execFileAsync('node', [
+      GENERATE_PAGE_SCRIPT,
+      `--file=${dataPath}`,
+      `--output=guides/${slug}.html`,
+      `--title=${session.lastResponse.query} - 여행 가이드`
+    ], { timeout: 60000, maxBuffer: 10 * 1024 * 1024 });
+
+    // Merge enriched fields (rating/reviewCount/photoUrl/openNow) back onto
+    // the session's live result set so the chat view reflects them too.
+    const enrichedById = new Map(enrichedPlaces.map((p) => [p.id, p]));
+    session.lastResponse = {
+      ...session.lastResponse,
+      places: session.lastResponse.places.map((p) => enrichedById.get(p.id) || p)
+    };
+
+    job.status = 'done';
+    job.url = `/guides/${slug}.html`;
+    job.degraded = degraded;
+    job.placesCount = enrichedPlaces.length;
+    job.budget = budgetMetaFor(budget);
+  } catch (err) {
+    job.status = 'error';
+    job.error = err.message;
+    console.error(`[guide:${job.id}] job failed: ${(err.message || '').slice(0, 200)}`);
+  } finally {
+    if (session.activeGuideJobId === job.id) session.activeGuideJobId = null;
+  }
+}
+
+function handleGuideStatus(req, res, url) {
+  cleanupGuideJobs();
+  const jobId = url.searchParams.get('jobId');
+  if (!jobId) {
+    sendJson(res, 400, { error: 'jobId is required' });
+    return;
+  }
+
+  const job = guideJobs.get(jobId);
+  if (!job) {
+    sendJson(res, 404, { error: 'Unknown or expired jobId' });
+    return;
+  }
+
+  if (job.status === 'running') {
+    sendJson(res, 200, { jobId: job.id, status: 'running', elapsedSeconds: Math.round((Date.now() - job.startedAt) / 1000) });
+    return;
+  }
+  if (job.status === 'error') {
+    sendJson(res, 200, { jobId: job.id, status: 'error', error: job.error });
+    return;
+  }
+  sendJson(res, 200, {
+    jobId: job.id,
+    status: 'done',
+    url: job.url,
+    degraded: job.degraded,
+    placesCount: job.placesCount,
+    meta: { budget: job.budget }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// GET /api/reviews — on-demand review evidence (docs/ux-evidence-modules.md
+// §3). One Details(w/ reviews) call, shared budget/cache with guide
+// generation. Google selects at most 5 reviews per place, so every derived
+// signal below is phrased as "N of the shown sample", never a percentage.
+// ---------------------------------------------------------------------------
+const REVIEW_KEYWORD_HIGHLIGHTS = ['주차', '현금', 'カード', '現金', '영어', 'English', '예약', '웨이팅', '줄', '금연', '흡연'];
+
+function mean(values) {
+  const nums = values.filter((v) => v != null);
+  if (!nums.length) return null;
+  return nums.reduce((s, v) => s + v, 0) / nums.length;
+}
+
+function round1(v) {
+  return Math.round(v * 10) / 10;
+}
+
+/**
+ * @param {Array} reviews - raw getPlaceDetails() reviews ({rating, text, language, originalLanguage})
+ * @param {number|null} aggregateRating - the place's overall Google rating (not the 5-review sample average)
+ */
+function deriveReviewSignals(reviews, aggregateRating) {
+  const n = reviews.length;
+  const lowInSample = reviews.filter((r) => r.rating != null && r.rating <= 2);
+
+  let polarization = null;
+  if (aggregateRating != null && aggregateRating >= 4.0 && lowInSample.length >= 1) {
+    polarization = { triggered: true, aggregateRating, lowCount: lowInSample.length, sampleSize: n };
+  }
+
+  // A review counts as Korean-origin only on positive evidence: Google says
+  // its original language is ko, or it is untranslated and displayed in ko.
+  // Details are fetched with language=ko, so r.language alone proves nothing;
+  // stale cache entries (no originalLanguage/translated fields) match neither
+  // branch, conservatively suppressing the korean signal instead of guessing.
+  const koReviews = reviews.filter(
+    (r) => r.originalLanguage === 'ko' || (r.translated === false && r.language === 'ko')
+  );
+  let korean = null;
+  if (koReviews.length >= 1) {
+    const koAvg = mean(koReviews.map((r) => r.rating));
+    const otherAvg = mean(reviews.filter((r) => !koReviews.includes(r)).map((r) => r.rating));
+    korean = {
+      count: koReviews.length,
+      sampleAvg: koAvg != null ? round1(koAvg) : null,
+      skewsLow: koAvg != null && otherAvg != null && koAvg <= otherAvg - 0.8
+    };
+  }
+
+  const keywordHits = [];
+  reviews.forEach((r, reviewIndex) => {
+    if (!r.text) return;
+    for (const keyword of REVIEW_KEYWORD_HIGHLIGHTS) {
+      if (r.text.includes(keyword)) keywordHits.push({ keyword, reviewIndex });
+    }
+  });
+
+  return { polarization, korean, keywordHits };
+}
+
+async function handleReviews(req, res, url) {
+  const placeId = url.searchParams.get('placeId');
+  const sessionId = url.searchParams.get('session');
+
+  if (!placeId || !sessionId) {
+    sendJson(res, 400, { error: 'placeId와 session이 필요해요.' });
+    return;
+  }
+
+  const session = sessions.get(sessionId);
+  if (!session || !session.lastResponse) {
+    sendJson(res, 400, { error: '먼저 검색을 실행해주세요.' });
+    return;
+  }
+  if (session.lastResponse.provider !== 'google') {
+    sendJson(res, 400, { error: '리뷰 근거는 해외(Google) 검색에서만 가능해요.' });
+    return;
+  }
+  // Placeid must belong to this session's own last result set — prevents an
+  // arbitrary placeId from being used to rack up billed Details calls.
+  const place = session.lastResponse.places.find((p) => p.id === placeId);
+  if (!place) {
+    sendJson(res, 400, { error: '이 검색 결과에 없는 장소예요.' });
+    return;
+  }
+
+  // Peek the same file cache getPlaceDetails() will hit — a cache hit costs
+  // nothing, so it should never be blocked by the daily cap.
+  const willHitCache = getCached('google-details', { placeId, fields: GUIDE_DETAILS_FIELDS }) !== null;
+  let budget = await loadBudget();
+  if (!willHitCache && budget.detailsCalls >= GOOGLE_DAILY_DETAILS_CAP) {
+    sendJson(res, 200, {
+      error: true,
+      message: `오늘 리뷰 조회 예산을 다 썼어요 (${budget.detailsCalls}/${GOOGLE_DAILY_DETAILS_CAP}콜). 내일 다시 시도해주세요.`,
+      meta: { budget: budgetMetaFor(budget) }
+    });
+    return;
+  }
+
+  const details = await getPlaceDetails(placeId, GUIDE_DETAILS_FIELDS);
+  if (!details.success) {
+    sendJson(res, 400, { error: '리뷰를 가져오지 못했어요.', message: details.message || details.error });
+    return;
+  }
+  if (!details.fromCache) {
+    budget = await addBudgetUsage('detailsCalls', 1);
+  }
+
+  const rawReviews = (details.reviews || []).slice(0, 5);
+  const aggregateRating = details.rating ?? place.rating ?? null;
+  const signals = deriveReviewSignals(rawReviews, aggregateRating);
+
+  sendJson(res, 200, {
+    placeId,
+    name: details.name || place.displayName,
+    rating: aggregateRating,
+    reviewCount: details.review_count ?? place.reviewCount ?? null,
+    reviews: rawReviews.map((r) => ({
+      author: r.author,
+      rating: r.rating,
+      text: r.text,
+      // We only request the (possibly auto-translated) `text` field — no
+      // separate original-language fetch — so there is no distinct
+      // translated copy to surface yet; `translated` still flags the source.
+      translatedText: null,
+      time: r.time,
+      language: r.language,
+      originalLanguage: r.originalLanguage ?? r.language ?? null,
+      translated: r.translated ?? false
+    })),
+    signals,
+    meta: {
+      apiCalls: details.fromCache ? 0 : 1,
+      cacheHits: details.fromCache ? 1 : 0,
+      fromCache: details.fromCache,
+      budget: budgetMetaFor(budget)
+    }
+  });
+}
+
+async function handleSearch(req, res) {
+  let body;
+  try {
+    body = JSON.parse(await readBody(req));
+  } catch {
+    sendJson(res, 400, { error: 'Invalid JSON body' });
+    return;
+  }
+
+  const message = (body.message || '').trim();
+  if (!message) {
+    sendJson(res, 400, { error: 'message is required' });
+    return;
+  }
+
+  const sessionId = body.session || randomUUID();
+  const session = getSession(sessionId);
+
+  try {
+    const translated = await translate(message, session);
+
+    if (translated.action === 'error') {
+      sendJson(res, 200, {
+        action: 'error',
+        message: translated.message,
+        meta: { sessionId, translatorMode: translated.translatorMode, apiCalls: 0, cacheHits: 0 }
+      });
+      return;
+    }
+
+    if (translated.action === 'refine') {
+      if (!session.lastResponse) {
+        sendJson(res, 200, {
+          action: 'error',
+          message: '아직 검색한 결과가 없어서 필터링할 수 없어요. 먼저 장소를 검색해주세요.',
+          meta: { sessionId, translatorMode: translated.translatorMode, apiCalls: 0, cacheHits: 0 }
+        });
+        return;
+      }
+
+      const filtered = filterPlaces(session.lastResponse.places, translated.filter || {});
+      const response = {
+        ...session.lastResponse,
+        places: filtered,
+        totalCount: filtered.length,
+        meta: { ...session.lastResponse.meta, apiCalls: 0, cacheHits: 0 }
+      };
+
+      // refine doesn't re-derive conditions — carry the originating search's
+      // conditions forward so the answer can keep addressing them.
+      const conditions = translated.conditions?.length ? translated.conditions : (session.lastConditions || []);
+      const answer = await synthesizeAnswer({ message, conditions, response, action: 'refine', meta: { apiCalls: 0, cacheHits: 0 } });
+      answer.conditions = attachConditionIds(answer.conditions, conditions);
+      // /api/search never enriches with reviews (forceNoEnrich below), so a
+      // refine turn never has fresh review data either.
+      answer.placeEvidence = buildPlaceEvidence(response.places, conditions, answer, response.searchParams, false);
+
+      session.lastResponse = response;
+      session.lastConditions = conditions;
+      session.lastAnswer = answer;
+      session.history.push({ message, action: 'refine', filter: translated.filter, resultCount: filtered.length });
+
+      sendJson(res, 200, {
+        action: 'refine',
+        filter: translated.filter,
+        response,
+        meta: { sessionId, translatorMode: translated.translatorMode, apiCalls: 0, cacheHits: 0, budget: budgetMetaFor(await loadBudget()), answer }
+      });
+      return;
+    }
+
+    // action === 'search'
+    const { plan: guardedPlan, enrichSuppressed } = forceNoEnrich(translated.plan);
+
+    if (guardedPlan.provider === 'google') {
+      const budget = await loadBudget();
+      if (budget.textSearchCalls >= GOOGLE_DAILY_SEARCH_CAP) {
+        sendJson(res, 200, {
+          action: 'error',
+          message: `오늘 구글 검색 예산을 다 썼어요 (${budget.textSearchCalls}/${GOOGLE_DAILY_SEARCH_CAP}콜). 내일 다시 시도해주세요.`,
+          meta: { sessionId, translatorMode: translated.translatorMode, apiCalls: 0, cacheHits: 0, budget: budgetMetaFor(budget) }
+        });
+        return;
+      }
+    }
+
+    const response = await runSearch(guardedPlan, false);
+
+    let budget = await loadBudget();
+    if (guardedPlan.provider === 'google' && response.meta.apiCalls) {
+      budget = await addBudgetUsage('textSearchCalls', response.meta.apiCalls);
+    }
+
+    const conditions = translated.conditions || [];
+    const answer = await synthesizeAnswer({
+      message,
+      conditions,
+      response,
+      action: 'search',
+      meta: { apiCalls: response.meta.apiCalls, cacheHits: response.meta.cacheHits, errors: response.meta.errors || [] }
+    });
+    answer.conditions = attachConditionIds(answer.conditions, conditions);
+    // forceNoEnrich() above guarantees this search turn never fetched
+    // reviews, so review-backed evidence is never available here — that
+    // only happens client-side after a GET /api/reviews call (module 2).
+    answer.placeEvidence = buildPlaceEvidence(response.places, conditions, answer, response.searchParams, false);
+
+    session.lastResponse = response;
+    session.lastPlan = guardedPlan;
+    session.lastConditions = conditions;
+    session.lastAnswer = answer;
+    session.history.push({ message, action: 'search', plan: guardedPlan, resultCount: response.places.length });
+
+    sendJson(res, 200, {
+      action: 'search',
+      plan: guardedPlan,
+      response,
+      meta: {
+        sessionId,
+        translatorMode: translated.translatorMode,
+        apiCalls: response.meta.apiCalls,
+        cacheHits: response.meta.cacheHits,
+        enrichSuppressed,
+        budget: budgetMetaFor(budget),
+        answer
+      }
+    });
+  } catch (err) {
+    sendJson(res, 500, { error: err.message, meta: { sessionId } });
+  }
+}
+
+const server = http.createServer((req, res) => {
+  if (req.method === 'POST' && req.url.startsWith('/api/search')) {
+    handleSearch(req, res);
+    return;
+  }
+  if (req.method === 'POST' && req.url.startsWith('/api/guide')) {
+    handleGuide(req, res);
+    return;
+  }
+  if (req.method === 'GET' && req.url.startsWith('/api/guide/status')) {
+    handleGuideStatus(req, res, new URL(req.url, 'http://localhost'));
+    return;
+  }
+  if (req.method === 'GET' && req.url.startsWith('/api/reviews')) {
+    handleReviews(req, res, new URL(req.url, 'http://localhost'));
+    return;
+  }
+  if (req.method === 'GET') {
+    serveStatic(req, res);
+    return;
+  }
+  res.writeHead(405);
+  res.end('Method not allowed');
+});
+
+server.listen(PORT, () => {
+  console.log(`MapSearchAgents conversational app running at http://localhost:${PORT}`);
+});
