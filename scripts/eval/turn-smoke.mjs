@@ -1,7 +1,7 @@
 // Runs one turn against a running app server and prints its stage-event
 // timeline (POST /api/turn, then the SSE stream).
 // Usage: node scripts/eval/turn-smoke.mjs "강남역 근처 카페" [--base=http://localhost:8788]
-//        [--session=ID] [--loc=37.4979,127.0276] [--reply-to=TURN_ID] [--out=events.json]
+//        [--session=ID] [--loc=37.4979,127.0276] [--reply-to=TURN_ID] [--option=geolocation|input] [--out=events.json]
 // Prints `session=… turnId=…` last so a follow-up turn can reuse them.
 import { writeFileSync } from 'fs';
 
@@ -11,7 +11,7 @@ const message = args.find((a) => !a.startsWith('--'));
 const base = flag('base') || 'http://localhost:8788';
 const loc = flag('loc')?.split(',').map(Number);
 
-const body = { message, session: flag('session') || undefined, replyTo: flag('reply-to') || undefined, clientLocation: loc ? { lat: loc[0], lng: loc[1] } : undefined };
+const body = { message, session: flag('session') || undefined, replyTo: flag('reply-to') || undefined, clarifyOption: flag('option') || undefined, clientLocation: loc ? { lat: loc[0], lng: loc[1] } : undefined };
 const created = await (await fetch(`${base}/api/turn`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
 if (!created.turnId) {
   console.error(created);

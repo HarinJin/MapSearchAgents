@@ -40,7 +40,7 @@ import { decide } from '../scripts/decision/index.mjs';
 import { CONDITION_LABELS_KO } from '../scripts/decision/questions.mjs';
 import { TurnRegistry } from './turn-events.mjs';
 import { recommend } from './recommender.mjs';
-import { buildEcho } from './echo.mjs';
+import { buildEcho, CATEGORY_WORDS } from './echo.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -254,7 +254,7 @@ const SYSTEM_PROMPT = `당신은 한국어 자연어 지도 검색 쿼리를 구
     "query": "원본 발화",
     "provider": "kakao" | "google",
     "strategy": "radius" | "route" | "point_travel",
-    "origin": { "name": "장소명" } | { "lat": 37.5, "lng": 127.0, "name": "장소명" },
+    "origin": { "name": "장소명" },
     "destination": { "name": "장소명" },
     "keywords": ["키워드1", "키워드2"],
     "categoryCode": "FD6" | null,
@@ -325,6 +325,9 @@ missing="target"은 위치는 있는데 무엇을 찾는지 알 수 없을 때�
 **강남역처럼 임의의 지명을 기본값으로 채우는 것은 절대 금지입니다.** "숙소", "집", "회사", "근처"처럼 이름 없는
 개인 장소나 막연한 표현도 위치를 알 수 없는 것입니다. 경로 검색에서 출발지나 도착지 하나를 모르면 missing에 그쪽을
 적고 question도 그에 맞게("어디에서 출발하나요?", "어디까지 가는 길인가요?") 씁니다.
+origin·destination의 name에는 사용자가 쓴 지명 표기를 살려 씁니다. 동네 이름 뒤에 "역"을 붙이는 정도(강남 → 강남역)는 괜찮지만,
+다른 이름이나 다른 언어로 바꾸지 않습니다(예: "홍대"를 "홍대입구역"으로, "금각사"를 "킨카쿠지"로 바꾸지 않음). 좌표(lat/lng)는 쓰지 않습니다.
+서버가 발화에 없는 지명을 걸러 내므로, 바꿔 쓴 이름은 위치를 모르는 것으로 처리될 수 있습니다.
 
 ## Provider 판단 (국내 vs 해외)
 - 한국 지명(역, 동, 구, 시, 도) 또는 지명 없음(현재 위치 기반) → "kakao"
@@ -394,6 +397,14 @@ const SYSTEM_PROMPT_FULL = SYSTEM_PROMPT + (JP_SLANG_SUMMARY
   ? `\n\n## 일본 여행 은어/맥락 참고 (해외 지명이 일본 지역일 때 우선 적용)\n${JP_SLANG_SUMMARY}`
   : '');
 
+// The user's GPS position (clientLocation) must not travel back to the model
+// through the history block; place names are enough for the translator.
+function planWithoutCoords(plan) {
+  if (!plan) return plan;
+  const nameOnly = (p) => (p ? { name: p.name ?? null } : p);
+  return { ...plan, origin: nameOnly(plan.origin), ...(plan.destination ? { destination: nameOnly(plan.destination) } : {}) };
+}
+
 function buildTranslatorPrompt(message, session, { clientLocation = null } = {}) {
   const recent = session.history.slice(-MAX_HISTORY);
   const historyBlock = recent.length
@@ -401,14 +412,14 @@ function buildTranslatorPrompt(message, session, { clientLocation = null } = {})
         .map((h, i) => {
           if (h.action === 'clarify') return `${i + 1}. 사용자: "${h.message}" → 되물음`;
           if (h.action === 'cancelled') return `${i + 1}. 사용자: "${h.message}" → 처리가 끝나기 전에 다음 발화로 바뀜 (다음 발화가 이 요청을 고치는 말일 수 있음)`;
-          const detail = h.action === 'refine' ? `filter=${JSON.stringify(h.filter)}` : `plan=${JSON.stringify(h.plan)}`;
+          const detail = h.action === 'refine' ? `filter=${JSON.stringify(h.filter)}` : `plan=${JSON.stringify(planWithoutCoords(h.plan))}`;
           return `${i + 1}. 사용자: "${h.message}" → action=${h.action}, ${detail}, 결과 ${h.resultCount}개`;
         })
         .join('\n')
     : '(이전 대화 없음)';
 
   const lastResultBlock = session.lastResponse
-    ? `query="${session.lastResponse.query}", provider=${session.lastResponse.provider}, 장소 ${session.lastResponse.places.length}개, keywords=${JSON.stringify(session.lastResponse.searchParams.keywords)}, origin=${JSON.stringify(session.lastResponse.searchParams.location)}`
+    ? `query="${session.lastResponse.query}", provider=${session.lastResponse.provider}, 장소 ${session.lastResponse.places.length}개, keywords=${JSON.stringify(session.lastResponse.searchParams.keywords)}, origin=${JSON.stringify(session.lastResponse.searchParams.location?.name ?? null)}`
     : '(이전 검색 결과 없음)';
 
   return `사용자 발화: "${message}"
@@ -514,6 +525,17 @@ function fallbackParse(message, session) {
   return { action: 'error', message: '이해하지 못했어요. 예: "강남역 근처 카페" 처럼 위치와 찾는 것을 함께 말해주세요.' };
 }
 
+// execFile errors carry the whole command line (prompt included) in .message;
+// keep only a short cause for logs and anything sent to the client.
+function shortError(err) {
+  if (!err) return 'unknown';
+  if (err.name === 'AbortError') return 'aborted';
+  if (err.killed || err.signal === 'SIGTERM') return 'timeout';
+  const msg = String(err.message || err);
+  if (msg.startsWith('Command failed')) return `exit ${err.code ?? '?'}`;
+  return msg.slice(0, 160);
+}
+
 async function translate(message, session, { clientLocation = null, signal } = {}) {
   try {
     const result = await callTranslatorLLM(message, session, { clientLocation, signal });
@@ -522,51 +544,98 @@ async function translate(message, session, { clientLocation = null, signal } = {
     // A cancelled turn must stop here, not fall through to a regex search.
     if (signal?.aborted) throw err;
     const result = fallbackParse(message, session);
-    return { ...result, translatorMode: 'fallback', translatorError: err.message };
+    return { ...result, translatorMode: 'fallback', translatorError: shortError(err) };
   }
 }
 
 // ---------------------------------------------------------------------------
-// Location guard — the translator must not invent a default search center
-// (it used to fill 강남역). A Hangul place name only counts when it traces
-// back to the user's words or the previous search; coordinates only come
-// from the browser (clientLocation). Latin/transliterated names can't be
-// string-checked against Korean text, so they are trusted.
+// Location guard — the translator must not invent a search center (it used
+// to fill 강남역). Rules, per endpoint:
+//  - vague, personal or generic places ("근처", "숙소", "집", "공원") are unknown;
+//  - a Hangul name counts only when it traces back to the user's words or the
+//    previous search, allowing the user's short form ("홍대" → "홍대입구역");
+//  - a Latin/transliterated name can't be string-checked, so it counts unless
+//    the decision layer said the location is missing;
+//  - for a single-location search, the decision layer seeing a real place
+//    vouches for a renamed Hangul name; a route has two endpoints, so it can't;
+//  - coordinates only come from the browser (this turn's clientLocation, or
+//    the previous turn's "내 위치"); translator-made lat/lng are dropped.
 // ---------------------------------------------------------------------------
 const PLACE_SUFFIX = /(역|동|구|시|군|읍|면|점|입구|사거리)$/;
-const DEICTIC_PLACE = /^(?:내위치|현재위치|여기|이근처|근처|주변|내주변|지금있는곳|현위치)?$/;
+const PARTICLE_SUFFIX = /(?:에서|에게|까지|부터|으로|로|에|의|쪽|근처|주변|은|는|이|가|을|를|도|만)$/;
+const UNLOCATABLE_PLACE = /^(?:(?:우리|내|제|저희)?(?:위치|숙소|집|회사|사무실|직장|호텔|학교|본가|동네)|현재위치|현위치|여기|거기|저기|이근처|근처|주변|내주변|지금있는곳)?$/;
+const CATEGORY_ONLY_PLACE = new RegExp(`^(?:${CATEGORY_WORDS})$`);
+const GENERIC_WORD = new RegExp(`^(?:${CATEGORY_WORDS}|추천|근처|주변|찾아줘|알려줘|좋은|괜찮은|가까운)$`);
+const USER_LOCATION_NAME = '내 위치';
+
+function isInKorea({ lat, lng }) {
+  return lat >= 33 && lat <= 38.9 && lng >= 124.5 && lng <= 132;
+}
+
+function userTokens(sources) {
+  const tokens = [];
+  for (const src of sources) {
+    for (const raw of String(src || '').split(/[\s,.!?()·/:]+/)) {
+      const token = raw.replace(PARTICLE_SUFFIX, '').toLowerCase();
+      if (token.length >= 2 && !GENERIC_WORD.test(token)) tokens.push(token);
+    }
+  }
+  return tokens;
+}
 
 function placeNameGrounded(name, sources) {
-  const raw = String(name || '').trim();
-  if (!raw) return false;
-  if (!/[가-힣]/.test(raw)) return true;
   const haystack = sources.map((s) => String(s || '').replace(/\s+/g, '').toLowerCase()).join('|');
-  return raw.split(/[\s,()·/]+/).filter(Boolean).some((token) => {
-    const variants = [token, token.replace(PLACE_SUFFIX, '')].map((v) => v.toLowerCase()).filter((v) => v.length >= 2);
-    return variants.some((v) => haystack.includes(v));
+  const shortForms = userTokens(sources);
+  return String(name || '').split(/[\s,()·/]+/).filter(Boolean).some((token) => {
+    const t = token.toLowerCase();
+    const variants = [t, t.replace(PLACE_SUFFIX, '')].filter((v) => v.length >= 2);
+    if (variants.some((v) => haystack.includes(v))) return true;
+    // The user's short form starts the official name: "홍대" → "홍대입구역".
+    return shortForms.some((u) => t.startsWith(u));
   });
 }
 
+/** @returns {'unknown'|'grounded'|'latin'|'ungrounded'} */
+function classifyPlace(name, sources) {
+  const compact = String(name || '').replace(/\s+/g, '');
+  if (UNLOCATABLE_PLACE.test(compact) || CATEGORY_ONLY_PLACE.test(compact)) return 'unknown';
+  if (placeNameGrounded(name, sources)) return 'grounded';
+  return /[가-힣]/.test(compact) ? 'ungrounded' : 'latin';
+}
+
 /**
- * Applies clientLocation and checks that the plan's places are grounded.
- * `decision.location_missing === false` (the decision layer saw a real place)
- * skips the string check, which would otherwise misfire on translated names.
+ * Applies clientLocation and checks the plan's places (rules above).
  * @returns {{plan: object, missing: null|'origin'|'destination'}}
  */
 function settleLocations(plan, { message, session, clientLocation = null, decision = null }) {
   const sources = [message, session.lastPlan?.origin?.name, session.lastPlan?.destination?.name, session.lastResponse?.searchParams?.location?.name];
-  const enforce = decision?.location_missing !== false;
+  const isRoute = plan.strategy === 'route';
+  const saidMissing = decision?.location_missing === true;
+  const saidPresent = decision?.location_missing === false;
   const next = { ...plan };
-  const originName = next.origin?.name ?? '';
-  const originDeictic = DEICTIC_PLACE.test(String(originName).replace(/\s+/g, ''));
+  const useUserLocation = (point) => {
+    next.origin = { name: USER_LOCATION_NAME, lat: point.lat, lng: point.lng };
+    next.provider = isInKorea(point) ? 'kakao' : 'google';
+  };
 
-  if (clientLocation && (!next.origin || originDeictic || !placeNameGrounded(originName, sources))) {
-    next.origin = { name: '내 위치', lat: clientLocation.lat, lng: clientLocation.lng };
-  } else if (!next.origin || originDeictic || (enforce && !placeNameGrounded(originName, sources))) {
-    return { plan: next, missing: 'origin' };
+  let originKind = next.origin?.name ? classifyPlace(next.origin.name, sources) : 'unknown';
+  if (originKind === 'latin' && saidMissing) originKind = 'ungrounded';
+  if (originKind === 'ungrounded' && !isRoute && saidPresent) originKind = 'grounded';
+  const asksUserLocation = /^(?:내위치|현재위치|현위치|여기)$/.test(String(next.origin?.name || '').replace(/\s+/g, ''));
+  next.origin = next.origin ? { name: next.origin.name } : null;
+
+  if (originKind === 'unknown' || originKind === 'ungrounded') {
+    const previous = session.lastPlan?.origin;
+    if (clientLocation) useUserLocation(clientLocation);
+    else if (asksUserLocation && previous?.name === USER_LOCATION_NAME && typeof previous.lat === 'number') useUserLocation(previous);
+    else return { plan: next, missing: 'origin' };
   }
-  if (next.strategy === 'route' && (!next.destination?.name || (enforce && !placeNameGrounded(next.destination.name, sources)))) {
-    return { plan: next, missing: 'destination' };
+
+  if (isRoute) {
+    let destinationKind = next.destination?.name ? classifyPlace(next.destination.name, sources) : 'unknown';
+    if (destinationKind === 'latin' && saidMissing) destinationKind = 'ungrounded';
+    next.destination = next.destination ? { name: next.destination.name } : null;
+    if (destinationKind === 'unknown' || destinationKind === 'ungrounded') return { plan: next, missing: 'destination' };
   }
   return { plan: next, missing: null };
 }
@@ -657,6 +726,9 @@ function describeSearchMode(response) {
     return `경로 검색: ${origin}→${destination} 실제 경로선을 따라 경로에서 ${sp.radius ?? '일정 거리'}m 이내 장소를 찾았다. distanceFromStart는 출발지에서 경로를 따라 잰 거리다.`;
   }
   if (response.distanceMode === 'point_travel') {
+    if (response.meta?.distanceMethod === 'straight-line') {
+      return `거리 제한 검색: ${origin}에서 ${response.distanceThreshold ?? ''}m 이내만 남겼다. 실제 길 거리가 아니라 직선거리로 걸렀다(${response.meta.distanceNote || '실거리 계산 불가'}). travelDistance는 직선거리이므로 실제 걷는 거리는 더 길 수 있다고 알려라.`;
+    }
     return `실거리 검색: ${origin}에서 실제 이동거리(${response.travelMode || '이동 수단 미상'}) ${response.distanceThreshold ?? ''}m 이내만 남겼다. travelDistance가 실제 이동거리다.`;
   }
   return `반경 검색: ${origin} 중심 반경 ${sp.radius ?? ''}m. distance는 직선거리다.`;
@@ -882,7 +954,8 @@ async function synthesizeAnswer(input, { signal } = {}) {
   } catch (err) {
     if (signal?.aborted) throw err;
     const answer = templateAnswer({ conditions: input.conditions, response: input.response });
-    return { ...answer, mode: 'fallback', fallbackError: err.message };
+    console.error(`[answer] synthesis failed: ${shortError(err)}`);
+    return { ...answer, mode: 'fallback', fallbackError: shortError(err) };
   }
 }
 
@@ -894,11 +967,10 @@ async function synthesizeAnswer(input, { signal } = {}) {
 // produced — it only runs from the explicit /api/guide confirm flow.
 // ---------------------------------------------------------------------------
 
+// Always an explicit false: run-search auto-enriches at >= 5 results when
+// `enrich` is merely absent, which would bill Google Details per place.
 function forceNoEnrich(plan) {
-  if (plan.enrich === true) {
-    return { plan: { ...plan, enrich: false }, enrichSuppressed: true };
-  }
-  return { plan, enrichSuppressed: false };
+  return { plan: { ...plan, enrich: false }, enrichSuppressed: plan.enrich === true };
 }
 
 // ---------------------------------------------------------------------------
@@ -1093,6 +1165,31 @@ function readBody(req) {
   });
 }
 
+/**
+ * Reads a JSON object body. Answers 415 for a non-JSON content type (so a
+ * cross-site text/plain POST can't start paid work) and 400 for anything
+ * that isn't a plain object (a `null` body used to crash the process).
+ * Returns null after answering.
+ */
+async function readJsonObject(req, res) {
+  if (!String(req.headers['content-type'] || '').toLowerCase().startsWith('application/json')) {
+    sendJson(res, 415, { error: 'Content-Type must be application/json' });
+    return null;
+  }
+  let body;
+  try {
+    body = JSON.parse(await readBody(req));
+  } catch {
+    sendJson(res, 400, { error: 'Invalid JSON body' });
+    return null;
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    sendJson(res, 400, { error: 'JSON body must be an object' });
+    return null;
+  }
+  return body;
+}
+
 function sendJson(res, status, data) {
   const body = JSON.stringify(data);
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(body) });
@@ -1146,13 +1243,8 @@ async function serveStatic(req, res) {
 }
 
 async function handleGuide(req, res) {
-  let body;
-  try {
-    body = JSON.parse(await readBody(req));
-  } catch {
-    sendJson(res, 400, { error: 'Invalid JSON body' });
-    return;
-  }
+  const body = await readJsonObject(req, res);
+  if (!body) return;
 
   const sessionId = body.session;
   const session = sessionId ? sessions.get(sessionId) : null;
@@ -1460,13 +1552,8 @@ async function handleReviews(req, res, url) {
 }
 
 async function handleSearch(req, res) {
-  let body;
-  try {
-    body = JSON.parse(await readBody(req));
-  } catch {
-    sendJson(res, 400, { error: 'Invalid JSON body' });
-    return;
-  }
+  const body = await readJsonObject(req, res);
+  if (!body) return;
 
   const message = (body.message || '').trim();
   if (!message) {
@@ -1495,7 +1582,7 @@ async function handleSearch(req, res) {
     if (translated.action === 'clarify' || settled?.missing) {
       const missing = translated.clarify?.missing || settled?.missing || 'origin';
       const question = translated.clarify?.question || CLARIFY_QUESTIONS[missing] || CLARIFY_QUESTIONS.origin;
-      const hint = missing === 'target' ? '찾을 것을 함께 적어 주세요. 예: "합정 술집"' : `동네 이름을 함께 적어 주세요. 예: "광교 ${message}"`;
+      const hint = missing === 'target' ? '찾을 것을 함께 적어 주세요. 예: "합정 술집"' : '동네 이름을 함께 적어 주세요. 예: "광교 아이랑 갈 카페", "시부야 라멘"';
       sendJson(res, 200, {
         action: 'error',
         message: `${question} ${hint}`,
@@ -1620,13 +1707,17 @@ async function handleSearch(req, res) {
 // ---------------------------------------------------------------------------
 const turns = new TurnRegistry();
 
+// Only the starting point can be "where I am"; a destination or a target is typed.
 const CLARIFY_OPTIONS = {
-  location: [
+  origin: [
     { type: 'geolocation', label: '📍 지금 내 위치 근처' },
     { type: 'input', label: '동네 이름 직접 입력' }
   ],
+  destination: [{ type: 'input', label: '도착지 직접 입력' }],
   target: [{ type: 'input', label: '찾을 것 직접 입력' }]
 };
+const CLARIFY_TTL_MS = 10 * 60 * 1000;
+const MAX_ACTIVE_TURNS = Number(process.env.MAX_ACTIVE_TURNS) || 6;
 const CLARIFY_REASONS = {
   location: '위치가 없어서 기본 지역으로 찾지 않고 여쭤봐요',
   target: '무엇을 찾을지 알려 주시면 바로 찾아볼게요'
@@ -1648,28 +1739,41 @@ function decisionConditionCards(keys = []) {
 }
 
 // A message that reads like a new request is not an answer to "어느 동네?".
-const NEW_QUESTION_HINT = /(카페|맛집|음식점|식당|술집|병원|호텔|숙소|공원|추천|찾아|알려|어디|갈\s?만한|먹을|마실|보여)/;
+const NEW_QUESTION_HINT = /(추천|찾아|알려|어디|갈\s?만한|먹을|마실|보여)/;
+const REQUEST_CHIP_KINDS = new Set(['category', 'condition', 'companion', 'time', 'route', 'distance']);
+
+function looksLikeClarifyAnswer(message, missing) {
+  if (message.length > 15) return false;
+  if (missing === 'target') return true;
+  if (NEW_QUESTION_HINT.test(message)) return false;
+  return !buildEcho(message).chips.some((c) => REQUEST_CHIP_KINDS.has(c.kind));
+}
 
 /**
  * Folds a reply to a pending clarify question back into the original request.
- * The frontend marks clarify-card replies with `replyTo` (the clarify turn's
- * id); a short place-like message typed into the main input also counts.
+ * Clarify-card replies carry `replyTo` (the clarify turn's id) and
+ * `clarifyOption` (the chosen option's type). Only the 📍 option on an origin
+ * question swaps the typed text for the browser location; a clientLocation
+ * that merely rides along never overrides what the user typed. Without
+ * `replyTo`, only a short place-like message counts as the answer.
  */
-function resolveClarifyReply(session, { message, clientLocation, replyTo }) {
+function resolveClarifyReply(session, { message, clientLocation, replyTo, clarifyOption }) {
   const pending = session.pendingClarify;
-  if (!pending) return { message, reply: false };
-  const asksTarget = pending.missing === 'target';
+  if (!pending || Date.now() - pending.createdAt > CLARIFY_TTL_MS) return { message, reply: false };
   const explicit = Boolean(replyTo) && replyTo === pending.turnId;
-  // A short reply counts; for a location question it must not read like a new request.
-  const implicit = !replyTo && ((Boolean(clientLocation) && !asksTarget) || (message.length <= 15 && (asksTarget || !NEW_QUESTION_HINT.test(message))));
-  if (!explicit && !implicit) return { message, reply: false };
-  if (clientLocation && !asksTarget) return { message: pending.message, reply: true };
+  if (!explicit && (replyTo || !looksLikeClarifyAnswer(message, pending.missing))) return { message, reply: false };
+  if (explicit && clarifyOption === 'geolocation' && clientLocation && pending.missing === 'origin') {
+    return { message: pending.message, reply: true };
+  }
   return { message: `${pending.message} (${CLARIFY_REPLY_LABEL[pending.missing] || '위치'}: ${message})`, reply: true };
 }
 
+// Plain numbers (or numeric strings) only: null/""/[] used to become (0, 0).
 function parseClientLocation(value) {
-  const lat = Number(value?.lat);
-  const lng = Number(value?.lng);
+  if (!value || typeof value !== 'object') return null;
+  const num = (v) => (typeof v === 'number' ? v : (typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : NaN));
+  const lat = num(value.lat);
+  const lng = num(value.lng);
   if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
   return { lat, lng };
 }
@@ -1679,10 +1783,18 @@ function withoutRaw(response) {
   return { ...response, places: (response.places || []).map(({ _raw, ...place }) => place) };
 }
 
+// A settled turn (answer, clarify or error already sent) only loses its
+// late recommender; `settled: true` tells the client its result stands.
 function cancelTurn(turn, reason) {
   if (turn.done) return;
   turn.controller.abort();
-  turns.emit(turn, 'turn.done', { durationMs: Date.now() - turn.startedAt, cancelled: true, reason });
+  turns.emit(turn, 'turn.done', { durationMs: Date.now() - turn.startedAt, cancelled: true, reason, ...(turn.settled ? { settled: true } : {}) });
+}
+
+function activeTurnCount() {
+  let n = 0;
+  for (const t of turns.turns.values()) if (!t.done) n++;
+  return n;
 }
 
 // User-facing text for the run-search failures people actually hit.
@@ -1706,8 +1818,8 @@ async function runTurn(turn, session, input) {
   let recommendDone = Promise.resolve();
 
   const finishClarify = async ({ message, missing, question, conditions }) => {
-    const kind = missing === 'target' ? 'target' : 'location';
     const settledMissing = CLARIFY_QUESTIONS[missing] ? missing : 'origin';
+    const kind = settledMissing === 'target' ? 'target' : 'location';
     session.pendingClarify = { turnId: turn.id, message, missing: settledMissing, createdAt: Date.now() };
     session.history.push({ message, action: 'clarify', resultCount: 0 });
     emit('understood', {
@@ -1716,10 +1828,11 @@ async function runTurn(turn, session, input) {
         question: question || CLARIFY_QUESTIONS[settledMissing],
         reason: CLARIFY_REASONS[kind],
         missing: settledMissing,
-        options: CLARIFY_OPTIONS[kind]
+        options: CLARIFY_OPTIONS[settledMissing]
       },
       conditions: conditions || []
     });
+    turn.settled = true;
     stage('understand', 'done', kind === 'target' ? '무엇을 찾을지 여쭤볼게요' : '위치를 여쭤볼게요');
     await recommendDone;
     emit('turn.done', { durationMs: elapsed(), awaiting: 'clarify' });
@@ -1753,7 +1866,7 @@ async function runTurn(turn, session, input) {
       },
       (err) => {
         if (signal.aborted) return;
-        console.error(`[turn:${turn.id}] recommender failed: ${(err.message || '').slice(0, 200)}`);
+        console.error(`[turn:${turn.id}] recommender failed: ${shortError(err)}`);
         emit('error', { stage: 'recommend', message: '추천 질문을 만들지 못했어요', recoverable: true });
         stage('recommend', 'failed');
       }
@@ -1766,7 +1879,7 @@ async function runTurn(turn, session, input) {
     translatedP.catch(() => {});
     const decisionP = decide(message, { hasPreviousResults }, { signal, timeoutMs: DECISION_TIMEOUT_MS, effort: DECISION_EFFORT })
       .catch((err) => {
-        if (!signal.aborted) console.error(`[turn:${turn.id}] decision failed: ${(err.message || '').slice(0, 200)}`);
+        if (!signal.aborted) console.error(`[turn:${turn.id}] decision failed: ${shortError(err)}`);
         return null;
       });
 
@@ -1788,11 +1901,22 @@ async function runTurn(turn, session, input) {
       return;
     }
     const translated = await translatedP;
-    if (!decision) decision = await decisionP;
+    // The decision only matters for checking a search plan's places; give a
+    // late one a short grace instead of its full 30s timeout.
+    if (!decision && translated.action === 'search') {
+      decision = await Promise.race([decisionP, new Promise((r) => setTimeout(r, 3000, null))]);
+    }
     signal.throwIfAborted();
+    if (translated.translatorMode === 'fallback') {
+      console.error(`[turn:${turn.id}] translator fell back to regex: ${translated.translatorError}`);
+      if (translated.action !== 'error') {
+        emit('error', { stage: 'understand', message: '해석 AI가 응답하지 않아 간단한 규칙으로 이해했어요', recoverable: true, fallback: 'regex' });
+      }
+    }
 
     if (translated.action === 'error') {
       emit('error', { stage: 'understand', message: translated.message, recoverable: false });
+      turn.settled = true;
       stage('understand', 'failed');
       await recommendDone;
       emit('turn.done', { durationMs: elapsed() });
@@ -1811,6 +1935,7 @@ async function runTurn(turn, session, input) {
     if (translated.action === 'refine') {
       if (!session.lastResponse) {
         emit('error', { stage: 'understand', message: '아직 검색한 결과가 없어서 좁힐 수 없어요. 먼저 장소를 검색해 주세요.', recoverable: false });
+        turn.settled = true;
         stage('understand', 'failed');
         await recommendDone;
         emit('turn.done', { durationMs: elapsed() });
@@ -1843,6 +1968,8 @@ async function runTurn(turn, session, input) {
       currentStage = 'search';
       if (guardedPlan.provider === 'google' && budget.textSearchCalls >= GOOGLE_DAILY_SEARCH_CAP) {
         emit('error', { stage: 'search', message: `오늘 구글 검색 예산을 다 썼어요 (${budget.textSearchCalls}/${GOOGLE_DAILY_SEARCH_CAP}콜). 내일 다시 시도해 주세요.`, recoverable: false });
+        turn.settled = true;
+        stage('route', 'skipped');
         stage('search', 'failed');
         emit('budget', budgetMetaFor(budget));
         await recommendDone;
@@ -1888,6 +2015,7 @@ async function runTurn(turn, session, input) {
       emit('error', { stage: 'verify', message: '답변을 제때 만들지 못해 기본 요약으로 대신했어요', recoverable: true, fallback: 'template' });
     }
     emit('answer', answer);
+    turn.settled = true;
     stage('verify', 'done');
 
     session.lastResponse = response;
@@ -1906,8 +2034,9 @@ async function runTurn(turn, session, input) {
     emit('turn.done', { durationMs: elapsed() });
   } catch (err) {
     if (signal.aborted) return; // cancelTurn already closed the stream
-    console.error(`[turn:${turn.id}] failed at ${currentStage}: ${(err.message || '').slice(0, 300)}`);
+    console.error(`[turn:${turn.id}] failed at ${currentStage}: ${shortError(err)}`);
     emit('error', { stage: currentStage, message: searchFailureMessage(err), recoverable: false });
+    turn.settled = true;
     // Every stage still "working" (e.g. route next to search) fails with it;
     // the recommender is independent and keeps running.
     for (const name of [...working]) {
@@ -1919,13 +2048,8 @@ async function runTurn(turn, session, input) {
 }
 
 async function handleTurnCreate(req, res) {
-  let body;
-  try {
-    body = JSON.parse(await readBody(req));
-  } catch {
-    sendJson(res, 400, { error: 'Invalid JSON body' });
-    return;
-  }
+  const body = await readJsonObject(req, res);
+  if (!body) return;
   const message = typeof body.message === 'string' ? body.message.trim() : '';
   if (!message) {
     sendJson(res, 400, { error: 'message is required' });
@@ -1939,11 +2063,18 @@ async function handleTurnCreate(req, res) {
   const sessionId = typeof body.session === 'string' && body.session ? body.session : randomUUID();
   const session = getSession(sessionId);
   const active = session.activeTurnId ? turns.get(session.activeTurnId) : null;
+  // Each turn runs 3-4 sonnet processes; the cap bounds load across sessions
+  // (the turn this request supersedes doesn't count).
+  if (activeTurnCount() - (active && !active.done ? 1 : 0) >= MAX_ACTIVE_TURNS) {
+    sendJson(res, 429, { error: '지금 처리 중인 질문이 많아요. 잠시 뒤에 다시 보내 주세요.' });
+    return;
+  }
   if (active && !active.done) {
+    const unanswered = !active.settled;
     cancelTurn(active, 'superseded');
-    // Keep the dropped request visible to the translator: the new message is
-    // often a correction of it ("이번엔 합정에서").
-    session.history.push({ message: active.effectiveMessage || active.message, action: 'cancelled', resultCount: 0 });
+    // A request dropped before any answer stays visible to the translator:
+    // the new message is often a correction of it ("이번엔 합정에서").
+    if (unanswered) session.history.push({ message: active.effectiveMessage || active.message, action: 'cancelled', resultCount: 0 });
   }
 
   const turn = turns.create({ sessionId, message });
@@ -1953,7 +2084,8 @@ async function handleTurnCreate(req, res) {
   const input = {
     message,
     clientLocation: parseClientLocation(body.clientLocation),
-    replyTo: typeof body.replyTo === 'string' ? body.replyTo : null
+    replyTo: typeof body.replyTo === 'string' ? body.replyTo : null,
+    clarifyOption: typeof body.clarifyOption === 'string' ? body.clarifyOption : null
   };
   runTurn(turn, session, input).finally(() => {
     if (session.activeTurnId === turn.id) session.activeTurnId = null;
@@ -1976,67 +2108,80 @@ function handleTurnCancel(req, res, turnId) {
     sendJson(res, 404, { error: 'Unknown or expired turnId' });
     return;
   }
+  if (turn.done) {
+    sendJson(res, 200, { turnId, cancelled: false, reason: 'already-done' });
+    return;
+  }
   cancelTurn(turn, 'user');
+  // Cancelling a clarify turn withdraws its question.
+  const session = sessions.get(turn.sessionId);
+  if (session?.pendingClarify?.turnId === turn.id) session.pendingClarify = null;
   sendJson(res, 200, { turnId, cancelled: true });
 }
 
 const DEV_TURNS_PAGE = path.join(__dirname, 'dev', 'turns.html');
 const TURN_ROUTE = /^\/api\/turn\/([\w-]+)\/(events|cancel)$/;
 
+// Every handler is async: a thrown error answers 500 instead of becoming an
+// unhandled rejection that ends the process.
+function guarded(handler, ...args) {
+  Promise.resolve()
+    .then(() => handler(...args))
+    .catch((err) => {
+      const [, res] = args;
+      console.error(`[http] ${handler.name} failed: ${shortError(err)}`);
+      if (!res.headersSent) sendJson(res, 500, { error: 'Internal error' });
+      else res.end();
+    });
+}
+
+function serveDevTurns(req, res) {
+  return readFile(DEV_TURNS_PAGE).then(
+    (data) => {
+      res.writeHead(200, { 'Content-Type': MIME['.html'] });
+      res.end(data);
+    },
+    () => {
+      res.writeHead(404);
+      res.end('Not found');
+    }
+  );
+}
+
 const server = http.createServer((req, res) => {
-  const pathname = new URL(req.url, 'http://localhost').pathname;
-  if (req.method === 'POST' && pathname === '/api/turn') {
-    handleTurnCreate(req, res);
+  let url;
+  try {
+    url = new URL(req.url, 'http://localhost');
+  } catch {
+    res.writeHead(400);
+    res.end('Bad request');
     return;
   }
+  const { pathname } = url;
+
+  if (req.method === 'POST' && pathname === '/api/turn') return guarded(handleTurnCreate, req, res);
   const turnRoute = pathname.match(TURN_ROUTE);
   if (turnRoute) {
     const [, turnId, action] = turnRoute;
-    if (req.method === 'GET' && action === 'events') {
-      handleTurnEvents(req, res, turnId, new URL(req.url, 'http://localhost'));
-      return;
-    }
-    if (req.method === 'POST' && action === 'cancel') {
-      handleTurnCancel(req, res, turnId);
-      return;
-    }
+    if (req.method === 'GET' && action === 'events') return guarded(handleTurnEvents, req, res, turnId, url);
+    if (req.method === 'POST' && action === 'cancel') return guarded(handleTurnCancel, req, res, turnId);
   }
-  if (req.method === 'GET' && pathname === '/dev/turns') {
-    readFile(DEV_TURNS_PAGE)
-      .then((data) => {
-        res.writeHead(200, { 'Content-Type': MIME['.html'] });
-        res.end(data);
-      })
-      .catch(() => {
-        res.writeHead(404);
-        res.end('Not found');
-      });
-    return;
-  }
-  if (req.method === 'POST' && req.url.startsWith('/api/search')) {
-    handleSearch(req, res);
-    return;
-  }
-  if (req.method === 'POST' && req.url.startsWith('/api/guide')) {
-    handleGuide(req, res);
-    return;
-  }
-  if (req.method === 'GET' && req.url.startsWith('/api/guide/status')) {
-    handleGuideStatus(req, res, new URL(req.url, 'http://localhost'));
-    return;
-  }
-  if (req.method === 'GET' && req.url.startsWith('/api/reviews')) {
-    handleReviews(req, res, new URL(req.url, 'http://localhost'));
-    return;
-  }
-  if (req.method === 'GET') {
-    serveStatic(req, res);
-    return;
-  }
+  if (req.method === 'GET' && pathname === '/dev/turns') return guarded(serveDevTurns, req, res);
+  if (req.method === 'POST' && pathname.startsWith('/api/search')) return guarded(handleSearch, req, res);
+  if (req.method === 'POST' && pathname.startsWith('/api/guide')) return guarded(handleGuide, req, res);
+  if (req.method === 'GET' && pathname.startsWith('/api/guide/status')) return guarded(handleGuideStatus, req, res, url);
+  if (req.method === 'GET' && pathname.startsWith('/api/reviews')) return guarded(handleReviews, req, res, url);
+  if (req.method === 'GET') return guarded(serveStatic, req, res);
   res.writeHead(405);
   res.end('Method not allowed');
 });
 
-server.listen(PORT, () => {
-  console.log(`MapSearchAgents conversational app running at http://localhost:${PORT}`);
+// Last line of defence: log, don't die.
+process.on('unhandledRejection', (err) => console.error(`[unhandledRejection] ${shortError(err)}`));
+
+// Local-only by default: each turn starts paid/quota work. HOST=0.0.0.0 opens
+// it to the LAN (e.g. testing on a phone).
+const HOST = process.env.HOST || '127.0.0.1';
+server.listen(PORT, HOST, () => {
+  console.log(`MapSearchAgents conversational app running at http://localhost:${PORT} (listening on ${HOST})`);
 });

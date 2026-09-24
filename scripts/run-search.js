@@ -36,7 +36,7 @@ import { geocode as kakaoGeocode, keywordSearch as kakaoKeywordSearch, categoryS
 import { computeRoute as kakaoComputeRoute } from './kakao-routes.js';
 import { computeRoute as googleComputeRoute } from './google-routes.js';
 import { findPlace, getPlaceDetails, searchAlongRoute, textSearch } from './google-places.js';
-import { filterByDistance } from './google-distance.js';
+import { filterByDistance, filterByStraightLine } from './google-distance.js';
 import { sampleAlongPolyline } from './utils/route-segment.js';
 import { normalizePlace, attachContext, deduplicatePlaces, sortPlaces, createAgentResponse } from './types/place.js';
 import { parseTimeCondition } from './types/enrichment.js';
@@ -238,8 +238,10 @@ async function runSearch(plan, globalNoCache = false) {
     throw new Error('plan.origin is required');
   }
 
+  // Only route needs a destination; point_travel measures real travel from
+  // the origin (requiring one here made every point_travel plan fail).
   let destination = null;
-  if (strategy !== 'radius') {
+  if (strategy === 'route') {
     destination = await resolveLocation(plan.destination, provider, noCache, counters);
     if (!destination) {
       throw new Error(`plan.destination is required for strategy "${strategy}"`);
@@ -394,14 +396,23 @@ async function runSearch(plan, globalNoCache = false) {
   const { places: deduped, removedCount } = deduplicatePlaces(places);
 
   let ordered;
+  let distanceMethod = null;
+  let distanceNote = null;
   if (strategy === 'point_travel') {
     const threshold = plan.distanceThreshold || 1000;
     const idOf = (p) => p.id || p.placeUrl || `${p.lat}_${p.lng}`;
     const distanceInput = deduped.map(p => ({ id: idOf(p), name: p.displayName, lat: p.lat, lng: p.lng }));
 
-    const filterRes = await filterByDistance(origin, distanceInput, threshold, plan.travelMode || null, noCache);
+    // Google's Distance Matrix has no routes inside Korea: it answered
+    // ZERO_RESULTS and we fell back to straight-line anyway, after a paid
+    // call. Domestic searches now go straight to the straight-line filter.
+    const filterRes = provider === 'kakao'
+      ? filterByStraightLine(origin, distanceInput, threshold, plan.travelMode || null, '국내는 구글 길찾기가 없어 직선거리로 걸렀습니다')
+      : await filterByDistance(origin, distanceInput, threshold, plan.travelMode || null, noCache);
     counters.apiCalls += filterRes.meta?.apiCalls || 0;
     counters.cacheHits += filterRes.meta?.cacheHits || 0;
+    distanceMethod = filterRes.fallback ? 'straight-line' : 'travel';
+    distanceNote = filterRes.fallback ? (filterRes.fallbackError || filterRes.fallbackMessage || null) : null;
 
     const byId = new Map(deduped.map(p => [idOf(p), p]));
     ordered = filterRes.places
@@ -476,7 +487,8 @@ async function runSearch(plan, globalNoCache = false) {
       cacheHits: counters.cacheHits,
       strategyUsed: strategy,
       duplicatesRemoved: removedCount,
-      enrichmentStatus: shouldEnrich ? 'complete' : 'none'
+      enrichmentStatus: shouldEnrich ? 'complete' : 'none',
+      ...(distanceMethod ? { distanceMethod, ...(distanceNote ? { distanceNote } : {}) } : {})
     }
   });
 

@@ -9,10 +9,15 @@
  * a same-named shop in Seoul for an overseas query.
  */
 
-const PLACE_STOPWORDS = new Set(['여기', '거기', '저기', '근처', '주변', '집', '우리집', '숙소', '호텔', '회사', '내', '이', '그', '저', '이번엔', '가는', '길']);
-// Adjective-looking tokens ("조용한", "넓은", "예쁜") are never place names.
-const ADJECTIVE_ENDING = /(?:한|은|는|운|인|된|쁜|진|난|던)$/;
-const CATEGORY_WORDS = '카페|맛집|음식점|식당|술집|이자카야|라멘|디저트|브런치|국밥|병원|호텔|숙소|공원';
+const PLACE_STOPWORDS = new Set([
+  '여기', '거기', '저기', '근처', '주변', '집', '우리집', '숙소', '호텔', '회사', '사무실', '직장', '학교', '본가', '내', '이', '그', '저',
+  '이번엔', '가는', '길', '동네', '지역', '거리', '시내', '입구', '친구', '친구들', '혼자', '둘이', '가족', '아이', '아기', '애들', '부모님',
+  '데이트', '회식', '모임', '운동', '산책', '여행', '출장', '야구'
+]);
+// Adjective-looking tokens ("조용한", "넓은") and purposes ("놀러", "먹으러") are never place names.
+const ADJECTIVE_ENDING = /(?:한|은|는|운|인|된|쁜|진|난|던|러)$/;
+export const CATEGORY_WORDS = '카페|맛집|음식점|식당|술집|이자카야|라멘|디저트|브런치|국밥|해장국|죽집|빵집|베이커리|치킨|피자|고기집|횟집|분식|편의점|마트|약국|주유소|주차장|병원|동물병원|호텔|숙소|펜션|모텔|공원|박물관|미술관|서점|온천|체육관|헬스장|수영장|놀이터|키즈카페|휴게소';
+const CATEGORY_ONLY = new RegExp(`^(?:${CATEGORY_WORDS})$`);
 
 const PATTERNS = [
   // "(위치: 광교)" — the location a user gave in reply to a clarify question
@@ -29,7 +34,7 @@ const PATTERNS = [
   { kind: 'distance', re: /(?:걸어서|도보로?|차로|운전해서)\s*\d+\s*분(?:\s*(?:이내|안|거리))?|\d+\s*(?:km|킬로|m|미터)\s*(?:이내|안)?/g },
   { kind: 'time', re: /지금|영업\s?중|문\s?연|24시|늦게까지|새벽|아침|점심|저녁|오늘\s?밤|주말|내일|평일/g },
   { kind: 'companion', re: /\d+\s?[-~]\s?\d+\s?세\s?아이|\d+\s?살\s?아이|아이랑|아이와|아이를|아기랑|아기와|애들이랑|유모차|강아지|반려견|반려동물|부모님|가족|\d+명|둘이|혼자|연인|여자친구|남자친구|\d+0대\s?(?:부부|여자|남자|커플)/g },
-  { kind: 'category', re: /카페|맛집|음식점|식당|술집|이자카야|라멘|디저트|브런치|국밥|해장국|죽집|병원|동물병원|약국|호텔|숙소|펜션|공원|박물관|미술관|온천|체육관|헬스장|휴게소/g },
+  { kind: 'category', re: new RegExp(CATEGORY_WORDS.split('|').sort((a, b) => b.length - a.length).join('|'), 'g') },
   { kind: 'condition', re: /조용한|주차|가성비|저렴한|노키즈|키즈|작업|공부|과외|카드|현금|속이?\s?편한|해장|뷰\s?좋은|오래/g }
 ];
 
@@ -41,9 +46,9 @@ export function buildEcho(message) {
     while ((m = re.exec(message))) {
       const text = (m[1] || m[0]).trim();
       if (!text) continue;
-      if (kind === 'place' && (PLACE_STOPWORDS.has(text) || ADJECTIVE_ENDING.test(text))) continue;
-      // "숙소에서 걸어서 10분" — a category word used as the starting point is not what the user wants to find.
-      if (kind === 'category' && /^\s*(?:에서|까지|기준)/.test(message.slice(m.index + m[0].length))) continue;
+      if (kind === 'place' && (PLACE_STOPWORDS.has(text) || ADJECTIVE_ENDING.test(text) || CATEGORY_ONLY.test(text) || /^\d+\s?(?:시|분|살|세|명|km|m)$/.test(text))) continue;
+      // "숙소에서 걸어서 10분", "공원 근처" — a category word used as the reference point is not what the user wants to find.
+      if (kind === 'category' && /^\s*(?:에서|까지|기준|근처|주변|쪽)/.test(message.slice(m.index + m[0].length))) continue;
       found.push({ kind, text, index: m.index });
     }
   }

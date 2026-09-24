@@ -7,13 +7,14 @@
 <style>
   :root { --bg: #f6f6f4; --card: #fff; --ink: #1d1d1f; --muted: #6e6e73; --line: #e2e2dd; --working: #0a84ff; --done: #248a3d; --failed: #d70015; --skipped: #aeaeb2; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 14px/1.5 -apple-system, "Apple SD Gothic Neo", sans-serif; background: var(--bg); color: var(--ink); }
+  /* Three type steps only: 12px labels/log, 15px body, 20px title. */
+  body { margin: 0; font: 15px/1.5 -apple-system, "Apple SD Gothic Neo", sans-serif; background: var(--bg); color: var(--ink); }
   main { max-width: 960px; margin: 0 auto; padding: 20px 16px 60px; }
-  h1 { font-size: 18px; margin: 0 0 4px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
   .sub { color: var(--muted); margin: 0 0 16px; }
   form { display: flex; gap: 8px; flex-wrap: wrap; }
-  input[type=text] { flex: 1 1 320px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; }
-  button { padding: 10px 14px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font-size: 14px; cursor: pointer; }
+  input[type=text] { flex: 1 1 320px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+  button { padding: 10px 14px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font: inherit; cursor: pointer; }
   button.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
   label.loc { display: flex; align-items: center; gap: 6px; color: var(--muted); }
   .stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 16px 0; }
@@ -26,11 +27,11 @@
   .stage[data-status=skipped] span { color: var(--skipped); }
   .stage small { display: block; color: var(--muted); min-height: 1.5em; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
-  .card h2 { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+  .card h2 { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; background: #fafafa; }
   button.chip { color: var(--ink); cursor: pointer; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
   td { border-top: 1px solid var(--line); padding: 6px 4px; vertical-align: top; }
   td.t { width: 64px; color: var(--muted); font-variant-numeric: tabular-nums; }
   td.type { width: 130px; font-weight: 600; }
@@ -120,9 +121,9 @@
       if (geo) el.querySelector('[data-geo]').onclick = async () => {
         const loc = await getLocation();
         if (!loc) { card('위치 없음', '브라우저 위치 권한이 없어요. 동네 이름을 입력해 주세요.'); return; }
-        send('지금 내 위치 근처', { replyTo: clarifyTurn, clientLocation: loc });
+        send('지금 내 위치 근처', { replyTo: clarifyTurn, clarifyOption: 'geolocation', clientLocation: loc });
       };
-      el.querySelector('form').onsubmit = (e) => { e.preventDefault(); const v = el.querySelector('input').value.trim(); if (v) send(v, { replyTo: clarifyTurn }); };
+      el.querySelector('form').onsubmit = (e) => { e.preventDefault(); const v = el.querySelector('input').value.trim(); if (v) send(v, { replyTo: clarifyTurn, clarifyOption: 'input' }); };
     }
     if (type === 'understood' && data.action !== 'clarify') card(`이해 (${esc(data.action)})`, `<div class="chips">${(data.conditions || []).map((c) => `<span class="chip">${c.searchable ? '✓' : '?'} ${esc(c.label)}</span>`).join('')}</div><p class="empty">${esc(JSON.stringify(data.plan || data.filter))}</p>`);
     if (type === 'recommendations') card('추천 (눌러서 보내기)', `<p class="empty">${esc(data.situation)}</p><div class="chips">${data.recommendations.map((r) => `<button type="button" class="chip" data-q="${esc(r.query)}">${esc(r.query)}</button>`).join('') || `<span class="empty">${esc(data.skipReason || '제안 없음')}</span>`}</div>`)

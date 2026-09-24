@@ -46,7 +46,8 @@ function normalizeClaudeAnswer(ans) {
     strategy: pick(ans.strategy, CHOICES.strategy),
     provider: pick(ans.provider, CHOICES.provider),
     category: pick(ans.category, CHOICES.category),
-    location_missing: ans.location_missing === true,
+    // null when the model left it out — "no opinion", not "location present".
+    location_missing: typeof ans.location_missing === 'boolean' ? ans.location_missing : null,
     conditions: Array.isArray(ans.conditions) ? ans.conditions.filter((c) => CONDITION_KEYS.includes(c)) : []
   };
 }

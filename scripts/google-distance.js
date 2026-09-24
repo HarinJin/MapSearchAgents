@@ -269,7 +269,15 @@ function filterByHaversine(origin, places, threshold, mode, errorMessage) {
   };
 }
 
-export { filterByDistance, haversineDistance };
+/**
+ * Straight-line filter with filterByDistance's return shape and mode rules,
+ * without calling the API (used for Korea, where Distance Matrix has no routes).
+ */
+function filterByStraightLine(origin, places, threshold, modeOverride, reason) {
+  return filterByHaversine(origin, places, threshold, modeOverride || autoMode(threshold), reason);
+}
+
+export { filterByDistance, filterByStraightLine, haversineDistance };
 
 // CLI — only run when executed directly (not imported)
 const __filename = fileURLToPath(import.meta.url);

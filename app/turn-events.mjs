@@ -30,7 +30,7 @@ export class TurnRegistry {
       startedAt: Date.now(),
       seq: 0,
       events: [],
-      listeners: new Set(),
+      listeners: new Map(), // res → heartbeat interval
       done: false,
       controller: new AbortController()
     };
@@ -46,7 +46,7 @@ export class TurnRegistry {
     if (turn.done) return null;
     const event = { seq: ++turn.seq, t: Date.now() - turn.startedAt, type, data };
     turn.events.push(event);
-    for (const res of turn.listeners) writeEvent(res, event);
+    for (const res of turn.listeners.keys()) writeEvent(res, event);
     if (type === 'turn.done') this.close(turn);
     return event;
   }
@@ -54,12 +54,23 @@ export class TurnRegistry {
   close(turn) {
     turn.done = true;
     turn.finishedAt = Date.now();
-    for (const res of turn.listeners) res.end();
+    for (const [res, heartbeat] of turn.listeners) {
+      clearInterval(heartbeat);
+      res.end();
+    }
     turn.listeners.clear();
   }
 
   /** Streams the turn to `res`: replays events after `afterSeq`, then live events until turn.done. */
   subscribe(turn, req, res, afterSeq = 0) {
+    // EventSource reconnects after every normal close; a finished turn the
+    // client has fully seen answers 204, which stops the reconnect loop.
+    if (turn.done && afterSeq >= turn.seq) {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+    res.on('error', () => {}); // a dropped client must not crash the process
     res.writeHead(200, {
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-cache, no-transform',
@@ -74,8 +85,10 @@ export class TurnRegistry {
       res.end();
       return;
     }
-    turn.listeners.add(res);
-    const heartbeat = setInterval(() => res.write(': ping\n\n'), HEARTBEAT_MS);
+    const heartbeat = setInterval(() => {
+      if (!res.writableEnded) res.write(': ping\n\n');
+    }, HEARTBEAT_MS);
+    turn.listeners.set(res, heartbeat);
     req.on('close', () => {
       clearInterval(heartbeat);
       turn.listeners.delete(res);
@@ -91,5 +104,6 @@ export class TurnRegistry {
 }
 
 function writeEvent(res, event) {
+  if (res.writableEnded) return;
   res.write(`id: ${event.seq}\ndata: ${JSON.stringify(event)}\n\n`);
 }
