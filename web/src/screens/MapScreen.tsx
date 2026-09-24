@@ -2,12 +2,16 @@
 // 동작 + web/wireframes/map-shell.html의 실제 조작을 부품(components/*)으로 그대로 잇는다.
 // 이 파일은 서버·목을 직접 부르지 않는다(lib/api/client.ts가 고른 client는 store가 쓴다) —
 // 여기서는 store 두 개(turnStore·resultsStore)와 부품을 엮는 배선만 한다.
+//
+// 수정 발주 2단계(감독 지적) 반영: 지도 여백은 떠 있는 모듈의 실측 크기로 계산하고,
+// 마커 묶음은 화면 픽셀 기준으로 줌마다 다시 계산하며, 자가 점검은 실제 그려진 DOM을 센다.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { getMockFlowFromUrl, getMockSpeedFromUrl } from '@/lib/api/client'
 import { getReviews } from '@/lib/api/reviewsClient'
-import { attachRouteDeviation, computeFitContentPoints, computeMarkerPositions } from '@/lib/geo'
+import { computeFitContentPoints, groupByProximity, groupByScreenProximity } from '@/lib/geo'
+import { attachRouteDeviation } from '@/lib/geo'
 import { computeDistributionContext, formatPlaceDistance, formatRelativeTime } from '@/lib/format'
 import {
   addHistoryEntry,
@@ -23,6 +27,7 @@ import {
   computeDisplayCoverage,
   extractPresentFields,
   resolveAnchorWithFallback,
+  runHitTestCheck,
   runSelfCheckReport,
   toClientCheck,
   useErrorLogStore,
@@ -42,7 +47,7 @@ import { GuideCostConfirm } from '@/components/guide/GuideCostConfirm'
 import { GuideProgress } from '@/components/guide/GuideProgress'
 import { GuideView } from '@/components/guide/GuideView'
 import { HistoryPanel } from '@/components/history/HistoryPanel'
-import { readCssVarNumber } from '@/components/map-layer/cssVar'
+import { readCssVarNumber, readMotionDurationMs } from '@/components/map-layer/cssVar'
 import { MapInstanceContext } from '@/components/map-layer/MapContext'
 import { MapLayerAnchorPin } from '@/components/map-layer/MapLayerAnchorPin'
 import { MapLayerClusterMarker } from '@/components/map-layer/MapLayerClusterMarker'
@@ -72,6 +77,7 @@ import { ShellBudgetBadge } from '@/components/shell/ShellBudgetBadge'
 import { ShellNotice } from '@/components/shell/ShellNotice'
 import { ShellOverlayFrame } from '@/components/shell/ShellOverlayFrame'
 import { ShellSkeleton } from '@/components/shell/ShellSkeleton'
+import { tokens } from '@/tokens/tokens'
 
 import {
   buildConditionLabelMap,
@@ -80,16 +86,18 @@ import {
   buildNotesByPlaceId,
   computeAgentBubble,
   computeChosenDeviation,
+  computeMapPadding,
   RENDERED_PLACE_FIELDS,
   toRouteSummaryDeviation,
+  useBreakpoint,
   useElapsedSeconds,
-  useIsNarrow,
+  useElementRect,
 } from './mapScreen.helpers'
 
 import type { ResultsListPanelRow } from '@/components/results/ResultsListPanel'
 import type { ResultsListRowStatus } from '@/components/results/ResultsListRow'
 import type { PlaceMarkerState } from '@/components/map-layer/MapLayerPlaceMarker'
-import type { MapStageFocus, MapStagePadding } from '@/components/map-layer/MapStage'
+import type { MapStageFocus } from '@/components/map-layer/MapStage'
 import type { SearchChipRowItem } from '@/components/search/SearchChipRow'
 import type { ReviewEvidenceStatus } from '@/components/place/PlaceReviewEvidence'
 import type { ShellNoticeItem, ShellNoticeTone } from '@/components/shell/ShellNotice'
@@ -100,10 +108,14 @@ import type { Map as MaplibreMap } from 'maplibre-gl'
 import type { ReactNode } from 'react'
 
 const GUIDE_STAGE_ORDER = ['guide.collect', 'guide.write', 'guide.page'] as const
+/** 맨 위 카드가 가려져 있을 때 지도를 옮기는 길이 — "지도 이동"은 이 토큰의 명시된 용례다
+ * (tokens.ts 참조, MapStage.tsx의 MOVE_DURATION_MS와 같은 값·같은 패턴). */
+const TOP_CARD_PAN_DURATION_MS = String(tokens.motion.duration.long.value)
 type LikedPlace = { id: string; displayName: string }
 
 export function MapScreen() {
-  const isNarrow = useIsNarrow()
+  const breakpoint = useBreakpoint()
+  const isNarrow = breakpoint === 'narrow'
   const turn = useTurnStore()
   const results = useResultsStore()
   const capturedErrors = useErrorLogStore((s) => s.errors)
@@ -115,7 +127,8 @@ export function MapScreen() {
   // ---------------------------------------------------------------------
   const [inputValue, setInputValue] = useState('')
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [listCollapsed, setListCollapsed] = useState(false)
+  // 768~1023(medium)은 목록 접힘이 기본(수정 발주 2단계).
+  const [listCollapsed, setListCollapsed] = useState(() => breakpoint === 'medium')
   const [historyOpen, setHistoryOpen] = useState(false)
   const [answerSheetOpen, setAnswerSheetOpen] = useState(false)
   const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([])
@@ -124,6 +137,7 @@ export function MapScreen() {
   const [historyViewTimestamp, setHistoryViewTimestamp] = useState<number | null>(null)
   const [notices, setNotices] = useState<ShellNoticeItem[]>([])
   const [mapInstance, setMapInstance] = useState<MaplibreMap | null>(null)
+  const [mapMoveTick, setMapMoveTick] = useState(0)
   const [manualFocus, setManualFocus] = useState<MapStageFocus | null>(null)
   const [lastKnownLocation, setLastKnownLocation] = useState<LatLng | null>(null)
   const [dragDx, setDragDx] = useState(0)
@@ -134,21 +148,35 @@ export function MapScreen() {
   const [reviewStatusByPlace, setReviewStatusByPlace] = useState<Record<string, ReviewEvidenceStatus>>({})
   const [reviewDataByPlace, setReviewDataByPlace] = useState<Record<string, ReviewsResponse>>({})
   const [reviewErrorByPlace, setReviewErrorByPlace] = useState<Record<string, string>>({})
+  // "직접 입력" 선택 — 카드는 입력칸을 안 그리므로, 다음 명령창 전송을 이 되묻기의 답으로
+  // 보낸다(SearchClarifyCard의 onRequestInput 계약, 수정 발주 2단계 SearchClarifyCard 변경분).
+  const [pendingClarify, setPendingClarify] = useState<{ replyTo: string; clarifyOption: ClarifyOption['type'] } | null>(null)
 
   const listPanelRef = useRef<HTMLDivElement>(null)
+  const deckSlotRef = useRef<HTMLDivElement>(null)
+  const dockSlotRef = useRef<HTMLDivElement>(null)
   const savedHistoryTurnIdRef = useRef<string | null>(null)
   const notifiedErrorsRef = useRef(new Set<string>())
   const lastNotifiedCapturedErrorCount = useRef(0)
 
+  // 768~1023으로 "막" 넘어온 순간에만 접힌 기본값으로 되돌린다(그 이후 펼치기는 유지).
+  useEffect(() => {
+    if (breakpoint === 'medium') setListCollapsed(true)
+  }, [breakpoint])
+
   const response = turn.response
-  const places = response?.places ?? []
+  // "이전 결과 흐리게"(발주서 9절): response가 비는 동안(새 턴이 일하는 중) previousResponse로
+  // 옛 카드·목록·마커를 계속 그리고, isStaleResults일 때만 흐리게 표시한다.
+  const displayResponse = response ?? (turn.phase === 'working' ? turn.previousResponse : null)
+  const isStaleResults = !response && Boolean(displayResponse)
+  const places = displayResponse?.places ?? []
 
   // ---------------------------------------------------------------------
   // 파생 데이터
   // ---------------------------------------------------------------------
   const placesWithDeviation = useMemo(
-    () => attachRouteDeviation(places, response?.route?.decodedPoints),
-    [places, response?.route],
+    () => attachRouteDeviation(places, displayResponse?.route?.decodedPoints),
+    [places, displayResponse?.route],
   )
   const placesById = useMemo(() => new Map(placesWithDeviation.map((p) => [p.id, p])), [placesWithDeviation])
   const distributionCtx = useMemo(() => computeDistributionContext(places), [places])
@@ -161,13 +189,13 @@ export function MapScreen() {
 
   const chosenPlace = results.chosen ? placesById.get(results.chosen) : undefined
   const chosenDeviation = useMemo(
-    () => computeChosenDeviation(chosenPlace, response?.route ?? null),
-    [chosenPlace, response?.route],
+    () => computeChosenDeviation(chosenPlace, displayResponse?.route ?? null),
+    [chosenPlace, displayResponse?.route],
   )
 
   const anchorFallback = useMemo(
-    () => (response ? resolveAnchorWithFallback(response.searchParams.location, response.places) : null),
-    [response],
+    () => (displayResponse ? resolveAnchorWithFallback(displayResponse.searchParams.location, displayResponse.places) : null),
+    [displayResponse],
   )
 
   const markerPoints = useMemo(
@@ -177,7 +205,28 @@ export function MapScreen() {
         .map((p) => ({ id: p.id, lat: p.lat as number, lng: p.lng as number })),
     [placesWithDeviation],
   )
-  const markerPositions = useMemo(() => computeMarkerPositions(markerPoints, 20), [markerPoints])
+
+  // ---------------------------------------------------------------------
+  // 마커 묶음 — 화면 픽셀(36px) 기준, 줌·이동마다 다시 계산한다(수정 발주 2단계 "높음").
+  // 20m 이내는 화면 거리와 상관없이 항상 묶는다(발주서 3-4 최소 기준).
+  // ---------------------------------------------------------------------
+  useEffect(() => {
+    if (!mapInstance) return
+    const handler = () => setMapMoveTick((t) => t + 1)
+    mapInstance.on('move', handler)
+    mapInstance.on('zoom', handler)
+    return () => {
+      mapInstance.off('move', handler)
+      mapInstance.off('zoom', handler)
+    }
+  }, [mapInstance])
+
+  const markerGroups = useMemo(() => {
+    if (!mapInstance) return groupByProximity(markerPoints, 20)
+    const project = (p: LatLng) => mapInstance.project([p.lng, p.lat])
+    return groupByScreenProximity(markerPoints, project, 36, 20)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [markerPoints, mapInstance, mapMoveTick])
 
   // fitPoints는 진짜 새 검색(placesRevision)에서만 다시 계산한다 — 가이드의 enriched 병합처럼
   // 좌표는 그대로인 갱신에 매번 지도를 다시 맞추지 않는다.
@@ -196,15 +245,56 @@ export function MapScreen() {
 
   const focus: MapStageFocus | null = manualFocus ?? (turn.mapFocus ? { lat: turn.mapFocus.lat, lng: turn.mapFocus.lng } : null)
 
-  const mapPadding: MapStagePadding = useMemo(
-    () => ({
-      top: 72,
-      right: readCssVarNumber('--size-hit-min', 44) + 24,
-      bottom: isNarrow ? 240 : 220,
-      left: isNarrow || listCollapsed ? 0 : readCssVarNumber('--size-list-w', 340) + 16,
-    }),
-    [isNarrow, listCollapsed],
+  // ---------------------------------------------------------------------
+  // 지도 여백 — 떠 있는 모듈(목록창·카드 뭉치·명령창)의 실측 크기로 계산한다
+  // (수정 발주 2단계 "치명" — 고정값이었을 때는 카드 뒤로 마커·경로선이 숨었다).
+  // ---------------------------------------------------------------------
+  const listRect = useElementRect(listPanelRef)
+  const deckSlotRect = useElementRect(deckSlotRef)
+  const dockSlotRect = useElementRect(dockSlotRef)
+
+  const mapPadding = useMemo(
+    () =>
+      computeMapPadding({
+        breakpoint,
+        listCollapsed,
+        viewportHeight: typeof window === 'undefined' ? 900 : window.innerHeight,
+        controlsWidth: readCssVarNumber('--size-hit-min', 44),
+        list: listRect,
+        deck: deckSlotRect,
+        dock: dockSlotRect,
+      }),
+    [breakpoint, listCollapsed, listRect, deckSlotRect, dockSlotRect],
   )
+
+  // 맨 위 카드가 바뀌면 그 마커가 "카드 밖 보이는 영역"에 있는지 확인하고, 가려져 있을
+  // 때만 easeTo로 옮긴다(이미 보이면 안 움직인다 — 수정 발주 2단계).
+  useEffect(() => {
+    if (!topCardId || !mapInstance) return
+    const place = placesById.get(topCardId)
+    if (place?.lat == null || place?.lng == null) return
+    const point = mapInstance.project([place.lng, place.lat])
+    const container = mapInstance.getContainer().getBoundingClientRect()
+    const screenX = container.left + point.x
+    const screenY = container.top + point.y
+    const visibleLeft = container.left + mapPadding.left
+    const visibleRight = container.right - mapPadding.right
+    const visibleTop = container.top + mapPadding.top
+    const visibleBottom = container.bottom - mapPadding.bottom
+    const alreadyVisible = screenX >= visibleLeft && screenX <= visibleRight && screenY >= visibleTop && screenY <= visibleBottom
+    if (!alreadyVisible) {
+      mapInstance.easeTo({ center: [place.lng, place.lat], padding: mapPadding, duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [topCardId, mapInstance])
+
+  // 결정하면 줌 16으로(수정 발주 2단계).
+  useEffect(() => {
+    if (!results.chosen) return
+    const place = placesById.get(results.chosen)
+    if (place?.lat != null && place?.lng != null) setManualFocus({ lat: place.lat, lng: place.lng, zoom: 16 })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [results.chosen])
 
   // ---------------------------------------------------------------------
   // 알림
@@ -255,42 +345,60 @@ export function MapScreen() {
   }, [capturedErrors, turn.turnId, pushNotice])
 
   // ---------------------------------------------------------------------
-  // 자가 점검(발주서 7절): 새 결과가 그려질 때마다 필수 필드·개수·경로선을 확인해 보고한다
+  // 자가 점검(발주서 7절): 그린 뒤(다음 프레임) 실제 DOM/지도에서 세어 확인한다.
+  // results.order·markerGroups가 실제로 채워진 뒤에만 실행되도록 그것들을 의존값으로
+  // 둔다(수정 발주 2단계 — 예전에는 같은 effect에서 아직 빈 배열을 읽어 매번 가짜로
+  // 실패 보고를 했다).
   // ---------------------------------------------------------------------
   useEffect(() => {
     if (!response || !turn.turnId) return
-    const fieldChecks = checkRequiredPlaceFields(response.places)
-    const missingCount = fieldChecks.filter((f) => f.missing.length > 0).length
-    const countResult = checkResultCounts(
-      response.places,
-      results.order.length,
-      response.places.filter((p) => p.lat != null && p.lng != null).length,
-    )
-    const routeResult = checkRouteRendered(Boolean(response.route), Boolean(response.route && response.route.decodedPoints.length >= 2))
+    const raf = requestAnimationFrame(() => {
+      const fieldChecks = checkRequiredPlaceFields(response.places)
+      const missingCount = fieldChecks.filter((f) => f.missing.length > 0).length
 
-    const checks = [
-      toClientCheck('required-fields-missing', 0, missingCount),
-      toClientCheck('card-count', countResult.expectedCards, countResult.actualCards),
-      toClientCheck('marker-count', countResult.expectedMarkers, countResult.actualMarkers),
-      toClientCheck('route-rendered', true, routeResult.ok),
-    ]
-    const errors: string[] = []
-    if (missingCount > 0) errors.push('일부 장소에 필수 필드(id/lat/lng/placeUrl)가 빠졌어요')
-    if (!countResult.ok) errors.push('카드·마커 개수가 장소 수와 달라요')
-    if (!routeResult.ok) errors.push('경로가 있는데 경로선이 그려지지 않았어요')
+      const renderedCardCount = listPanelRef.current?.querySelectorAll('li').length ?? 0
+      const renderedMarkerCount = mapInstance?.getContainer().querySelectorAll('.maplibregl-marker').length ?? 0
+      const countResult = checkResultCounts(response.places, renderedCardCount, renderedMarkerCount)
 
-    if (import.meta.env.DEV && response.places[0]) {
-      const received = extractPresentFields(response.places[0] as unknown as Record<string, unknown>)
-      const coverage = computeDisplayCoverage(received, RENDERED_PLACE_FIELDS)
-      if (coverage.missing.length) {
-        // eslint-disable-next-line no-console
-        console.warn('[self-check] 화면에 안 그린 필드', coverage.missing)
+      // route-rendered: 데이터가 아니라 지도에 실제로 레이어가 붙었는지로 확인한다.
+      const routeLayerOnMap = Boolean(mapInstance?.getLayer('route-line-layer'))
+      const routeResult = checkRouteRendered(Boolean(response.route), routeLayerOnMap)
+
+      const checks = [
+        toClientCheck('required-fields-missing', 0, missingCount),
+        toClientCheck('card-count', countResult.expectedCards, countResult.actualCards),
+        toClientCheck('marker-count', countResult.expectedMarkers, countResult.actualMarkers),
+        toClientCheck('route-rendered', true, routeResult.ok),
+      ]
+      const errors: string[] = []
+      if (missingCount > 0) errors.push('일부 장소에 필수 필드(id/lat/lng/placeUrl)가 빠졌어요')
+      if (!countResult.ok) errors.push(`카드·마커 개수가 장소 수와 달라요(카드 ${countResult.actualCards}/${countResult.expectedCards}, 마커 ${countResult.actualMarkers}/${countResult.expectedMarkers})`)
+      if (!routeResult.ok) errors.push('경로가 있는데 경로선이 그려지지 않았어요')
+
+      if (import.meta.env.DEV) {
+        if (response.places[0]) {
+          const received = extractPresentFields(response.places[0] as unknown as Record<string, unknown>)
+          const coverage = computeDisplayCoverage(received, RENDERED_PLACE_FIELDS)
+          if (coverage.missing.length) {
+            // eslint-disable-next-line no-console
+            console.warn('[self-check] 화면에 안 그린 필드', coverage.missing)
+          }
+        }
+        // "누름 검사"(수정 발주 2단계) — 보이는 버튼·링크 중앙을 찍어 실제로 잡히는지 확인한다.
+        const hitFailures = runHitTestCheck()
+        if (hitFailures.length) {
+          // eslint-disable-next-line no-console
+          console.warn('[self-check] 누름 검사 실패', hitFailures)
+          pushNotice(`개발 모드: 버튼 ${hitFailures.length}개가 다른 요소에 가려져 있어요`, 'warning')
+          errors.push(...hitFailures.map((f) => `누름 검사 실패: ${f.selector} (${f.reason})`))
+        }
       }
-    }
 
-    void runSelfCheckReport({ turnId: turn.turnId, page: window.location.pathname, checks, errors, devMode: import.meta.env.DEV })
+      void runSelfCheckReport({ turnId: turn.turnId!, page: window.location.pathname, checks, errors, devMode: import.meta.env.DEV })
+    })
+    return () => cancelAnimationFrame(raf)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [turn.placesRevision])
+  }, [response, results.order, markerGroups, mapInstance])
 
   // ---------------------------------------------------------------------
   // 가이드를 실제로 열면 확인한다
@@ -366,6 +474,7 @@ export function MapScreen() {
       setHistoryViewTimestamp(null)
       setGuideDialogOpen(false)
       setGuideViewOpen(false)
+      setPendingClarify(null)
       void turn.startTurn({
         message,
         session: turn.session ?? undefined,
@@ -376,7 +485,25 @@ export function MapScreen() {
     [turn.session, lastKnownLocation],
   )
 
-  const handleSubmit = useCallback(() => sendMessage(inputValue), [inputValue, sendMessage])
+  const handleSubmit = useCallback(() => {
+    const message = inputValue.trim()
+    if (!message) return
+    if (pendingClarify) {
+      setInputValue('')
+      setIsHistoryView(false)
+      setPendingClarify(null)
+      void turn.startTurn({
+        message,
+        session: turn.session ?? undefined,
+        replyTo: pendingClarify.replyTo,
+        clarifyOption: pendingClarify.clarifyOption,
+        clientLocation: lastKnownLocation ?? undefined,
+      })
+      return
+    }
+    sendMessage(message)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inputValue, sendMessage, pendingClarify, turn.session, lastKnownLocation])
 
   const handleClarifyGeolocation = useCallback(
     (option: ClarifyOption) => {
@@ -406,14 +533,17 @@ export function MapScreen() {
     [turn.turnId, turn.session],
   )
 
-  const handleClarifySubmitInput = useCallback(
-    (text: string, option: ClarifyOption) => {
-      const replyTo = turn.turnId ?? undefined
-      setIsHistoryView(false)
-      void turn.startTurn({ message: text, session: turn.session ?? undefined, replyTo, clarifyOption: option.type })
+  // "직접 입력" — 카드는 입력칸을 그리지 않는다(SearchClarifyCard 설계). 되묻기 맥락을
+  // 보관해 뒀다가 다음 명령창 전송(handleSubmit)에서 그 답으로 보내고, 명령창에 포커스를 옮긴다.
+  const handleClarifyRequestInput = useCallback(
+    (option: ClarifyOption) => {
+      if (!turn.turnId) return
+      setPendingClarify({ replyTo: turn.turnId, clarifyOption: option.type })
+      requestAnimationFrame(() => {
+        dockSlotRef.current?.querySelector<HTMLInputElement>('input')?.focus()
+      })
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [turn.turnId, turn.session],
+    [turn.turnId],
   )
 
   // ---------------------------------------------------------------------
@@ -554,6 +684,7 @@ export function MapScreen() {
       clarify: null,
       recommendations: entry.recommendations,
       response: entry.response,
+      previousResponse: null,
       answer: entry.answer,
       done: { durationMs: 0, settled: true },
       errors: {},
@@ -599,18 +730,25 @@ export function MapScreen() {
 
   const bubble = useMemo(() => computeAgentBubble(turn.stages, turn.answer?.summary ?? null), [turn.stages, turn.answer])
 
-  const deckRef = useRef<HTMLDivElement>(null)
   const lookAt = useMemo(() => {
-    const rect = deckRef.current?.getBoundingClientRect()
+    const rect = deckSlotRef.current?.getBoundingClientRect()
     if (!rect) return null
     return { x: rect.left + rect.width / 2 + dragDx, y: rect.top + rect.height / 3 }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dragDx, topCardId])
 
-  const getLikeTargetRect = useCallback(
-    () => (isNarrow && !sheetOpen ? null : listPanelRef.current?.getBoundingClientRect() ?? null),
-    [isNarrow, sheetOpen],
-  )
+  // 찜한 카드가 실제로 날아갈 자리 — 근사값이 아니라 진짜 ResultsLikeZone(넓음/중간) 또는
+  // 시트 손잡이(좁음, 시트 닫힘) 요소를 찾는다(수정 발주 2단계).
+  const getLikeTargetRect = useCallback((): DOMRect | null => {
+    if (isNarrow && !sheetOpen) {
+      const grabber = document.querySelector<HTMLElement>('button[aria-label="목록 열기"]')
+      return grabber?.getBoundingClientRect() ?? null
+    }
+    const likeZone = listPanelRef.current?.querySelector<HTMLElement>('section')
+    return likeZone?.getBoundingClientRect() ?? listPanelRef.current?.getBoundingClientRect() ?? null
+  }, [isNarrow, sheetOpen])
+
+  const hasResults = Boolean(displayResponse) && places.length > 0
 
   // ---------------------------------------------------------------------
   // 렌더 — 슬롯별 조립
@@ -622,7 +760,7 @@ export function MapScreen() {
         <SearchClarifyCard
           clarify={turn.clarify}
           onSelectGeolocation={handleClarifyGeolocation}
-          onSubmitInput={handleClarifySubmitInput}
+          onRequestInput={handleClarifyRequestInput}
           busy={turn.phase === 'working'}
         />
       )
@@ -662,7 +800,7 @@ export function MapScreen() {
 
     if (results.queue.length > 0) {
       return (
-        <div ref={deckRef} className="flex flex-col items-center gap-s">
+        <div className="flex flex-col items-center gap-s">
           <ResultsSwipeDeck
             places={placesWithDeviation}
             queue={results.queue}
@@ -706,7 +844,7 @@ export function MapScreen() {
       if (!place) return []
       const status: ResultsListRowStatus =
         results.chosen === id ? 'chosen' : results.liked.includes(id) ? 'liked' : results.passed.includes(id) ? 'passed' : null
-      const distance = formatPlaceDistance(place, response?.meta.distanceMethod)
+      const distance = formatPlaceDistance(place, displayResponse?.meta.distanceMethod)
       return [
         {
           id,
@@ -726,15 +864,19 @@ export function MapScreen() {
     })
 
     return (
-      <div ref={listPanelRef} className="pointer-events-auto h-full">
+      <div
+        ref={listPanelRef}
+        className="pointer-events-auto h-full"
+        style={{ opacity: isStaleResults ? 0.55 : 1, transition: 'opacity 0.2s ease' }}
+      >
         <ResultsListPanel
-          totalCount={response?.places.length ?? 0}
+          totalCount={displayResponse?.places.length ?? 0}
           sort={results.sort}
           onSortChange={(sort) => results.setSort(sort)}
-          showRatingSort={response?.places.some((p) => p.rating != null) ?? false}
+          showRatingSort={displayResponse?.places.some((p) => p.rating != null) ?? false}
           routeSummarySlot={
-            response?.route ? (
-              <RouteSummary route={response.route} deviation={toRouteSummaryDeviation(chosenPlace, chosenDeviation)} />
+            displayResponse?.route ? (
+              <RouteSummary route={displayResponse.route} deviation={toRouteSummaryDeviation(chosenPlace, chosenDeviation)} />
             ) : undefined
           }
           collapsed={listCollapsed}
@@ -756,30 +898,31 @@ export function MapScreen() {
     )
   }
 
-  const grabberLabel = response ? `결과 ${response.places.length} · 찜 ${results.liked.length}` : '결과 없음'
+  const grabberLabel = displayResponse ? `결과 ${displayResponse.places.length} · 찜 ${results.liked.length}` : '결과 없음'
 
   return (
     <div className="relative h-dvh w-dvw overflow-hidden">
       <MapInstanceContext.Provider value={mapInstance}>
-        <MapStage
-          focus={focus}
-          fitPoints={fitPoints}
-          padding={mapPadding}
-          onMapReady={setMapInstance}
-        >
+        <MapStage focus={focus} fitPoints={fitPoints} padding={mapPadding} onMapReady={setMapInstance}>
           {anchorFallback ? <MapLayerAnchorPin lat={anchorFallback.lat} lng={anchorFallback.lng} label={anchorFallback.name} /> : null}
-          {response?.route ? (
-            <MapLayerDestinationPin lat={response.route.destination.lat} lng={response.route.destination.lng} label={response.route.destination.name} />
-          ) : response?.searchParams.destination ? (
+          {displayResponse?.route ? (
             <MapLayerDestinationPin
-              lat={response.searchParams.destination.lat}
-              lng={response.searchParams.destination.lng}
-              label={response.searchParams.destination.name}
+              lat={displayResponse.route.destination.lat}
+              lng={displayResponse.route.destination.lng}
+              label={displayResponse.route.destination.name}
+            />
+          ) : displayResponse?.searchParams.destination ? (
+            <MapLayerDestinationPin
+              lat={displayResponse.searchParams.destination.lat}
+              lng={displayResponse.searchParams.destination.lng}
+              label={displayResponse.searchParams.destination.name}
             />
           ) : null}
-          {response?.route && response.route.decodedPoints.length >= 2 ? <MapLayerRouteLine points={response.route.decodedPoints} /> : null}
-          {response && !response.route && response.meta.strategyUsed === 'radius' && anchorFallback ? (
-            <MapLayerRadiusRing center={anchorFallback} radiusMeters={response.searchParams.radius} />
+          {displayResponse?.route && displayResponse.route.decodedPoints.length >= 2 ? (
+            <MapLayerRouteLine points={displayResponse.route.decodedPoints} />
+          ) : null}
+          {displayResponse && !displayResponse.route && displayResponse.meta.strategyUsed === 'radius' && anchorFallback ? (
+            <MapLayerRadiusRing center={anchorFallback} radiusMeters={displayResponse.searchParams.radius} />
           ) : null}
           {chosenPlace?.lat != null && chosenPlace?.lng != null && chosenDeviation ? (
             <MapLayerDeviationLine
@@ -788,29 +931,34 @@ export function MapScreen() {
               distanceMeters={chosenDeviation.distanceMeters}
             />
           ) : null}
-          {Object.entries(markerPositions).map(([id, pos]) => {
-            const place = placesById.get(id)
-            if (!place) return null
-            if (pos.clusterSize > 1) {
+          {markerGroups.map((group) => {
+            if (group.members.length > 1) {
+              const key = group.members
+                .map((m) => m.id)
+                .sort()
+                .join('|')
               return (
                 <MapLayerClusterMarker
-                  key={id}
-                  lat={pos.lat}
-                  lng={pos.lng}
-                  count={pos.clusterSize}
-                  onOpen={() => handleOpenClusterMarker(pos.clusterMembers.map((m) => m.id))}
+                  key={key}
+                  lat={group.lat}
+                  lng={group.lng}
+                  count={group.members.length}
+                  onOpen={() => handleOpenClusterMarker(group.members.map((m) => m.id))}
                 />
               )
             }
-            const orderIndex = results.order.indexOf(id)
+            const member = group.members[0]
+            const place = placesById.get(member.id)
+            if (!place) return null
+            const orderIndex = results.order.indexOf(member.id)
             return (
               <MapLayerPlaceMarker
-                key={id}
+                key={member.id}
                 place={place}
-                lat={pos.lat}
-                lng={pos.lng}
+                lat={member.lat}
+                lng={member.lng}
                 number={orderIndex >= 0 ? orderIndex + 1 : null}
-                state={markerStateFor(id)}
+                state={markerStateFor(member.id)}
                 onSelect={handleSelectMarker}
               />
             )
@@ -827,20 +975,59 @@ export function MapScreen() {
                 <MapControlMyLocation onLocate={setLastKnownLocation} onError={(msg) => pushNotice(msg, 'warning')} />
               </div>
               {!isNarrow ? <ShellBudgetBadge budget={turn.budget} /> : null}
+
+              {/* 가이드 진행/완료 알림과 목 모드 표시 — 화면(screens) 밖에서 fixed로 뜨우지
+                  않고 이 ControlSlot(그리드 흐름) 안에 둔다(수정 발주 2단계 "상대좌표 위반").
+                  A의 ShellOverlayFrame에 전용 notice 슬롯이 생기면 그쪽으로 옮긴다. */}
+              {turn.guide.status === 'running' || (turn.guide.guide && !guideViewOpen) ? (
+                <div className="w-[min(16rem,80vw)]">
+                  {turn.guide.status === 'running' && activeGuideStage ? (
+                    <GuideProgress
+                      stage={activeGuideStage.stage}
+                      message={activeGuideStage.info.message}
+                      progress={activeGuideStage.info.progress}
+                      elapsedSeconds={guideElapsedSeconds}
+                      estimatedSeconds={turn.guide.estimatedSeconds ?? undefined}
+                      error={turn.guide.error ? { stage: 'guide.write', message: turn.guide.error, recoverable: true } : null}
+                    />
+                  ) : null}
+                  {turn.guide.guide ? (
+                    <Button className="mt-s w-full" onClick={() => setGuideViewOpen(true)}>
+                      가이드가 다 됐어요 — 보기
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {mockFlow ? (
+                <div
+                  className="rounded-chip border px-2 py-1 text-caption2"
+                  style={{ borderColor: 'var(--color-separator)', backgroundColor: 'var(--color-background-tertiary)', color: 'var(--color-label-secondary)' }}
+                >
+                  🧪 {mockFlow} (×{getMockSpeedFromUrl()})
+                </div>
+              ) : null}
             </div>
           }
           list={renderListSlot()}
-          deck={renderDeckSlot()}
+          deck={
+            <div ref={deckSlotRef} className="flex flex-col items-center gap-s">
+              {renderDeckSlot()}
+            </div>
+          }
           dock={
-            <div className="flex flex-col gap-s">
-              {turn.recommendations.length > 0 ? (
-                <div className="flex gap-xs overflow-x-auto pb-xs pl-[var(--size-char-sm)]" style={{ scrollbarWidth: 'none' }}>
-                  {turn.recommendations.map((r) => (
-                    <SearchRecommendChip key={r.query} recommendation={r} onSelect={sendMessage} />
-                  ))}
-                </div>
-              ) : null}
+            <div ref={dockSlotRef} className="flex flex-col gap-s">
               <SearchDock
+                grabber={hasResults ? { label: grabberLabel, open: sheetOpen, onToggle: () => setSheetOpen((v) => !v) } : undefined}
+                aboveSlot={
+                  turn.recommendations.length > 0 ? (
+                    <div className="flex gap-xs overflow-x-auto pb-xs" style={{ scrollbarWidth: 'none' }}>
+                      {turn.recommendations.map((r) => (
+                        <SearchRecommendChip key={r.query} recommendation={r} onSelect={sendMessage} />
+                      ))}
+                    </div>
+                  ) : undefined
+                }
                 chips={chipItems}
                 chipsEmptyHint={chipItems.length === 0 ? '무엇을 찾을지 말해보세요 — 위치를 함께 말하면 더 잘 찾아요' : undefined}
                 value={inputValue}
@@ -862,8 +1049,7 @@ export function MapScreen() {
           }
           listCollapsed={isNarrow ? false : listCollapsed}
           sheetOpen={sheetOpen}
-          onSheetOpenChange={setSheetOpen}
-          grabberLabel={grabberLabel}
+          hasResults={hasResults}
         />
       </MapInstanceContext.Provider>
 
@@ -880,6 +1066,7 @@ export function MapScreen() {
           sendMessage(message)
         }}
         saveError={historySaveError}
+        budget={isNarrow ? turn.budget : undefined}
       />
 
       {turn.answer ? (
@@ -908,26 +1095,6 @@ export function MapScreen() {
         </DialogContent>
       </Dialog>
 
-      {turn.guide.status === 'running' || (turn.guide.guide && !guideViewOpen) ? (
-        <div className="fixed bottom-[calc(var(--space-float-inset)+env(safe-area-inset-bottom)+64px)] left-1/2 z-notice w-[min(20rem,90vw)] -translate-x-1/2">
-          {turn.guide.status === 'running' && activeGuideStage ? (
-            <GuideProgress
-              stage={activeGuideStage.stage}
-              message={activeGuideStage.info.message}
-              progress={activeGuideStage.info.progress}
-              elapsedSeconds={guideElapsedSeconds}
-              estimatedSeconds={turn.guide.estimatedSeconds ?? undefined}
-              error={turn.guide.error ? { stage: 'guide.write', message: turn.guide.error, recoverable: true } : null}
-            />
-          ) : null}
-          {turn.guide.guide ? (
-            <Button className="mt-s w-full" onClick={() => setGuideViewOpen(true)}>
-              가이드가 다 됐어요 — 보기
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-
       <Sheet open={guideViewOpen} onOpenChange={setGuideViewOpen}>
         <SheetContent side={isNarrow ? 'bottom' : 'right'} className={isNarrow ? 'h-[85vh]' : 'w-full sm:max-w-lg'}>
           <SheetHeader>
@@ -938,15 +1105,6 @@ export function MapScreen() {
           </ScrollArea>
         </SheetContent>
       </Sheet>
-
-      {mockFlow ? (
-        <div
-          className="pointer-events-none fixed bottom-2 left-2 z-notice rounded-chip border px-2 py-1 text-caption2"
-          style={{ borderColor: 'var(--color-separator)', backgroundColor: 'var(--color-background-tertiary)', color: 'var(--color-label-secondary)' }}
-        >
-          🧪 가짜 흐름 재생 중: {mockFlow} (×{getMockSpeedFromUrl()})
-        </div>
-      ) : null}
     </div>
   )
 }

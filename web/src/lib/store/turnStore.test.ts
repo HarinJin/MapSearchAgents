@@ -153,3 +153,55 @@ describe('이어지는 질문에는 clientLocation을 보내지 않는다', () =
     expect(calls[1].clientLocation).toBeUndefined()
   })
 })
+
+function makePlacesEvent(query: string): TurnEvent {
+  return {
+    seq: 1,
+    t: 0,
+    type: 'places',
+    data: {
+      response: {
+        query,
+        processedQuery: '',
+        queryType: 'simple',
+        scenarios: [],
+        confidence: 1,
+        provider: 'kakao',
+        distanceMode: null,
+        distanceThreshold: null,
+        travelMode: null,
+        searchParams: { location: { name: null, lat: 37.5, lng: 127.0 }, destination: null, radius: 1000, keywords: [], categoryCode: null, sort: 'accuracy' },
+        places: [],
+        totalCount: 0,
+        summary: '',
+        contextNote: null,
+        limitations: [],
+        followUpQuestions: [],
+        timeCondition: null,
+        meta: { apiCalls: 0, cacheHits: 0, strategyUsed: 'radius', duplicatesRemoved: 0, enrichmentStatus: 'none' },
+      },
+    },
+  }
+}
+
+describe('이전 결과 흐리게(previousResponse)', () => {
+  it('새 턴을 시작하면 직전 response가 previousResponse로 넘어가고, 새 places가 오면 비워진다', async () => {
+    const { client, emitters } = createFakeTurnClient()
+    setTurnClientForTests(client)
+
+    await useTurnStore.getState().startTurn({ message: '강남역 근처 카페' })
+    emitters[0].emit(emitters[0].turnId, makePlacesEvent('강남역 근처 카페'))
+    expect(useTurnStore.getState().response?.query).toBe('강남역 근처 카페')
+    expect(useTurnStore.getState().previousResponse).toBeNull()
+
+    // 새 턴을 시작하면 response는 비워지고, 그 직전 값이 previousResponse로 넘어간다.
+    await useTurnStore.getState().startTurn({ message: '홍대 술집' })
+    expect(useTurnStore.getState().response).toBeNull()
+    expect(useTurnStore.getState().previousResponse?.query).toBe('강남역 근처 카페')
+
+    // 새 turnId로 진짜 새 결과가 오면 previousResponse는 비워진다.
+    emitters[1].emit(emitters[1].turnId, makePlacesEvent('홍대 술집'))
+    expect(useTurnStore.getState().response?.query).toBe('홍대 술집')
+    expect(useTurnStore.getState().previousResponse).toBeNull()
+  })
+})

@@ -2,7 +2,7 @@
 // "여러 store/타입을 엮는" 계산을 여기 모은다(발주서 5절 "부품은 props로만 데이터를 받는다"
 // 원칙을 지키면서, 그 props를 누가 계산하느냐의 문제 — 여기서는 화면(MapScreen)이 한다).
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { CAST, CODE_ONLY_STAGES, STAGE_DEFAULT_MESSAGE } from '@/lib/cast'
 import { nearestPointOnPolyline } from '@/lib/geo'
@@ -10,6 +10,7 @@ import { nearestPointOnPolyline } from '@/lib/geo'
 import type { RouteSummaryDeviation } from '@/components/route/RouteSummary'
 import type { Answer, EchoChip, EvidenceItem, Place, PlanCondition, RouteData, StageName } from '@/lib/api/types'
 import type { StageInfo } from '@/lib/store/turnStore'
+import type { RefObject } from 'react'
 
 // ---------------------------------------------------------------------------
 // 화면 폭
@@ -27,6 +28,116 @@ export function useIsNarrow(breakpointPx = 768): boolean {
     return () => mq.removeEventListener('change', onChange)
   }, [breakpointPx])
   return narrow
+}
+
+export type Breakpoint = 'narrow' | 'medium' | 'wide'
+
+/**
+ * 반응형 3단(발주서 4절): 좁음(<768) · 중간(768~1023, 목록 접힘 기본) · 넓음(1024+).
+ * useIsNarrow와 기준을 맞췄다.
+ */
+export function useBreakpoint(): Breakpoint {
+  const [bp, setBp] = useState<Breakpoint>(() => {
+    if (typeof window === 'undefined') return 'wide'
+    const w = window.innerWidth
+    return w < 768 ? 'narrow' : w < 1024 ? 'medium' : 'wide'
+  })
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const compute = () => {
+      const w = window.innerWidth
+      setBp(w < 768 ? 'narrow' : w < 1024 ? 'medium' : 'wide')
+    }
+    compute()
+    window.addEventListener('resize', compute)
+    return () => window.removeEventListener('resize', compute)
+  }, [])
+  return bp
+}
+
+/**
+ * 떠 있는 모듈(목록창·카드 뭉치·명령창)의 실제 크기를 잰다(고정값 금지 — 수정 발주
+ * 2단계, 감독 지적). ref가 가리키는 요소의 크기가 바뀔 때마다(내용이 바뀌거나 창 크기가
+ * 바뀌거나) 다시 잰다. ref 자체는 항상 같은 DOM 노드를 가리키는 감싸는 div여야 한다
+ * (조건부로 마운트/언마운트되는 요소면 크기가 0으로 잡힌다).
+ */
+export function useElementRect(ref: RefObject<HTMLElement | null>): DOMRect | null {
+  const [rect, setRect] = useState<DOMRect | null>(null)
+  const frame = useRef<number | null>(null)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) {
+      setRect(null)
+      return
+    }
+    const update = () => {
+      if (frame.current != null) cancelAnimationFrame(frame.current)
+      frame.current = requestAnimationFrame(() => setRect(el.getBoundingClientRect()))
+    }
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    window.addEventListener('resize', update)
+    window.addEventListener('scroll', update, true)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', update)
+      window.removeEventListener('scroll', update, true)
+      if (frame.current != null) cancelAnimationFrame(frame.current)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ref.current])
+
+  return rect
+}
+
+export interface MapPaddingRects {
+  /** 목록창(ResultsListPanel)을 감싼 div의 실측 rect. 안 보이면 null. */
+  list: DOMRect | Pick<DOMRect, 'top' | 'right' | 'bottom' | 'left'> | null
+  /** 가운데 카드 뭉치(DeckSlot 전체)를 감싼 div의 실측 rect. */
+  deck: DOMRect | Pick<DOMRect, 'top' | 'right' | 'bottom' | 'left'> | null
+  /** 명령창(DockSlot)을 감싼 div의 실측 rect. */
+  dock: DOMRect | Pick<DOMRect, 'top' | 'right' | 'bottom' | 'left'> | null
+}
+
+export interface MapPaddingInput extends MapPaddingRects {
+  breakpoint: Breakpoint
+  listCollapsed: boolean
+  viewportHeight: number
+  /** 오른쪽 위 ControlSlot(줌·전체보기·내위치·예산배지) 너비 — 그 폭만큼도 피해야 한다. */
+  controlsWidth: number
+}
+
+export interface MapPaddingResult {
+  top: number
+  right: number
+  bottom: number
+  left: number
+}
+
+/**
+ * 떠 있는 모듈의 실측 크기로 지도 여백을 계산한다(수정 발주 2단계 "치명" 항목 — 예전에는
+ * 고정값이라 가운데 카드 뒤로 마커 전부·경로선이 숨었다). 넓은/중간 화면은 목록창(왼쪽) +
+ * 카드 뭉치(가운데)가 함께 왼쪽을 막으므로 padding.left를 "그 중 더 오른쪽까지 뻗은 것"
+ * 기준으로 잡아, 마커가 화면 오른쪽 빈 곳에 오게 한다. 좁은 화면은 카드·명령창·목록(열려
+ * 있으면)이 전부 아래쪽에 쌓이므로 padding.bottom만 크게 잡는다.
+ */
+export function computeMapPadding(input: MapPaddingInput): MapPaddingResult {
+  const { list, deck, dock, breakpoint, listCollapsed, viewportHeight, controlsWidth } = input
+
+  if (breakpoint === 'narrow') {
+    const bottom = Math.max(
+      deck ? viewportHeight - deck.top : 0,
+      dock ? viewportHeight - dock.top : 0,
+      list ? viewportHeight - list.top : 0,
+    )
+    return { top: 72, right: 16, bottom: bottom + 12, left: 16 }
+  }
+
+  const left = Math.max(list && !listCollapsed ? list.right : 0, deck ? deck.right : 0)
+  const bottom = dock ? viewportHeight - dock.top : 0
+  return { top: 72, right: controlsWidth + 24, bottom: bottom + 16, left: left + 16 }
 }
 
 /** 경과 시간(초). startedAtMs가 null이면 0 — GuideProgress의 "N초 경과"에 쓴다. */

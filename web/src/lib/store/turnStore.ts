@@ -152,6 +152,12 @@ export interface TurnState {
    * 열쇠 — turnId만으로는 가이드 진행 중 response가 갱신되는 것과 구분할 수 없다.
    */
   placesRevision: number
+  /**
+   * 새 턴이 시작해 response가 null이 되는 동안, 그 직전까지 보여주고 있던 결과.
+   * 화면(MapScreen)이 "이전 결과 흐리게"(발주서 9절)를 만들 때 이 값으로 옛 카드·목록·
+   * 마커를 계속 그리면서 dim 처리한다. 새 'places'가 도착하면 비운다.
+   */
+  previousResponse: SearchResponse | null
   answer: Answer | null
   budget: Budget | null
 
@@ -208,6 +214,7 @@ export const useTurnStore = create<TurnState>((set, get) => ({
   recommendations: [],
   response: null,
   placesRevision: 0,
+  previousResponse: null,
   answer: null,
   budget: null,
 
@@ -229,12 +236,17 @@ export const useTurnStore = create<TurnState>((set, get) => ({
     const hasPriorResponse = get().response !== null
     const effectiveParams: StartTurnParams = hasPriorResponse ? { ...params, clientLocation: undefined } : params
 
+    // "이전 결과 흐리게"(발주서 9절) — 지금 보여주고 있던 response를 previousResponse로
+    // 넘겨 두면, 화면은 새 places가 올 때까지 그걸 흐리게 계속 그릴 수 있다.
+    const carryForwardResponse = get().response ?? get().previousResponse
+
     set({
       phase: 'working',
       turnId: null,
       session: get().session,
       message: params.message,
       ...resetPerTurnFields(),
+      previousResponse: carryForwardResponse,
     })
 
     const client = turnClientOverride ?? getTurnClient()
@@ -302,7 +314,8 @@ export const useTurnStore = create<TurnState>((set, get) => ({
       }
       case 'places': {
         const response = event.data.response
-        set((s) => ({ response, placesRevision: s.placesRevision + 1 }))
+        // 진짜 새 결과가 왔으니 흐리게 보여주던 이전 결과는 치운다.
+        set((s) => ({ response, placesRevision: s.placesRevision + 1, previousResponse: null }))
         const loc = response.searchParams?.location
         if (loc && loc.lat != null && loc.lng != null) {
           set({ mapFocus: { lat: loc.lat, lng: loc.lng, name: loc.name, source: 'search-location' } })
@@ -419,6 +432,7 @@ export const useTurnStore = create<TurnState>((set, get) => ({
       budget: null,
       _closeHandle: null,
       ...resetPerTurnFields(),
+      previousResponse: null,
     })
   },
 }))
