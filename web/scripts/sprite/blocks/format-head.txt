@@ -1,0 +1,7 @@
+FORMAT LOCK: CHARACTER HEAD
+- one square image with a transparent background (real alpha). If real transparency is impossible, use flat pure white #FFFFFF and nothing else.
+- exactly one character head, front view, centered, about 70% of the canvas width, with even empty space around it.
+- the head is the whole character: no body, no neck, no arms, no legs.
+- NO face at all: no eyes, no mouth, no blush, no marks where a face would be. The middle of the head stays plain white and empty, because the eyes are added later in code.
+- interior lines kept to the minimum the reference image uses (one or two short inner strokes at most). No pattern, no symbol, no text, no letters, no numbers.
+- no ground shadow, no background objects.

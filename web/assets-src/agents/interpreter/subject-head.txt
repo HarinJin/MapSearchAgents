@@ -1,0 +1,4 @@
+SUBJECT: 통역사 (the interpreter), the agent that turns what people say into a map search plan.
+Use case: a cute agent character head for a map search web app. Its two eyes are drawn separately in code and slide across the head to fake a 3D turn, so the head must read clearly with no face.
+Subject: a small dictionary shaped as a soft, squishy, slightly lumpy head, like a chubby closed book seen from the front, with rounded corners and a gently wobbly outline drawn in the same loose hand-drawn way as the cloud in reference image 1. A short bookmark ribbon peeks out from the top edge. The only inner line is one short curved stroke near one side, hinting at the book spine.
+Accent color: soft sky blue, on the bookmark ribbon only.

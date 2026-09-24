@@ -31,7 +31,9 @@ const BLOCK_DIR = path.join(WEB_DIR, 'scripts', 'sprite', 'blocks');
 const AGENTS_DIR = path.join(WEB_DIR, 'assets-src', 'agents');
 const LEDGER_FILE = path.join(AGENTS_DIR, 'orders.ledger.json');
 const ORDER_CAP = 13;
-const SHEETS = ['body', 'face', 'limbs'];
+// head = current direction (v2, 2026-09-24): one faceless head per character; eyes are drawn in code.
+// body/face/limbs remain only so earlier orders stay reproducible.
+const SHEETS = ['head', 'body', 'face', 'limbs'];
 const CODEX_TIMEOUT_MS = 15 * 60 * 1000;
 
 function fail(message) {

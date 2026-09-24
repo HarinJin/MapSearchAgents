@@ -19,7 +19,7 @@
 </head>
 <body>
 <main>
-  <p class="note">표정은 눈 두 개로만 한다. 눈이 몸 위를 옮겨 다니면서 가장자리로 갈수록 좁아져 몸이 돌아가는 것처럼 보인다(유사 3D).<br>몸은 임시(앵커 구름에서 얼굴만 지움) — 실제 캐릭터 몸은 방향이 확정되면 발주한다.</p>
+  <p class="note">표정은 눈 두 개로만 한다. 눈이 머리 위를 옮겨 다니면서 가장자리로 갈수록 좁아져 머리가 돌아가는 것처럼 보인다(유사 3D).<br>머리: 통역사(GPT 발주 v2 마스터). 눈 크기는 앵커 원본 눈에 맞췄다.</p>
   <div class="hero" id="hero"></div>
   <div class="row" id="buttons"></div>
   <div class="row"><button id="followBtn">마우스 따라보기</button></div>
@@ -27,17 +27,20 @@
     <figure><div id="s1" style="width:120px;height:120px"></div>검색창 옆 (크게)</figure>
     <figure><div id="s2" style="width:64px;height:64px"></div>같이 일하는 중 (작게)</figure>
     <figure><div id="s3" style="width:40px;height:40px"></div>쉬는 중 (아바타)</figure>
+    <figure><div id="s4" style="width:120px;height:120px"></div>비교: 앵커 구름(임시)</figure>
   </div>
 </main>
 <script src="eye-rig.js"></script>
 <script>
-  const body = 'assets/body-faceless-demo.png';
-  const hero = createEyeRig(document.getElementById('hero'), { body });
+  // interpreter head (v2 master order) and its blank cover area for the eyes
+  const head = { body: '../assets-src/agents/interpreter/raw/head-20260924-131345.png', face: { cx: 54, cy: 52, rx: 15, ry: 10 } };
+  const hero = createEyeRig(document.getElementById('hero'), head);
   const small = [
-    createEyeRig(document.getElementById('s1'), { body }),
-    createEyeRig(document.getElementById('s2'), { body }),
-    createEyeRig(document.getElementById('s3'), { body }),
+    createEyeRig(document.getElementById('s1'), head),
+    createEyeRig(document.getElementById('s2'), head),
+    createEyeRig(document.getElementById('s3'), head),
   ];
+  createEyeRig(document.getElementById('s4'), { body: 'assets/body-faceless-demo.png' });
   small[1].set('work'); small[2].set('skipped');
   const labels = { idle: '쉬는 중', think: '생각 중 (통역사)', work: '두리번 (탐정)', pleased: '다 됐어요', sheepish: '머쓱 (실패)', skipped: '흐리게 (건너뜀)' };
   const box = document.getElementById('buttons');

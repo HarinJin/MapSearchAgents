@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>지도 화면 와이어프레임 v2</title>
 <!-- 단계 0 와이어프레임 v2 (B&W, 조작 가능). 명세: docs/wireframe-2026-09-24.md v2.
-     대화는 화면 가운데 줄, 지금 일하는 캐릭터는 검색창 옆에 크게, 장소는 넘겨서 고르는 카드 뭉치. 수치는 임시 슬롯값. -->
+     대화는 화면 가운데 줄, 지금 일하는 캐릭터는 검색창 옆에 크게.
+     장소 카드: 오른쪽 = 찜, 왼쪽 = 다음, 찜한 곳 중 1곳을 마지막에 결정. 겹친 마커를 누르면 지도가 확대되고 카드가 포커 패처럼 펼쳐진다. 수치는 임시 슬롯값. -->
 <style>
   :root {
     --float-gap: 10px; --float-inset: 10px;
@@ -18,14 +19,16 @@
   body { font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Pretendard Variable", sans-serif; color: var(--ink); background: var(--map); overflow: hidden; }
   button { font: inherit; color: inherit; cursor: pointer; }
 
-  .map { position: fixed; inset: 0; background:
+  .map { position: fixed; inset: 0; transition: transform .5s cubic-bezier(.2,.8,.2,1); background:
       linear-gradient(90deg, transparent 49.6%, #fff 49.6% 50.4%, transparent 50.4%) 0 0/220px 220px,
       linear-gradient(0deg, transparent 49.6%, #fff 49.6% 50.4%, transparent 50.4%) 0 0/220px 220px, var(--map); }
   .route { position: absolute; left: 14%; top: 22%; width: 70%; height: 30%; border: 4px solid var(--ink); border-left: 0; border-bottom: 0; border-radius: 0 80px 0 0; opacity: .45; }
-  .marker { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); font-size: 12px; font-weight: 700; display: grid; place-items: center; transition: transform .2s, background .2s; }
+  .marker { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); font-size: 12px; font-weight: 700; display: grid; place-items: center; transition: transform .2s, background .2s; cursor: pointer; }
+  .marker.cluster { width: 34px; height: 34px; margin: -17px 0 0 -17px; box-shadow: 3px 3px 0 #fff, 3px 3px 0 1px var(--ink), 6px 6px 0 #fff, 6px 6px 0 2px var(--ink); }
   .marker.top { background: var(--ink); color: #fff; transform: scale(1.35); z-index: 2; }
   .marker.done { opacity: .35; }
-  .marker.chosen { background: var(--ink); color: #fff; transform: scale(1.6); box-shadow: 0 0 0 6px rgba(28,28,30,.2); }
+  .marker.liked::after { content: '♥'; position: absolute; top: -12px; right: -8px; font-size: 12px; }
+  .marker.chosen { background: var(--ink); color: #fff; transform: scale(1.6); box-shadow: 0 0 0 6px rgba(28,28,30,.2); opacity: 1; }
 
   /* Overlay: three rows on the center line. Everything is placed by grid cell, never by page pixels. */
   .overlay { position: fixed; inset: 0; pointer-events: none;
@@ -44,8 +47,9 @@
 
   /* Deck: center cell, sits right above the dock */
   .deck-cell { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--float-gap); min-height: 0; padding-bottom: calc(var(--char-size) * .55); }
+  .deck-head { font-size: 12px; font-weight: 700; color: #3a3a3c; pointer-events: auto; display: flex; gap: var(--space-s); align-items: center; }
   .deck { position: relative; width: min(var(--card-w), 100%); height: var(--card-h); pointer-events: auto; }
-  .card { position: absolute; inset: 0; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: var(--space-m); display: flex; flex-direction: column; gap: var(--space-s); touch-action: none; user-select: none; transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .28s; }
+  .card { position: absolute; inset: 0; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: var(--space-m); display: flex; flex-direction: column; gap: var(--space-s); touch-action: none; user-select: none; transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .3s; }
   .card .photo { flex: 0 0 42%; border-radius: 14px; background: var(--face); display: grid; place-items: center; font-size: 12px; color: #555; position: relative; }
   .card .type { position: absolute; left: 8px; top: 8px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #fff; border: 1px solid var(--line); }
   .card h3 { font-size: 18px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -58,8 +62,20 @@
   .deck-actions { display: flex; gap: var(--space-m); align-items: center; pointer-events: auto; }
   .round { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 20px; display: grid; place-items: center; }
   .round.go { background: var(--ink); color: #fff; border-color: var(--ink); }
-  .count { font-size: 12px; color: #3a3a3c; min-width: 52px; text-align: center; }
+  .count { font-size: 12px; color: #3a3a3c; min-width: 44px; text-align: center; }
   .link { font-size: 12px; text-decoration: underline; background: none; border: 0; pointer-events: auto; }
+  .likes { font-size: 12px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--ink); background: #fff; pointer-events: auto; }
+
+  /* Shortlist: the saved picks, compared side by side, one gets chosen */
+  .shortlist { width: 100%; pointer-events: auto; display: none; flex-direction: column; gap: var(--space-s); padding: var(--space-m); }
+  .shortlist.show { display: flex; }
+  .shortlist .k { font-size: 12px; font-weight: 700; }
+  .shortlist .items { display: flex; gap: var(--space-s); overflow-x: auto; scrollbar-width: none; }
+  .mini { flex: 0 0 150px; border: 1px solid var(--line); border-radius: 14px; padding: var(--space-s); background: #fff; display: flex; flex-direction: column; gap: 4px; }
+  .mini .photo { height: 64px; border-radius: 10px; background: var(--face); }
+  .mini b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini .meta { font-size: 11px; color: #555; }
+  .mini button { font-size: 12px; padding: 6px; border-radius: 10px; border: 1px solid var(--ink); background: var(--ink); color: #fff; }
 
   /* Dock: search on the center line; the active character sits on its top edge, big */
   .dock-cell { grid-column: 2; grid-row: 3; position: relative; min-width: 0; }
@@ -81,7 +97,6 @@
 
   @media (max-width: 767px) {
     :root { --card-w: 290px; --card-h: 300px; --char-size: 88px; }
-    /* one column: every module sits on the center line; controls float at the top-right of the same cell */
     .overlay { grid-template-columns: minmax(0, 1fr); }
     .controls .zoom, .badge { display: none; }
     .understood { grid-column: 1; grid-row: 1; justify-self: start; max-width: calc(100% - var(--hit-min) - var(--float-gap) - 10px); }
@@ -92,10 +107,11 @@
     .bubble { max-width: 190px; margin-bottom: 18px; }
     .agent .helpers > div { width: 34px; height: 34px; }
   }
+  @media (prefers-reduced-motion: reduce) { .card, .map { transition: none; } }
 </style>
 </head>
 <body>
-  <div class="map" aria-hidden="true"><div class="route"></div><div id="markers"></div></div>
+  <div class="map" id="map" aria-hidden="true"><div class="route"></div><div id="markers"></div></div>
 
   <div class="overlay">
     <div class="glass understood"><span class="k">이렇게 이해했어요</span><span class="v">강남→판교 길 1.5km 안 음식점 · ? 점심 영업 확인 필요</span></div>
@@ -106,18 +122,24 @@
     </div>
 
     <div class="deck-cell">
-      <div class="deck" id="deck" aria-label="AI가 고른 장소 카드. 오른쪽으로 넘기면 여기로 결정, 왼쪽은 다음"></div>
+      <div class="deck-head" id="deckHead"></div>
+      <div class="deck" id="deck" aria-label="AI가 고른 장소 카드. 오른쪽으로 넘기면 찜, 왼쪽은 다음"></div>
+      <div class="glass shortlist" id="shortlist">
+        <div class="k" id="shortlistTitle"></div>
+        <div class="items" id="shortlistItems"></div>
+        <div class="row"><button class="link" id="reviewAgain">카드 다시 넘겨 보기</button></div>
+      </div>
       <div class="chosen" id="chosen">
         <div class="k">여기로 정했어요</div>
         <h3 id="chosenName"></h3>
         <div class="meta" id="chosenMeta"></div>
-        <div class="row"><span class="chip">카카오맵에서 길찾기 ↗</span><button class="link" id="again">다른 곳도 볼래요</button></div>
+        <div class="row"><span class="chip">카카오맵에서 길찾기 ↗</span><button class="link" id="again">찜 목록으로</button></div>
       </div>
       <div class="deck-actions" id="actions">
         <button class="round" id="skip" aria-label="다음 장소">✕</button>
         <span class="count" id="count"></span>
-        <button class="round go" id="go" aria-label="여기로 결정">✓</button>
-        <button class="link">목록 (15곳)</button>
+        <button class="round go" id="go" aria-label="찜하기">♥</button>
+        <button class="likes" id="likes">찜 0</button>
       </div>
     </div>
 
@@ -125,7 +147,7 @@
       <div class="agent" id="agent">
         <div class="char" id="mainChar"></div>
         <div class="helpers"><div id="helper1"></div></div>
-        <div class="glass bubble" id="bubble"><b>검수원</b>영업 여부와 조건을 확인하는 중</div>
+        <div class="glass bubble" id="bubble"><b>통역사</b>강남→판교 길 위에서 찾았어요</div>
       </div>
       <div class="glass dock">
         <div class="chips"><span class="chip">📍 강남</span><span class="chip">↝ 가는 길에</span><span class="chip">📍 판교</span><span class="chip">🍚 점심</span><span class="chip">＋ 판교역에서 걸어서 5분 안</span></div>
@@ -141,76 +163,175 @@
 
 <script src="eye-rig.js"></script>
 <script>
+  // Places 6-8 share one spot on purpose, to show the cluster marker → poker-fan cards.
   const PLACES = [
     { n: '장소 이름 1', type: '한식', x: 22, y: 22, meta: '경로에서 80m · 영업 확인 필요', why: '가는 길 초반, 경로에서 거의 안 벗어나요', ev: ['경로 위 ✓', '점심 영업 ?'] },
     { n: '장소 이름 2', type: '일식', x: 41, y: 22, meta: '경로에서 120m · ★4.3', why: '리뷰에 "혼밥하기 편하다"는 말이 많아요', ev: ['경로 위 ✓', '리뷰 근거'] },
     { n: '장소 이름 3', type: '분식', x: 60, y: 23, meta: '경로에서 210m', why: '빨리 먹고 다시 출발하기 좋아요', ev: ['경로 위 ✓'] },
     { n: '장소 이름 4', type: '국밥', x: 80, y: 30, meta: '경로에서 60m · 영업 확인 필요', why: '판교 도착 직전이라 주차 후 들르기 좋아요', ev: ['경로 위 ✓', '주차 ?'] },
     { n: '장소 이름 5', type: '카페·브런치', x: 84, y: 48, meta: '경로에서 300m', why: '점심 겸 쉬어 가기 좋아요', ev: ['경로에서 조금 벗어남'] },
+    { n: '장소 이름 6', type: '한식', x: 30, y: 40, meta: '같은 건물 1층', why: '한 건물에 식당이 모여 있어요', ev: ['경로에서 400m'] },
+    { n: '장소 이름 7', type: '중식', x: 30, y: 40, meta: '같은 건물 2층', why: '점심 세트가 있어요', ev: ['경로에서 400m'] },
+    { n: '장소 이름 8', type: '일식', x: 30, y: 40, meta: '같은 건물 지하', why: '혼자 먹기 좋은 자리가 있어요', ev: ['경로에서 400m'] },
   ];
-  const markers = document.getElementById('markers');
-  PLACES.forEach((p, i) => { const m = document.createElement('div'); m.className = 'marker'; m.textContent = i + 1; m.style.left = p.x + '%'; m.style.top = p.y + '%'; markers.appendChild(m); p.el = m; });
+  // one marker per spot; places at the same spot share a cluster marker
+  const spots = [];
+  PLACES.forEach((p, i) => {
+    p.i = i;
+    let s = spots.find(s => s.x === p.x && s.y === p.y);
+    if (!s) { s = { x: p.x, y: p.y, places: [] }; spots.push(s); }
+    s.places.push(p); p.spot = s;
+  });
+  const markersEl = document.getElementById('markers');
+  spots.forEach(s => {
+    const m = document.createElement('div');
+    m.className = 'marker' + (s.places.length > 1 ? ' cluster' : '');
+    m.textContent = s.places.length > 1 ? s.places.length : s.places[0].i + 1;
+    m.style.left = s.x + '%'; m.style.top = s.y + '%';
+    m.onclick = () => s.places.length > 1 ? openCluster(s) : focusPlace(s.places[0]);
+    markersEl.appendChild(m); s.el = m;
+  });
 
-  const body = 'assets/body-faceless-demo.png';
-  const main = createEyeRig(document.getElementById('mainChar'), { body });
-  const helper = createEyeRig(document.getElementById('helper1'), { body });
+  const head = { body: '../assets-src/agents/interpreter/raw/head-20260924-131345.png', face: { cx: 54, cy: 52, rx: 15, ry: 10 } };
+  const main = createEyeRig(document.getElementById('mainChar'), head);
+  const helper = createEyeRig(document.getElementById('helper1'), { body: 'assets/body-faceless-demo.png' });
   helper.set('work');
-  const deckEl = document.getElementById('deck'), countEl = document.getElementById('count');
-  const bubble = document.getElementById('bubble');
-  let index = 0;
+  const $ = id => document.getElementById(id);
+  const deckEl = $('deck'), bubble = $('bubble'), mapEl = $('map');
 
+  const state = { queue: PLACES.slice(), liked: [], chosen: null, cluster: null };
+
+  function say(t) { bubble.innerHTML = '<b>통역사</b>' + t; }
   function lookAtDeck() { const r = deckEl.getBoundingClientRect(); main.follow({ x: r.left + r.width / 2, y: r.top + r.height / 3 }); }
 
-  function render() {
+  function syncMarkers() {
+    const top = state.queue[0];
+    spots.forEach(s => {
+      s.el.classList.toggle('top', !!top && top.spot === s && !state.chosen);
+      s.el.classList.toggle('liked', s.places.some(p => state.liked.includes(p)));
+      s.el.classList.toggle('done', !state.chosen && s.places.every(p => !state.queue.includes(p) && !state.liked.includes(p)));
+      s.el.classList.toggle('chosen', !!state.chosen && state.chosen.spot === s);
+    });
+    $('likes').textContent = '찜 ' + state.liked.length;
+  }
+
+  function cardHtml(p) {
+    return `<div class="photo"><span class="type">${p.type}</span>사진 (구글) / 유형 그림 (카카오)</div>
+      <h3>${p.i + 1}. ${p.n}</h3><div class="meta">${p.meta}</div><div class="why">${p.why}</div>
+      <div class="ev">${p.ev.map(e => `<span class="chip">${e}</span>`).join('')}<span class="chip">지도 링크 ↗</span></div>
+      <div class="stamp go">찜!</div><div class="stamp skip">다음</div>`;
+  }
+
+  // stacked layout (normal) or fanned layout (cluster, poker hand)
+  function layout(depth, total) {
+    if (state.cluster) {
+      const mid = (total - 1) / 2, k = (total - 1 - depth) - mid;
+      return `translateX(${k * 34}%) translateY(${Math.abs(k) * 12}px) rotate(${k * 12}deg) scale(.9)`;
+    }
+    return `translateY(${depth * -10}px) scale(${1 - depth * 0.04}) rotate(${depth ? (depth % 2 ? -3 : 3) : 0}deg)`;
+  }
+
+  function render(fromEl) {
     deckEl.innerHTML = '';
-    PLACES.forEach((p, i) => { p.el.classList.toggle('top', i === index); p.el.classList.toggle('done', i < index); });
-    const rest = PLACES.slice(index, index + 3);
-    rest.slice().reverse().forEach((p, k) => {
-      const depth = rest.length - 1 - k;
+    const q = state.queue, total = Math.min(q.length, state.cluster ? q.length : 3);
+    $('deckHead').innerHTML = state.cluster
+      ? `같은 곳에 ${state.cluster.places.length}곳 <button class="link" id="exitCluster">전체 카드로</button>`
+      : '';
+    if (state.cluster) $('exitCluster').onclick = closeCluster;
+    q.slice(0, total).reverse().forEach((p, k) => {
+      const depth = total - 1 - k;
       const c = document.createElement('article');
-      c.className = 'card';
-      c.style.transform = `translateY(${depth * -10}px) scale(${1 - depth * 0.04}) rotate(${depth ? (depth % 2 ? -3 : 3) : 0}deg)`;
-      c.style.zIndex = 10 - depth;
-      c.innerHTML = `<div class="photo"><span class="type">${p.type}</span>사진 (구글) / 유형 그림 (카카오)</div>
-        <h3>${index + depth + 1}. ${p.n}</h3><div class="meta">${p.meta}</div><div class="why">${p.why}</div>
-        <div class="ev">${p.ev.map(e => `<span class="chip">${e}</span>`).join('')}<span class="chip">지도 링크 ↗</span></div>
-        <div class="stamp go">여기로!</div><div class="stamp skip">다음</div>`;
+      c.className = 'card'; c.innerHTML = cardHtml(p); c.style.zIndex = 10 - depth;
+      if (fromEl) {
+        // zoom transition: start as a tiny card on top of the marker, then fan out
+        const m = fromEl.getBoundingClientRect(), d = deckEl.getBoundingClientRect();
+        c.style.transition = 'none';
+        c.style.transform = `translate(${m.left + m.width / 2 - (d.left + d.width / 2)}px, ${m.top + m.height / 2 - (d.top + d.height / 2)}px) scale(.08)`;
+        c.style.opacity = '0';
+        requestAnimationFrame(() => requestAnimationFrame(() => { c.style.transition = ''; c.style.transitionDelay = (depth * 60) + 'ms'; c.style.opacity = '1'; c.style.transform = layout(depth, total); }));
+      } else {
+        c.style.transform = layout(depth, total);
+      }
       deckEl.appendChild(c);
       if (depth === 0) drag(c);
     });
-    countEl.textContent = index < PLACES.length ? `${index + 1} / ${PLACES.length}` : '끝';
-    if (index >= PLACES.length) deckEl.innerHTML = '<article class="card" style="justify-content:center;align-items:center;text-align:center"><h3>다 봤어요</h3><div class="meta">목록으로 보거나, 조건을 바꿔 다시 물어보세요</div></article>';
-    lookAtDeck();
+    $('count').textContent = q.length ? `남은 ${q.length}` : '끝';
+    const outOfCards = q.length === 0;
+    deckEl.style.display = outOfCards || state.chosen ? 'none' : '';
+    $('actions').style.display = state.chosen || outOfCards ? 'none' : '';
+    if (outOfCards && !state.chosen) {
+      if (state.cluster) { closeCluster(); return; }
+      showShortlist();
+    }
+    syncMarkers(); lookAtDeck();
+  }
+
+  function next(dir) {
+    const p = state.queue.shift();
+    if (dir > 0 && !state.liked.includes(p)) state.liked.push(p);
+    main.set(dir > 0 ? 'pleased' : 'work');
+    say(dir > 0 ? `찜했어요 (${state.liked.length}곳)` : '다음 장소를 볼게요');
+    setTimeout(() => { main.set('idle'); render(); }, 380);
   }
 
   function fly(card, dir) {
     card.style.transition = 'transform .35s ease-in, opacity .35s';
+    card.style.transitionDelay = '0ms';
     card.style.transform = `translateX(${dir * 140}%) rotate(${dir * 18}deg)`;
     card.style.opacity = '0';
-    if (dir > 0) setTimeout(choose, 300); else { index++; main.set('work'); setTimeout(() => { main.set('idle'); render(); }, 260); }
+    setTimeout(() => next(dir), 250);
   }
 
-  function choose() {
-    const p = PLACES[index];
-    deckEl.style.display = 'none'; document.getElementById('actions').style.display = 'none';
-    document.getElementById('chosen').classList.add('show');
-    document.getElementById('chosenName').textContent = p.n;
-    document.getElementById('chosenMeta').textContent = `${p.type} · ${p.meta}`;
-    PLACES.forEach(q => q.el.classList.remove('top'));
-    p.el.classList.add('chosen');
-    main.set('pleased'); bubble.innerHTML = '<b>검수원</b>좋아요, 여기로 안내할게요';
+  function showShortlist() {
+    const sl = $('shortlist'); sl.classList.add('show');
+    $('shortlistTitle').textContent = state.liked.length ? `찜한 ${state.liked.length}곳 중에서 한 곳을 골라 주세요` : '찜한 곳이 없어요. 카드를 다시 넘겨 보거나 조건을 바꿔 물어보세요';
+    $('shortlistItems').innerHTML = state.liked.map(p => `<div class="mini"><div class="photo"></div><b>${p.n}</b><div class="meta">${p.type} · ${p.meta}</div><button data-i="${p.i}">여기로 결정</button></div>`).join('');
+    $('shortlistItems').querySelectorAll('button').forEach(b => b.onclick = () => choose(PLACES[+b.dataset.i]));
+    say(state.liked.length ? '찜한 곳을 나란히 놓았어요' : '다 봤어요');
   }
 
-  document.getElementById('again').onclick = () => {
-    PLACES.forEach(q => q.el.classList.remove('chosen'));
-    document.getElementById('chosen').classList.remove('show');
-    deckEl.style.display = ''; document.getElementById('actions').style.display = '';
-    main.set('idle'); bubble.innerHTML = '<b>검수원</b>영업 여부와 조건을 확인하는 중'; render();
-  };
+  function choose(p) {
+    state.chosen = p;
+    $('shortlist').classList.remove('show');
+    $('chosen').classList.add('show');
+    $('chosenName').textContent = p.n;
+    $('chosenMeta').textContent = `${p.type} · ${p.meta}`;
+    main.set('pleased'); say('좋아요, 여기로 안내할게요');
+    render();
+  }
+
+  function focusPlace(p) {
+    if (state.chosen) return;
+    if (!state.queue.includes(p)) state.queue.unshift(p); else { state.queue.splice(state.queue.indexOf(p), 1); state.queue.unshift(p); }
+    $('shortlist').classList.remove('show'); render();
+  }
+
+  function openCluster(s) {
+    if (state.chosen) return;
+    state.cluster = s; state.saved = state.queue.filter(p => !s.places.includes(p));
+    state.queue = s.places.filter(p => !state.liked.includes(p));
+    if (!state.queue.length) state.queue = s.places.slice();
+    $('shortlist').classList.remove('show');
+    mapEl.style.transformOrigin = `${s.x}% ${s.y}%`; mapEl.style.transform = 'scale(1.6)';
+    say(`같은 곳에 ${s.places.length}곳이 있어요`);
+    setTimeout(() => render(s.el), 280);
+  }
+
+  function closeCluster() {
+    const rest = state.queue;
+    state.cluster = null; state.queue = (state.saved || []).concat(rest); state.saved = null;
+    mapEl.style.transform = '';
+    render();
+  }
+
+  $('again').onclick = () => { state.chosen = null; $('chosen').classList.remove('show'); main.set('idle'); render(); showShortlist(); };
+  $('reviewAgain').onclick = () => { state.queue = PLACES.filter(p => !state.liked.includes(p)); $('shortlist').classList.remove('show'); render(); };
+  $('likes').onclick = () => { if (!state.chosen) { deckEl.style.display = 'none'; $('actions').style.display = 'none'; showShortlist(); } };
 
   function drag(card) {
     let x0 = null, dx = 0;
     const go = card.querySelector('.stamp.go'), skip = card.querySelector('.stamp.skip');
+    const base = card.style.transform;
     card.addEventListener('pointerdown', e => { x0 = e.clientX; card.setPointerCapture(e.pointerId); card.style.transition = 'none'; });
     card.addEventListener('pointermove', e => {
       if (x0 === null) return;
@@ -222,17 +343,17 @@
     const end = () => {
       if (x0 === null) return; x0 = null;
       if (Math.abs(dx) > 110) fly(card, Math.sign(dx));
-      else { card.style.transition = ''; card.style.transform = ''; go.style.opacity = skip.style.opacity = 0; lookAtDeck(); }
+      else { card.style.transition = ''; card.style.transform = base; go.style.opacity = skip.style.opacity = 0; lookAtDeck(); }
       dx = 0;
     };
     card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
   }
 
-  document.getElementById('skip').onclick = () => { const c = deckEl.lastElementChild; if (c && index < PLACES.length) fly(c, -1); };
-  document.getElementById('go').onclick = () => { const c = deckEl.lastElementChild; if (c && index < PLACES.length) fly(c, 1); };
-  addEventListener('keydown', e => { if (e.key === 'ArrowLeft') document.getElementById('skip').click(); if (e.key === 'ArrowRight') document.getElementById('go').click(); });
+  $('skip').onclick = () => { const c = deckEl.lastElementChild; if (c && state.queue.length) fly(c, -1); };
+  $('go').onclick = () => { const c = deckEl.lastElementChild; if (c && state.queue.length) fly(c, 1); };
+  addEventListener('keydown', e => { if (e.key === 'ArrowLeft') $('skip').click(); if (e.key === 'ArrowRight') $('go').click(); });
 
-  const tag = document.getElementById('tag');
+  const tag = $('tag');
   const show = () => { tag.textContent = innerWidth + 'px · ' + (innerWidth < 768 ? '좁음' : innerWidth < 1024 ? '중간' : '넓음'); lookAtDeck(); };
   addEventListener('resize', show);
   render(); show();

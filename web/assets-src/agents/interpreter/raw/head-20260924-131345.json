@@ -1,0 +1,17 @@
+{
+  "id": "interpreter",
+  "sheet": "head",
+  "file": "assets-src/agents/interpreter/raw/head-20260924-131345.png",
+  "orderedAt": "2026-09-24T13:13:45.986Z",
+  "seconds": 80,
+  "effort": "high",
+  "styleAnchorSha256": "3eeb54d5ca4c55e4c2f9fc254f33d22326e550a5f5338eda8fce67bb6be2d18a",
+  "references": [
+    "assets-src/anchors/style-anchor.png"
+  ],
+  "subject": "assets-src/agents/interpreter/subject-head.txt",
+  "codexOutput": "/Users/jinharin/.codex/generated_images/01a0d38b-c032-7af0-bd47-2080a10b1e4f/call_bIdlcZLguacDokg9SvodH6M7.png",
+  "width": 1254,
+  "height": 1254,
+  "hasAlpha": true
+}

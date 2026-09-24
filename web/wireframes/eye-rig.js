@@ -16,7 +16,7 @@
     think:    { look: [-0.45, -0.75], squash: 1,   tilt: -3, dim: 1,    scan: false, float: 0.6 },
     work:     { look: [0, 0.1],      squash: 1,    tilt: 0,  dim: 1,    scan: true,  float: 0.4 },
     pleased:  { look: [0, -0.25],    squash: 0.5,  tilt: 0,  dim: 1,    scan: false, float: 1.6 },
-    sheepish: { look: [0.35, 0.8],   squash: 0.78, tilt: 6,  dim: 1,    scan: false, float: 0.3 },
+    sheepish: { look: [0.3, 0.55],   squash: 0.78, tilt: 6,  dim: 1,    scan: false, float: 0.3 },
     skipped:  { look: [0, 0.3],      squash: 0.9,  tilt: 0,  dim: 0.35, scan: false, float: 0 },
   };
 
@@ -31,7 +31,8 @@
 
   window.createEyeRig = function (host, opts) {
     const face = Object.assign({ cx: 50, cy: 50, rx: 19, ry: 11 }, opts.face);
-    const eye = Object.assign({ w: 10.5, h: 23, gap: 20 }, opts.eye);
+    // size matched to the anchor's original eyes (about 6% x 6% dots, centers 23.6% apart), kept as a slightly tall oval
+    const eye = Object.assign({ w: 5.2, h: 8.2, gap: 22 }, opts.eye);
 
     host.classList.add('eye-rig');
     host.style.position = host.style.position || 'relative';
@@ -47,7 +48,7 @@
     const defs = el('defs', {}, svg);
     const filter = el('filter', { id: fid, x: '-20%', y: '-20%', width: '140%', height: '140%' }, defs);
     el('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.9', numOctaves: '2', seed: String(filterSeq * 7), result: 'n' }, filter);
-    el('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: '1.3' }, filter);
+    el('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: '0.9' }, filter);
     const eyes = [0, 1].map(() => el('rect', { rx: eye.w / 2, ry: eye.w / 2, fill: '#141414', filter: `url(#${fid})` }, svg));
     host.append(shadow, stage);
     stage.append(body, svg);
