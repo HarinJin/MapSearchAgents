@@ -22,7 +22,8 @@
 > 12. **에코가 지도 좌표를 가져온다.** `echo`가 두 번 올 수 있다. 두 번째에는 `anchor {lat, lng, name, source}`가 채워져 있다. 지도는 이 좌표로 먼저 옮긴다(4-2 지도 이동 규칙).
 > 13. **백엔드가 응답을 검증해서 보낸다.** `places.response.meta.validation`에 검증 결과가 붙는다. 화면 자가 점검 보고 창구 `POST /api/client-report`도 열렸다(7절).
 > 14. **결과 조정 칩(`answer.suggestions`)을 고쳤다.** 사용자 말투이고 이 앱이 실제로 실행할 수 있는 문장만 온다. 빈 배열일 수도 있다(3-2).
-> 15. **새 화면 배포 연결.** `web/dist`(빌드 결과)가 생기면 서버가 `/`에서 새 화면을 내보낸다. 화면 안 경로(예: `/places/1`)는 새 화면의 `index.html`로 돌려준다. 예전 화면은 `/legacy/`로 옮겼다. 개발 중에는 새 화면 개발 서버가 `/api`를 8787로 넘기면 된다.
+> 15. **새 화면 배포 연결.** `web/dist`(빌드 결과)가 생기면 서버가 `/`에서 새 화면을 내보낸다. 화면 안 경로(예: `/places/1`)는 새 화면의 `index.html`로 돌려준다. 예전 화면은 `/legacy/`로 옮겼다. 개발 중에는 새 화면 개발 서버가 `/api`를 8787로 넘기면 된다. 없는 `/api/…` 주소는 화면이 아니라 404 JSON으로 답한다.
+> 16. **독립 리뷰 반영** (커밋 `1543227`): 이어지는 질문에서는 "내 위치" 좌표를 보내지 않는다(지도가 튀지 않게). 가이드 새 탭 페이지만 실패하면 `error {stage: "guide.page"}`로 따로 알린다. 점검 보고는 분당 60건까지 받는다(넘으면 429). 사진 너비는 400·800 두 가지다.
 
 ---
 
@@ -192,8 +193,8 @@
 | `GET /api/guide/{jobId}/events` | 가이드 진행 스트림(SSE, 4-2-1) | `guideEvents` |
 | `GET /api/guide/status?jobId=` | `running`(경과 초, `stage`: collect·write·page, `progress {done,total}`) / `done`(`url`, `guide`, `places`) / `error`(`error`, 그때까지의 `guide`·`places`) | `guideStatusAfterDone` |
 | `GET /api/reviews?placeId=&session=` | 장소 리뷰 최대 5개 + 파생 신호(평점 양극화, 한국인 리뷰 경향, 키워드) | — |
-| `GET /api/photo?ref=&w=` | 장소 사진(대리 주소). `photoUrl`에 이미 이 주소가 들어 있으니 화면이 직접 만들 일은 없음. 서버가 내준 적 없는 사진은 404, 하루 한도 초과는 429 | — |
-| `POST /api/client-report {turnId, page?, checks[{id, expected, actual, ok}], errors[]}` | 화면 자가 점검 결과 보고(7절). `{ok:true}` | — |
+| `GET /api/photo?ref=&w=` | 장소 사진(대리 주소). `photoUrl`에 이미 이 주소가 들어 있으니 화면이 직접 만들 일은 없음. 너비는 400·800 두 단계로 맞춘다(단계마다 따로 과금되므로 `srcset`은 이 둘만 쓴다). 서버가 내준 적 없는 사진은 404, 하루 한도 초과는 429 | — |
+| `POST /api/client-report {turnId, page?, checks[{id, expected, actual, ok}], errors[]}` | 화면 자가 점검 결과 보고(7절). `{ok:true, stored}`. 분당 60건까지(넘으면 429) | — |
 
 응답의 주요 구조 (`search`일 때):
 - `plan`: 이해한 검색 계획
@@ -269,6 +270,8 @@
 - **지도 이동**: 먼저 온 것부터 쓴다. ① 두 번째 `echo`의 `anchor` → ② `understood.plan.origin`에 좌표가 있으면 그곳("내 위치"일 때만 좌표가 붙는다. 해석 AI가 만든 좌표는 서버가 지운다) → ③ `places`의 `searchParams.location`. 뒤에 온 것이 앞의 것을 덮는다.
 - **에코 좌표(`anchor`)**: 첫 번째 지명 칩을 카카오에서 찾아 **지하철역이나 행정구역(동·구·시)일 때만** 좌표를 붙인다. 같은 이름의 가게로 지도가 튀지 않게 하려는 것이다. 그래서 "시부야", "홍대"처럼 역·행정구역 이름이 아닌 칩은 좌표가 없다. 지명 칩이 없고 `clientLocation`을 보냈으면 그 좌표("내 위치")를 쓴다.
   - `source`: `station`(역) · `region`(행정구역) · `device`(내 위치)
+  - "홍대입구", "건대입구"처럼 '입구'로 끝나면 역으로 찾는다. "신사동", "중구"처럼 여러 구·도시에 같은 이름이 있으면 좌표를 붙이지 않는다.
+  - **이어지는 질문**(직전 결과가 있을 때)에는 "내 위치" 좌표를 보내지 않는다. 좁히기 칩을 누를 때마다 지도가 내 위치로 튀었다 돌아오는 것을 막기 위해서다. 새 지명을 말하면("이번엔 합정에서") 그 지명 좌표는 온다.
   - 걸리는 시간: 보통 0.1초 안(캐시면 즉시), 최대 1.5초. `understood`가 먼저 나가면 두 번째 `echo`는 오지 않는다.
   - 기준점이 확정된 것은 아니다. 해석 결과(`understood`)나 검색 결과가 오면 그 좌표로 다시 옮긴다.
 - **검증 결과(`places.response.meta.validation`)**: `{valid, fixes[{field, fix}], errors[{field, message}], warnings[{field, message}] (최대 20), warningCount}`. 터미널 파이프라인의 [5] 검증과 같은 규칙이다. 빠진 `id`·`categoryCode`·기준점은 백엔드가 먼저 채우고 `fixes`에 적는다. `valid:false`면 필수 필드가 빠진 장소가 있다는 뜻이니 7절 규칙대로 처리한다.
@@ -290,11 +293,13 @@
 | `enriched` | `{places[]}`: 보강된 장소(평점·리뷰 수·사진 대리 주소·영업 여부·구글 한줄 소개). **`id`로 기존 카드에 합친다** | 카드에 평점·사진 채우기 |
 | `budget` | `meta.budget`과 같은 모양(리뷰 호출 수 반영) | 예산 배지 |
 | `guide` | `{sections[], tips[], warnings[]}` (양식: `.claude/skills/map-search/references/guide-schema.md`) | 앱 안 가이드 화면 |
-| `error` | `{stage, message, recoverable}`. 작성만 실패하면 `recoverable:true`이고 장소 보강 결과는 유효하다 | 해당 칸 오류 |
-| `turn.done` | `{durationMs, url?, degraded?}`. `url`은 예전 방식의 별도 HTML 페이지 | 무대 정리 |
+| `error` | `{stage, message, recoverable}`. `stage`는 `guide.collect`·`guide.write`·`guide.page`. 작성만 실패하면 `recoverable:true`이고 장소 보강 결과는 유효하다. `guide.page`는 새 탭용 HTML만 실패한 것이라, 가이드 JSON을 이미 받았으면 `recoverable:true`다 | 해당 칸 오류 |
+| `turn.done` | `{durationMs, url?, degraded}`. `url`은 예전 방식의 별도 HTML 페이지이고, 페이지를 못 만들었으면 없다 | 무대 정리 |
 
 - 실측(2026-09-24): 리뷰 수집 10곳 2.6초, 가이드 작성(sonnet) 218초, 전체 221초.
-- 한 세션에 가이드는 하나만 돈다. 도는 중에 다시 시작하면 같은 `jobId`가 온다.
+- 한 세션에 가이드는 하나만 돈다. 도는 중에 다시 시작하면 같은 `jobId`와 `events`가 온다.
+- `enriched`가 나간 순간부터 세션의 결과에도 평점·사진이 합쳐진다. 작성 중에 좁히기를 해도 보강된 값이 유지된다.
+- 비용: 리뷰 조회(장소당 약 $0.025)는 7일 캐시가 있어 같은 장소로 다시 만들면 무료다. 새 탭용 페이지는 사진을 구글에서 직접 받아 넣으므로 가이드마다 사진 최대 10장이 사진 예산에 더해진다.
 - 폴링만 쓰는 화면은 `GET /api/guide/status?jobId=`의 `stage`·`progress`로 같은 표시를 할 수 있다.
 
 ### 4-3. 백엔드가 이번 리디자인을 위해 바꿀 것 (백엔드 세션 할 일)
@@ -407,7 +412,7 @@
 | 오류 포착 | 브라우저 오류와 처리 안 된 약속 실패(`window.onerror`, `unhandledrejection`) | 흐름을 막지 않는 알림 + 보고 |
 | 표시 누락 | 받은 데이터 필드 중 화면에 안 그린 것 목록 (개발 모드 전용) | 개발 모드 목록 |
 
-보고는 `POST /api/client-report {turnId, page?, checks[{id, expected, actual, ok}], errors[]}`로 보낸다(구현됨). 헤더 `Content-Type: application/json`, 본문 256KB 이하. 점검 50개·오류 20개까지 받고 긴 값은 500자로 자른다. 실패한 점검은 백엔드 로그에도 찍힌다. 백엔드도 응답 전에 같은 필수 필드를 검증해 `meta.validation`으로 알려 준다(4-2).
+보고는 `POST /api/client-report {turnId, page?, checks[{id, expected, actual, ok}], errors[]}`로 보낸다(구현됨). 헤더 `Content-Type: application/json`, 본문 256KB 이하. 점검 50개·오류 20개까지 받고 긴 값은 500자로 자른다. 분당 60건을 넘으면 429가 오니, 같은 오류는 화면에서 묶어 한 번만 보낸다. 하루 기록이 5MB를 넘으면 `stored:false`로 답하고 저장은 하지 않는다. 실패한 점검은 백엔드 로그에도 찍힌다. 백엔드도 응답 전에 같은 필수 필드를 검증해 `meta.validation`으로 알려 준다(4-2).
 
 원칙: **수집한 데이터는 반드시 보여준다.** 데이터는 있는데 화면에 없는 것은 버그다(루트 `CLAUDE.md` 결과 통합 규칙 7).
 
