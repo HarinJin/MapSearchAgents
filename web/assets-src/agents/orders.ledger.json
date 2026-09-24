@@ -51,6 +51,57 @@
       "width": 1254,
       "height": 1254,
       "hasAlpha": true
+    },
+    {
+      "id": "inspector",
+      "sheet": "head",
+      "file": "assets-src/agents/inspector/raw/head-20260924-133742.png",
+      "orderedAt": "2026-09-24T13:37:42.155Z",
+      "seconds": 92,
+      "effort": "high",
+      "styleAnchorSha256": "3eeb54d5ca4c55e4c2f9fc254f33d22326e550a5f5338eda8fce67bb6be2d18a",
+      "references": [
+        "assets-src/anchors/style-anchor.png"
+      ],
+      "subject": "assets-src/agents/inspector/subject-head.txt",
+      "codexOutput": "/Users/jinharin/.codex/generated_images/01a0d3a1-7cd3-7fa2-99f6-6519a59f7fc1/call_oDFSJFwy4UYG6ym6FWFHR7Yu.png",
+      "width": 1254,
+      "height": 1254,
+      "hasAlpha": true
+    },
+    {
+      "id": "advisor",
+      "sheet": "head",
+      "file": "assets-src/agents/advisor/raw/head-20260924-133928.png",
+      "orderedAt": "2026-09-24T13:39:28.589Z",
+      "seconds": 79,
+      "effort": "high",
+      "styleAnchorSha256": "3eeb54d5ca4c55e4c2f9fc254f33d22326e550a5f5338eda8fce67bb6be2d18a",
+      "references": [
+        "assets-src/anchors/style-anchor.png"
+      ],
+      "subject": "assets-src/agents/advisor/subject-head.txt",
+      "codexOutput": "/Users/jinharin/.codex/generated_images/01a0d3a3-4f0f-7243-99f4-67d3f9ecde1d/call_ttyOQ7pVJrPc9lfjvUIjaWj7.png",
+      "width": 1254,
+      "height": 1254,
+      "hasAlpha": true
+    },
+    {
+      "id": "recorder",
+      "sheet": "head",
+      "file": "assets-src/agents/recorder/raw/head-20260924-134104.png",
+      "orderedAt": "2026-09-24T13:41:04.636Z",
+      "seconds": 86,
+      "effort": "high",
+      "styleAnchorSha256": "3eeb54d5ca4c55e4c2f9fc254f33d22326e550a5f5338eda8fce67bb6be2d18a",
+      "references": [
+        "assets-src/anchors/style-anchor.png"
+      ],
+      "subject": "assets-src/agents/recorder/subject-head.txt",
+      "codexOutput": "/Users/jinharin/.codex/generated_images/01a0d3a4-a924-7950-bf46-392f0f608f36/call_U4pKSK4MHc78Za4WNTXf8NRI.png",
+      "width": 1254,
+      "height": 1254,
+      "hasAlpha": true
     }
   ]
 }

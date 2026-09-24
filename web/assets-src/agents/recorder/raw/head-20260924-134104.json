@@ -1,0 +1,17 @@
+{
+  "id": "recorder",
+  "sheet": "head",
+  "file": "assets-src/agents/recorder/raw/head-20260924-134104.png",
+  "orderedAt": "2026-09-24T13:41:04.636Z",
+  "seconds": 86,
+  "effort": "high",
+  "styleAnchorSha256": "3eeb54d5ca4c55e4c2f9fc254f33d22326e550a5f5338eda8fce67bb6be2d18a",
+  "references": [
+    "assets-src/anchors/style-anchor.png"
+  ],
+  "subject": "assets-src/agents/recorder/subject-head.txt",
+  "codexOutput": "/Users/jinharin/.codex/generated_images/01a0d3a4-a924-7950-bf46-392f0f608f36/call_U4pKSK4MHc78Za4WNTXf8NRI.png",
+  "width": 1254,
+  "height": 1254,
+  "hasAlpha": true
+}

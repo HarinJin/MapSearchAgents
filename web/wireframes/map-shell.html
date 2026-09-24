@@ -182,7 +182,7 @@
         <div class="agent" id="agent">
           <div class="char" id="mainChar"></div>
           <div class="helpers"><div id="helper1"></div></div>
-          <div class="glass bubble" id="bubble"><b>통역사</b>강남→판교 길 위에서 찾았어요</div>
+          <div class="glass bubble" id="bubble"><b></b>강남→판교 길 위에서 찾았어요</div>
         </div>
         <div class="glass dock">
           <button class="grabber" id="grabber" aria-label="목록 열기"><span id="grabLabel"></span></button>
@@ -211,6 +211,7 @@
   <div class="tag" id="tag"></div>
 
 <script src="eye-rig.js"></script>
+<script src="cast.js"></script>
 <script>
   // Places 6-8 share one spot on purpose, to show the cluster marker → poker-fan cards.
   const PLACES = [
@@ -241,16 +242,20 @@
     markersEl.appendChild(m); s.el = m;
   });
 
-  const head = { body: '../assets-src/agents/interpreter/raw/head-20260924-131345.png', face: { cx: 54, cy: 52, rx: 15, ry: 10 } };
-  const main = createEyeRig($('mainChar'), head);
-  const helper = createEyeRig($('helper1'), { body: 'assets/body-faceless-demo.png' });
+  // Results are on screen: the answer came from verify, while recommend is still working (it finishes last).
+  const pick = (stage, fallback) => { const c = castById(STAGE_CAST[stage]); return c && c.body ? c : castById(fallback); };
+  const presenter = pick('verify', 'interpreter');
+  const main = createEyeRig($('mainChar'), presenter);
+  const worker = pick('recommend', 'interpreter');
+  const helper = createEyeRig($('helper1'), worker.id === presenter.id ? { body: 'assets/body-faceless-demo.png' } : worker);
   helper.set('work');
   const deckEl = $('deck'), bubble = $('bubble'), mapEl = $('map'), overlay = $('overlay');
   const narrow = () => innerWidth < 768;
 
   const state = { queue: PLACES.slice(), liked: [], passed: [], chosen: null, cluster: null };
 
-  function say(t) { bubble.innerHTML = '<b>통역사</b>' + t; }
+  function say(t) { bubble.innerHTML = '<b>' + presenter.name + '</b>' + t; }
+  bubble.firstChild.textContent = presenter.name;
   function lookAtDeck() { const r = deckEl.getBoundingClientRect(); if (r.width) main.follow({ x: r.left + r.width / 2, y: r.top + r.height / 3 }); }
 
   function renderList() {

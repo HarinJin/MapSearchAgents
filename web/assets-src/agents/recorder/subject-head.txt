@@ -1,0 +1,4 @@
+SUBJECT: 기록원 (the recorder), the agent that reads place reviews and writes them up as a guide.
+Use case: a cute agent character head for a map search web app. Its two eyes are drawn separately in code and slide across the head to fake a 3D turn, so the head must read clearly with no face.
+Subject: a small spiral notepad shaped as a soft, squishy, slightly lumpy head, taller than it is wide, seen from the front, with rounded corners and a gently wobbly outline drawn in the same loose hand-drawn way as the cloud in reference image 1. Three short rounded wire rings stick up along the top edge. The only inner line is one short straight stroke near the bottom edge, hinting at the pages.
+Accent color: soft mint green, on a thin elastic band running down the right side only.

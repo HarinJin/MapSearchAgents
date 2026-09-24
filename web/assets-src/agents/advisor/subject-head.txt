@@ -1,0 +1,4 @@
+SUBJECT: 조언가 (the advisor), the agent that suggests other ways to ask and hidden conditions the user may have missed.
+Use case: a cute agent character head for a map search web app. Its two eyes are drawn separately in code and slide across the head to fake a 3D turn, so the head must read clearly with no face.
+Subject: a speech bubble shaped as a soft, squishy, slightly lumpy head, a wide rounded oval with a gently wobbly outline drawn in the same loose hand-drawn way as the cloud in reference image 1. A short, stubby, rounded tail pokes out from the lower left. A small round badge, like a notification dot, sits on the upper right edge, overlapping the outline. The only inner line is one short curved stroke near the upper left edge.
+Accent color: soft coral, on the round badge only.

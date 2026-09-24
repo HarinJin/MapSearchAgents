@@ -1,0 +1,33 @@
+BRIEF START
+STYLE ANCHOR LOCK (HARD REQUIREMENT)
+Reference image 1 (style-anchor.png) is the only authority for drawing style. Match it exactly:
+- thick, slightly wobbly hand-drawn black ink outline, same stroke weight relative to object size as the reference
+- flat pure white fill inside every shape; no shading, no gradient, no texture, no halftone, no 3D render
+- a thick white sticker border hugging the outside of every standalone shape (bodies, props, floating symbols); face features that sit on a body get no sticker border
+- when a face is requested: small solid black dot eyes and a small single-line curved smile, like the reference
+- colors: black ink and white only, plus at most ONE accent color, and only if the brief names it
+Use reference image 1 for STYLE ONLY. Do not copy its subject (the cloud shape) unless the brief explicitly asks for a cloud.
+If more reference images are attached after it, they show this character's approved shape; keep that shape identical.
+
+FORMAT LOCK: CHARACTER HEAD
+- one square image with a transparent background (real alpha). If real transparency is impossible, use flat pure white #FFFFFF and nothing else.
+- exactly one character head, front view, centered, about 70% of the canvas width, with even empty space around it.
+- the head is the whole character: no body, no neck, no arms, no legs.
+- NO face at all: no eyes, no mouth, no blush, no marks where a face would be. The middle of the head stays plain white and empty, because the eyes are added later in code.
+- interior lines kept to the minimum the reference image uses (one or two short inner strokes at most). No pattern, no symbol, no text, no letters, no numbers.
+- no ground shadow, no background objects.
+
+SUBJECT: 조언가 (the advisor), the agent that suggests other ways to ask and hidden conditions the user may have missed.
+Use case: a cute agent character head for a map search web app. Its two eyes are drawn separately in code and slide across the head to fake a 3D turn, so the head must read clearly with no face.
+Subject: a speech bubble shaped as a soft, squishy, slightly lumpy head, a wide rounded oval with a gently wobbly outline drawn in the same loose hand-drawn way as the cloud in reference image 1. A short, stubby, rounded tail pokes out from the lower left. A small round badge, like a notification dot, sits on the upper right edge, overlapping the outline. The only inner line is one short curved stroke near the upper left edge.
+Accent color: soft coral, on the round badge only.
+BRIEF END
+
+EXECUTION
+- Call your built-in image generation tool exactly once to create this one image. Do not write code, scripts, or files yourself.
+- The image tool's prompt must be the text between BRIEF START and BRIEF END, copied word for word. Do not rewrite, shorten, translate, or add to it.
+- Pass every reference image path listed below to the image tool as referenced images, in the listed order.
+- After the image is generated, reply with the absolute path of the saved PNG on one line starting with OUTPUT_PATH= and nothing else.
+
+REFERENCE IMAGE PATHS (in order):
+1. /Users/jinharin/Desktop/Harin-projects/programming/MapSearchAgents/web/assets-src/anchors/style-anchor.png

@@ -1,0 +1,17 @@
+{
+  "id": "inspector",
+  "sheet": "head",
+  "file": "assets-src/agents/inspector/raw/head-20260924-133742.png",
+  "orderedAt": "2026-09-24T13:37:42.155Z",
+  "seconds": 92,
+  "effort": "high",
+  "styleAnchorSha256": "3eeb54d5ca4c55e4c2f9fc254f33d22326e550a5f5338eda8fce67bb6be2d18a",
+  "references": [
+    "assets-src/anchors/style-anchor.png"
+  ],
+  "subject": "assets-src/agents/inspector/subject-head.txt",
+  "codexOutput": "/Users/jinharin/.codex/generated_images/01a0d3a1-7cd3-7fa2-99f6-6519a59f7fc1/call_oDFSJFwy4UYG6ym6FWFHR7Yu.png",
+  "width": 1254,
+  "height": 1254,
+  "hasAlpha": true
+}

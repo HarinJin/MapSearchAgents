@@ -59,6 +59,7 @@
     let t0 = performance.now();
     let nextBlink = t0 + 1500 + Math.random() * 2500;
     let blinkUntil = 0;
+    let alive = true;
 
     function lookFromPoint() {
       const r = host.getBoundingClientRect();
@@ -69,9 +70,13 @@
     }
 
     function frame(now) {
+      if (!alive) return;
       const t = (now - t0) / 1000;
       let [tx, ty] = follow ? lookFromPoint() : target.look;
       if (target.scan && !follow) tx = Math.sin(t * 3.2) * 0.85;
+      // keep the look inside a round range so diagonal looks don't reach the face-box corners
+      const reach = Math.hypot(tx, ty);
+      if (reach > 1) { tx /= reach; ty /= reach; }
       const k = 0.14;
       cur.lx += (tx - cur.lx) * k;
       cur.ly += (ty - cur.ly) * k;
@@ -117,6 +122,7 @@
       look(lx, ly) { target = { ...target, look: [lx, ly], scan: false }; follow = null; },
       follow(point) { follow = point; },
       unfollow() { follow = null; },
+      destroy() { alive = false; shadow.remove(); stage.remove(); host.style.opacity = ''; },
       states: Object.keys(STATES),
     };
   };

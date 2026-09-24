@@ -1,0 +1,4 @@
+SUBJECT: 검수원 (the inspector), the agent that checks each place against the user's conditions and writes the answer.
+Use case: a cute agent character head for a map search web app. Its two eyes are drawn separately in code and slide across the head to fake a 3D turn, so the head must read clearly with no face.
+Subject: a small magnifying glass shaped as a soft, squishy head. The round lens is the head itself, a slightly lumpy circle with a gently wobbly outline drawn in the same loose hand-drawn way as the cloud in reference image 1. A short, thick, rounded handle sticks out from the lower right of the lens, tilted about 45 degrees. The only inner line is one short curved glint stroke just inside the upper left edge of the lens.
+Accent color: warm sunflower yellow, on the handle only.

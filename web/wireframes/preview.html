@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>와이어프레임 미리보기</title>
-<!-- Shows map-shell.html at fixed viewport widths side by side (iframe width = that frame's viewport, so media queries apply). -->
+<!-- Shows a wireframe page (?page=, default map-shell.html) at fixed viewport widths side by side (iframe width = that frame's viewport, so media queries apply). -->
 <style>
   body { margin: 0; padding: 24px; background: #f2f2f7; font: 13px -apple-system, sans-serif; display: flex; gap: 32px; align-items: flex-start; }
   figure { margin: 0; }
@@ -21,5 +21,9 @@
     <figcaption>좁은 화면 390 × 844 (보통 크기의 55%)</figcaption>
     <div class="frame" style="width:214.5px;height:464.2px"><iframe src="map-shell.html" width="390" height="844" style="transform:scale(.55)"></iframe></div>
   </figure>
+  <script>
+    const target = new URLSearchParams(location.search).get('page');
+    if (target && /^[\w-]+\.html$/.test(target)) document.querySelectorAll('iframe').forEach(f => { f.src = target; });
+  </script>
 </body>
 </html>

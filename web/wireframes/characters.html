@@ -3,63 +3,136 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>눈 연출 시연</title>
-<!-- 캐릭터 방향 시험 v2: 큰 세로 눈 두 개만으로 표현 (입·홍조 없음). 몸은 앵커 구름에서 얼굴만 지운 임시 몸이다. -->
+<title>캐릭터 확인</title>
+<!-- 캐릭터 선택창: 실제 AI 에이전트 수만큼의 머리를 골라 눈 연출(상태·따라보기·크기)을 확인한다. 배역 정본은 cast.js. -->
 <style>
-  body { margin: 0; min-height: 100vh; background: #d1d1d6; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Pretendard Variable", sans-serif; color: #1c1c1e; display: grid; place-items: center; }
-  main { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 32px 16px; }
-  .note { max-width: 520px; text-align: center; color: #3a3a3c; font-size: 13px; }
-  .hero { width: 280px; height: 280px; }
+  :root { --ink: #1c1c1e; --sub: #48484a; --line: #8e8e93; --face: #fff; --ground: #d1d1d6; --gap: 10px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--ground); color: var(--ink); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Pretendard Variable", sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  .lede { margin: 0; color: var(--sub); font-size: 13px; }
+  .panel { background: var(--face); border: 1px solid var(--line); border-radius: 20px; padding: 20px; display: grid; justify-items: center; gap: 14px; }
+  .hero { width: min(260px, 70vw); aspect-ratio: 1; }
+  .who { text-align: center; display: flex; flex-direction: column; gap: 2px; }
+  .who strong { font-size: 20px; }
+  .who .meta { color: var(--sub); font-size: 13px; }
+  .who code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--ground); border-radius: 6px; padding: 1px 6px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-  button { font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 999px; border: 1px solid #8e8e93; background: #fff; cursor: pointer; }
-  button.on { background: #1c1c1e; color: #fff; border-color: #1c1c1e; }
-  .sizes { display: flex; gap: 28px; align-items: flex-end; margin-top: 8px; }
-  .sizes figure { margin: 0; text-align: center; font-size: 11px; color: #555; }
+  button { font: inherit; font-size: 13px; color: var(--ink); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--face); cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--face); border-color: var(--ink); }
+  .sizes { display: flex; gap: 24px; align-items: flex-end; justify-content: center; flex-wrap: wrap; padding-top: 6px; border-top: 1px solid var(--ground); width: 100%; }
+  .sizes figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--sub); }
+  .picker h2 { margin: 0 0 8px; font-size: 13px; color: var(--sub); font-weight: 600; }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+  .tile { border-radius: 16px; padding: 10px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+  .tile .mini { width: 72px; height: 72px; }
+  .tile .nm { font-weight: 600; font-size: 13px; }
+  .tile .ob { font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .tile[aria-pressed="true"] { background: var(--face); color: var(--ink); border: 2px solid var(--ink); }
+  .tile[aria-pressed="true"] .ob { color: var(--sub); }
+  .tile:disabled { cursor: default; border-style: dashed; background: transparent; }
+  .tile:disabled .mini { display: grid; place-items: center; color: var(--line); font-size: 11px; border: 1px dashed var(--line); border-radius: 50%; }
+  .hint { margin: 0; font-size: 12px; color: var(--sub); text-align: center; }
+  @media (min-width: 720px) {
+    .panel { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; column-gap: 32px; padding: 24px 32px; }
+    .panel .hero { grid-row: 1 / span 4; }
+    .who { text-align: left; }
+    .row, .sizes { justify-content: flex-start; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <p class="note">표정은 눈 두 개로만 한다. 눈이 머리 위를 옮겨 다니면서 가장자리로 갈수록 좁아져 머리가 돌아가는 것처럼 보인다(유사 3D).<br>머리: 통역사(GPT 발주 v2 마스터). 눈 크기: 앵커 원본 눈 크기의 면적 2배(하린 지정).</p>
-  <div class="hero" id="hero"></div>
-  <div class="row" id="buttons"></div>
-  <div class="row"><button id="followBtn">마우스 따라보기</button></div>
-  <div class="sizes">
-    <figure><div id="s1" style="width:120px;height:120px"></div>검색창 옆 (크게)</figure>
-    <figure><div id="s2" style="width:64px;height:64px"></div>같이 일하는 중 (작게)</figure>
-    <figure><div id="s3" style="width:40px;height:40px"></div>쉬는 중 (아바타)</figure>
-    <figure><div id="s4" style="width:120px;height:120px"></div>비교: 앵커 구름(임시)</figure>
-  </div>
+  <header>
+    <h1>캐릭터 확인</h1>
+    <p class="lede">실제로 일하는 AI 에이전트 4명만 캐릭터가 있다. 코드가 하는 단계(지도 검색·길 계산·리뷰 모으기)는 진행 문구만 뜬다.</p>
+  </header>
+
+  <section class="picker">
+    <h2>캐릭터 선택</h2>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="panel" aria-live="polite">
+    <div class="hero" id="hero"></div>
+    <div class="who">
+      <strong id="name"></strong>
+      <span class="meta"><span id="object"></span> · 맡은 단계 <code id="stage"></code></span>
+      <span class="meta" id="job"></span>
+    </div>
+    <div class="row" id="states" role="group" aria-label="상태"></div>
+    <div class="row"><button id="followBtn" aria-pressed="false">마우스 따라보기</button></div>
+    <div class="sizes">
+      <figure><div id="s1" style="width:120px;height:120px"></div>명령창 위 (크게)</figure>
+      <figure><div id="s2" style="width:64px;height:64px"></div>같이 일하는 중 (작게)</figure>
+      <figure><div id="s3" style="width:40px;height:40px"></div>건너뜀 (아바타)</figure>
+    </div>
+  </section>
+
+  <p class="hint">← → 키로도 바꿀 수 있다. 눈 크기는 앵커 원본 눈의 면적 2배(하린 지정).</p>
 </main>
 <script src="eye-rig.js"></script>
+<script src="cast.js"></script>
 <script>
-  // interpreter head (v2 master order) and its blank cover area for the eyes
-  const head = { body: '../assets-src/agents/interpreter/raw/head-20260924-131345.png', face: { cx: 54, cy: 52, rx: 15, ry: 10 } };
-  const hero = createEyeRig(document.getElementById('hero'), head);
-  const small = [
-    createEyeRig(document.getElementById('s1'), head),
-    createEyeRig(document.getElementById('s2'), head),
-    createEyeRig(document.getElementById('s3'), head),
-  ];
-  createEyeRig(document.getElementById('s4'), { body: 'assets/body-faceless-demo.png' });
-  small[1].set('work'); small[2].set('skipped');
-  const labels = { idle: '쉬는 중', think: '생각 중 (통역사)', work: '두리번 (탐정)', pleased: '다 됐어요', sheepish: '머쓱 (실패)', skipped: '흐리게 (건너뜀)' };
-  const box = document.getElementById('buttons');
-  let active;
-  for (const s of hero.states) {
+  const $ = id => document.getElementById(id);
+  const LABELS = { idle: '쉬는 중', think: '생각 중', work: '일하는 중', pleased: '다 됐어요', sheepish: '머쓱 (실패)', skipped: '흐리게 (건너뜀)' };
+  const ready = CAST.filter(c => c.body);
+  let sel = null, rigs = [], stateName = 'idle', following = false;
+
+  // picker tiles: live idle heads for delivered characters, a dashed slot for pending orders
+  for (const c of CAST) {
     const b = document.createElement('button');
-    b.textContent = labels[s];
-    b.onclick = () => { hero.set(s); small[0].set(s); active && active.classList.remove('on'); b.classList.add('on'); active = b; follow(false); };
-    box.appendChild(b);
-    if (s === 'idle') { b.classList.add('on'); active = b; }
+    b.className = 'tile'; b.dataset.id = c.id; b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `<div class="mini"></div><span class="nm">${c.name}</span><span class="ob">${c.object}</span>`;
+    if (c.body) { createEyeRig(b.querySelector('.mini'), { body: c.body, face: c.face }); b.onclick = () => select(c.id); }
+    else { b.disabled = true; b.querySelector('.mini').textContent = '발주 중'; }
+    $('tiles').appendChild(b);
   }
-  const fb = document.getElementById('followBtn');
-  let following = false;
-  const onMove = e => { hero.follow({ x: e.clientX, y: e.clientY }); small[0].follow({ x: e.clientX, y: e.clientY }); };
+
+  const stateBox = $('states');
+  for (const s of Object.keys(LABELS)) {
+    const b = document.createElement('button');
+    b.textContent = LABELS[s]; b.dataset.state = s; b.setAttribute('aria-pressed', String(s === stateName));
+    b.onclick = () => { follow(false); apply(s); };
+    stateBox.appendChild(b);
+  }
+
+  function select(id) {
+    const c = castById(id);
+    if (!c || !c.body) return;
+    sel = c;
+    history.replaceState(null, '', '#' + id);
+    rigs.forEach(r => r.destroy());
+    rigs = ['hero', 's1', 's2', 's3'].map(h => createEyeRig($(h), { body: c.body, face: c.face }));
+    rigs[2].set('work'); rigs[3].set('skipped');
+    $('name').textContent = c.name; $('object').textContent = c.object + ' 머리';
+    $('stage').textContent = c.stage; $('job').textContent = c.job;
+    for (const t of $('tiles').children) t.setAttribute('aria-pressed', String(t.dataset.id === id));
+    apply(stateName);
+    if (following) follow(true);
+  }
+
+  function apply(s) {
+    stateName = s;
+    rigs[0].set(s); rigs[1].set(s);
+    for (const b of stateBox.children) b.setAttribute('aria-pressed', String(b.dataset.state === s));
+  }
+
+  const onMove = e => { rigs[0].follow({ x: e.clientX, y: e.clientY }); rigs[1].follow({ x: e.clientX, y: e.clientY }); };
   function follow(on) {
-    following = on; fb.classList.toggle('on', on);
-    if (on) addEventListener('pointermove', onMove); else { removeEventListener('pointermove', onMove); }
+    following = on; $('followBtn').setAttribute('aria-pressed', String(on));
+    if (on) addEventListener('pointermove', onMove); else removeEventListener('pointermove', onMove);
   }
-  fb.onclick = () => { follow(!following); if (!following) { hero.set('idle'); small[0].set('idle'); } };
+  $('followBtn').onclick = () => { follow(!following); if (!following) apply(stateName); };
+
+  addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const i = ready.indexOf(sel), n = ready.length;
+    select(ready[(i + (e.key === 'ArrowRight' ? 1 : -1) + n) % n].id);
+  });
+
+  select((ready.find(c => c.id === location.hash.slice(1)) || ready[0]).id);
 </script>
 </body>
 </html>
