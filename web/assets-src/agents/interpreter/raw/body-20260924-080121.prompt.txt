@@ -1,0 +1,35 @@
+STYLE ANCHOR LOCK (HARD REQUIREMENT)
+Reference image 1 (style-anchor.png) is the only authority for drawing style. Match it exactly:
+- thick, slightly wobbly hand-drawn black ink outline, same stroke weight relative to object size as the reference
+- flat pure white fill inside every shape; no shading, no gradient, no texture, no halftone, no 3D render
+- a thick white sticker border hugging the outside of every standalone shape (bodies, props, floating symbols); face features that sit on a body get no sticker border
+- when a face is requested: small solid black dot eyes and a small single-line curved smile, like the reference
+- colors: black ink and white only, plus at most ONE accent color, and only if the brief names it
+Use reference image 1 for STYLE ONLY. Do not copy its subject (the cloud shape) unless the brief explicitly asks for a cloud.
+If more reference images are attached after it, they show this character's approved shape; keep that shape identical.
+
+FORMAT LOCK: CHARACTER BODY PARTS SHEET
+- one square image with a transparent background (real alpha). If real transparency is impossible, use flat pure white #FFFFFF and nothing else.
+- exactly 4 separate parts laid out on an invisible 2 x 2 grid. Do NOT draw grid lines, frames, or cell borders.
+- every part is centered in its own quarter with at least 15% empty space on all sides. Parts never touch or overlap.
+- top-left: the character body, front view, with NO face (no eyes, no mouth, no blush).
+- top-right: the same body turned about 30 degrees toward the viewer's left (three-quarter view), NO face.
+- bottom-left: the same body turned about 30 degrees toward the viewer's right (three-quarter view), NO face.
+- bottom-right: the role prop as its own separate detachable part, at the scale it would have next to the body.
+- the three body views have the same size, proportions, and details.
+- no text, no letters, no numbers, no labels, no ground shadow.
+
+SUBJECT: 통역사 (the interpreter)
+Use case: sprite parts for a cute agent character in a map search web app. The parts are cut out and layered into a 2.5D animated character that appears while the app is working. This character turns what people say into a map search plan, so its body is a small dictionary.
+Subject: a thick, chubby hardcover dictionary standing upright like a little creature, slightly taller than wide, with softly rounded corners. Its right side shows the stacked page edges as a few thin parallel ink lines. The front cover is plain white and mostly empty, leaving the upper middle free for a face that is added later. One small double-arrow symbol (two short arrows pointing in opposite directions) sits near the top edge of the cover and is the only mark on it.
+Details: no arms and no legs (limbs are separate shared parts). The three body views have no bookmark ribbon.
+Prop: a short, soft bookmark ribbon with a forked tail, drawn alone so it can be attached to the top edge of the book and sway.
+Accent color: soft sky blue, used only on the ribbon.
+
+EXECUTION
+- Use your built-in image generation tool exactly once to create this one image. Do not write code, scripts, or files yourself.
+- Pass every reference image path listed below to the image tool as referenced images, in the listed order.
+- After the image is generated, reply with the absolute path of the saved PNG on one line starting with OUTPUT_PATH= and nothing else.
+
+REFERENCE IMAGE PATHS (in order):
+1. /Users/jinharin/Desktop/Harin-projects/programming/MapSearchAgents/web/assets-src/anchors/style-anchor.png

@@ -1,0 +1,17 @@
+{
+  "id": "shared",
+  "sheet": "face",
+  "file": "assets-src/agents/shared/raw/face-20260924-080401.png",
+  "orderedAt": "2026-09-24T08:04:01.623Z",
+  "seconds": 92,
+  "effort": "high",
+  "styleAnchorSha256": "3eeb54d5ca4c55e4c2f9fc254f33d22326e550a5f5338eda8fce67bb6be2d18a",
+  "references": [
+    "assets-src/anchors/style-anchor.png"
+  ],
+  "subject": "assets-src/agents/shared/subject-face.txt",
+  "codexOutput": "/Users/jinharin/.codex/generated_images/01a0d26f-fd67-7390-90cc-1854f52ac25e/call_TvYhtQnuWpg8M7xOzcF0Oybm.png",
+  "width": 1254,
+  "height": 1254,
+  "hasAlpha": true
+}
