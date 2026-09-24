@@ -16,7 +16,7 @@ const CATEGORY_NAMES = {
 const STRATEGY_LABELS = {
   radius: '반경 검색',
   route: '경로 검색',
-  point_travel: '실거리 검색'
+  point_travel: '거리 제한 검색'
 };
 
 const CONDITION_STATUS_LABELS = { met: '충족', partial: '부분 충족', unknown: '확인 필요', unmet: '불충족' };
@@ -1249,9 +1249,11 @@ function pollGuideJob(jobId) {
   document.getElementById('feed').appendChild(turn);
   document.getElementById('feed').scrollTop = document.getElementById('feed').scrollHeight;
 
+  // The status poll reports the stage (reviews n/total → writing); the tick keeps the clock moving.
+  let stageText = '가이드 생성 중... 보통 3~4분 걸려요';
   const tickTimer = setInterval(() => {
     const bubble = turn.querySelector('.guide-progress');
-    if (bubble) bubble.textContent = `📖 가이드 생성 중... 보통 3~4분 걸려요 (${formatElapsed(Date.now() - startedAt)})`;
+    if (bubble) bubble.textContent = `📖 ${stageText} (${formatElapsed(Date.now() - startedAt)})`;
   }, 1000);
 
   const stop = () => {
@@ -1273,14 +1275,20 @@ function pollGuideJob(jobId) {
         stop();
         if (payload.meta?.budget) updateBudgetBadge(payload.meta.budget);
         turn.innerHTML = guideDoneHtml(payload.url, payload.degraded);
+        return;
       }
       // status === 'running' — keep polling.
+      if (payload.stage === 'collect' && payload.progress) {
+        stageText = `리뷰 모으는 중 ${payload.progress.done}/${payload.progress.total}`;
+      } else if (payload.stage === 'write') {
+        stageText = '가이드를 적는 중... 보통 3~4분 걸려요';
+      }
     } catch {
       // Transient network error — stay on the progress bubble and retry on the next tick.
     }
   };
 
-  const pollTimer = setInterval(poll, 5000);
+  const pollTimer = setInterval(poll, 3000);
 }
 
 async function handleGuideClick(btn) {

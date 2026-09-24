@@ -37,12 +37,18 @@
   td.type { width: 130px; font-weight: 600; }
   td.data { color: #333; word-break: break-all; }
   .empty { color: var(--muted); }
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
+  .thumb { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fafafa; }
+  .thumb img { display: block; width: 100%; height: 90px; object-fit: cover; background: var(--line); }
+  .thumb div { padding: 6px 8px; font-size: 12px; }
+  .ok { color: var(--done); font-weight: 600; }
+  .bad { color: var(--failed); font-weight: 600; }
 </style>
 </head>
 <body>
 <main>
   <h1>단계 알림 확인 화면 (개발용)</h1>
-  <p class="sub">백엔드 <code>POST /api/turn</code> + <code>GET /api/turn/{id}/events</code>(SSE)를 그대로 보여 줍니다. 리디자인 화면이 아니라 알림 통로 점검용입니다.</p>
+  <p class="sub">백엔드 <code>POST /api/turn</code> + <code>GET /api/turn/{id}/events</code>(SSE)를 그대로 보여 줍니다. 해외(구글) 결과가 5곳 이상이면 가이드 스트림(<code>/api/guide/{jobId}/events</code>)도 시험할 수 있습니다. 리디자인 화면이 아니라 알림 통로 점검용입니다.</p>
   <form id="ask">
     <input type="text" id="message" placeholder="예: 강남에서 판교 가는 길에 점심 먹을 곳" autocomplete="off">
     <button type="submit">보내기</button>
@@ -55,10 +61,10 @@
 </main>
 <script>
 (() => {
-  const STAGES = ['understand', 'search', 'route', 'verify', 'recommend'];
-  const LABEL = { understand: '이해', search: '검색', route: '길·실거리', verify: '확인·답변', recommend: '추천' };
+  const STAGES = ['understand', 'search', 'route', 'verify', 'recommend', 'guide.collect', 'guide.write'];
+  const LABEL = { understand: '이해', search: '검색', route: '길·실거리', verify: '확인·답변', recommend: '추천', 'guide.collect': '가이드 리뷰', 'guide.write': '가이드 작성' };
   const STATUS = { working: '일하는 중', done: '완료', failed: '실패', skipped: '건너뜀' };
-  let session = null, source = null, clarifyTurn = null;
+  let session = null, source = null, guideSource = null, clarifyTurn = null;
   const $ = (id) => document.getElementById(id);
 
   function resetView() {
@@ -89,6 +95,7 @@
 
   async function send(message, extra = {}) {
     if (source) source.close();
+    if (guideSource) guideSource.close();
     resetView();
     const body = { message, session, ...extra };
     if (!body.clientLocation && $('withLoc').checked) body.clientLocation = await getLocation();
@@ -97,10 +104,29 @@
     if (error) { card('요청 오류', esc(error)); return; }
     session = sid;
     source = new EventSource(`/api/turn/${turnId}/events`);
-    source.onmessage = (e) => render(JSON.parse(e.data));
+    source.onmessage = (e) => render(JSON.parse(e.data), source);
   }
 
-  function render({ seq, t, type, data }) {
+  // Guide: cost preview → confirm → stream (same envelope as a turn).
+  async function startGuide(btn) {
+    btn.disabled = true;
+    const preview = await (await fetch('/api/guide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session, confirm: false }) })).json();
+    if (preview.error) { card('가이드 불가', esc(preview.message || preview.error)); return; }
+    const el = card('가이드 비용 확인', `<p>${esc(preview.message)}</p><button type="button">확인하고 만들기</button>`);
+    el.querySelector('button').onclick = async (e) => {
+      e.target.disabled = true;
+      const job = await (await fetch('/api/guide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session, confirm: true }) })).json();
+      if (!job.events) { card('가이드 오류', esc(job.message || job.error)); return; }
+      guideSource = new EventSource(job.events);
+      guideSource.onmessage = (m) => render(JSON.parse(m.data), guideSource);
+    };
+  }
+
+  function thumbs(places) {
+    return `<div class="thumbs">${places.map((p) => `<div class="thumb">${p.photoUrl ? `<img src="${esc(p.photoUrl)}" alt="" loading="lazy">` : '<img alt="">'}<div><b>${esc(p.displayName)}</b><br>${p.rating != null ? `⭐ ${esc(p.rating)} (${esc(p.reviewCount ?? 0)})` : '평점 없음'}${p.openNow === true ? ' · 🟢' : p.openNow === false ? ' · 🔴' : ''}</div></div>`).join('')}</div>`;
+  }
+
+  function render({ seq, t, type, data }, stream) {
     const row = document.createElement('tr');
     row.innerHTML = `<td class="t">${(t / 1000).toFixed(2)}s</td><td class="type">${esc(type)}</td><td class="data">${esc(summarize(type, data))}</td>`;
     $('log').appendChild(row);
@@ -111,7 +137,13 @@
       el.querySelector('span').textContent = STATUS[data.status] || data.status;
       el.querySelector('small').textContent = data.message || '';
     }
-    if (type === 'echo') card('들은 것 (에코, 코드)', `<div class="chips">${data.chips.map((c) => `<span class="chip">${esc(c.kind)} · ${esc(c.text)}</span>`).join('') || '<span class="empty">없음</span>'}</div>`);
+    if (type === 'echo' && !data.anchor) card('들은 것 (에코, 코드)', `<div class="chips">${data.chips.map((c) => `<span class="chip">${esc(c.kind)} · ${esc(c.text)}</span>`).join('') || '<span class="empty">없음</span>'}</div>`);
+    if (type === 'echo' && data.anchor) card('지도 먼저 이동 (에코 좌표)', `<p>${esc(data.anchor.name)} <span class="empty">· ${esc(data.anchor.source)} · ${data.anchor.lat.toFixed(5)}, ${data.anchor.lng.toFixed(5)}</span></p>`);
+    if (type === 'places') {
+      const r = data.response, v = r.meta?.validation;
+      const el = card(`장소 ${r.places.length}곳 · ${esc(r.provider)}`, `<p>검증 ${v ? (v.valid ? '<span class="ok">통과</span>' : '<span class="bad">오류</span>') + ` · 자동 수정 ${v.fixes.length} · 오류 ${v.errors.length} · 경고 ${v.warningCount}` : '<span class="empty">없음</span>'}</p>${thumbs(r.places.slice(0, 6))}${r.provider === 'google' && r.places.length >= 5 ? '<p style="margin-top:8px"><button type="button" class="ghost" data-guide>가이드 만들기 (비용 먼저 보기)</button></p>' : ''}`);
+      el.querySelector('[data-guide]')?.addEventListener('click', (e) => startGuide(e.target));
+    }
     if (type === 'understood' && data.action === 'clarify') {
       const geo = data.clarify.options.find((o) => o.type === 'geolocation');
       const placeholder = data.clarify.missing === 'target' ? '찾을 것 (예: 술집)' : '동네 이름 (예: 광교)';
@@ -128,10 +160,15 @@
     if (type === 'understood' && data.action !== 'clarify') card(`이해 (${esc(data.action)})`, `<div class="chips">${(data.conditions || []).map((c) => `<span class="chip">${c.searchable ? '✓' : '?'} ${esc(c.label)}</span>`).join('')}</div><p class="empty">${esc(JSON.stringify(data.plan || data.filter))}</p>`);
     if (type === 'recommendations') card('추천 (눌러서 보내기)', `<p class="empty">${esc(data.situation)}</p><div class="chips">${data.recommendations.map((r) => `<button type="button" class="chip" data-q="${esc(r.query)}">${esc(r.query)}</button>`).join('') || `<span class="empty">${esc(data.skipReason || '제안 없음')}</span>`}</div>`)
       .querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => { $('message').value = b.dataset.q; send(b.dataset.q); }));
-    if (type === 'answer') card('답변', `<p>${esc(data.summary)}</p>`);
+    if (type === 'answer') {
+      card('답변', `<p>${esc(data.summary)}</p><div class="chips" style="margin-top:8px">${(data.suggestions || []).map((q) => `<button type="button" class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('') || '<span class="empty">결과 조정 칩 없음</span>'}</div>`)
+        .querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => { $('message').value = b.dataset.q; send(b.dataset.q); }));
+    }
+    if (type === 'enriched') card(`가이드용 보강 ${data.places.length}곳 (사진은 /api/photo 대리 주소)`, thumbs(data.places));
+    if (type === 'guide') card('가이드', `<p><b>섹션</b> ${data.sections.map((x) => esc(`${x.icon || ''} ${x.title}`)).join(' · ')}</p><p><b>팁</b></p><ul>${data.tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${data.warnings.length ? `<p><b>주의</b> ${data.warnings.map((w) => esc(`${w.placeName}: ${w.text}`)).join(' · ')}</p>` : ''}`);
     if (type === 'error') card(`오류 (${esc(data.stage)})`, esc(data.message));
     if (type === 'turn.accepted') clarifyTurn = data.turnId;
-    if (type === 'turn.done') { card('끝', `${(data.durationMs / 1000).toFixed(1)}초${data.awaiting ? ' · 답을 기다리는 중: ' + esc(data.awaiting) : ''}${data.cancelled ? ' · 취소됨' : ''}`); source.close(); }
+    if (type === 'turn.done') { card('끝', `${(data.durationMs / 1000).toFixed(1)}초${data.awaiting ? ' · 답을 기다리는 중: ' + esc(data.awaiting) : ''}${data.cancelled ? ' · 취소됨' : ''}${data.url ? ` · <a href="${esc(data.url)}" target="_blank" rel="noopener">가이드 페이지 열기</a>` : ''}`); stream.close(); }
   }
 
   resetView();
