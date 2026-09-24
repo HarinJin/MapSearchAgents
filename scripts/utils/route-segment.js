@@ -174,7 +174,11 @@ export function sampleAlongPolyline(polylineCoords, searchRadius = 5000) {
   const interval = calculateOptimalInterval(totalDistance, searchRadius);
 
   const samples = [];
-  let accumulated = 0;
+  // sinceLast spaces the samples; fromStart is what distanceFromStart
+  // reports (it used to report sinceLast, i.e. ~one interval for every
+  // middle sample).
+  let sinceLast = 0;
+  let fromStart = 0;
   let segmentIndex = 1;
 
   // Always include the first point
@@ -189,20 +193,20 @@ export function sampleAlongPolyline(polylineCoords, searchRadius = 5000) {
     const prev = polylineCoords[i - 1];
     const curr = polylineCoords[i];
     const segDist = haversineDistance(prev.lat, prev.lng, curr.lat, curr.lng);
-    accumulated += segDist;
+    sinceLast += segDist;
+    fromStart += segDist;
 
-    if (accumulated >= interval) {
+    if (sinceLast >= interval) {
       // Only add if it's not the last point (we add that separately)
       if (i < polylineCoords.length - 1) {
         samples.push({
           lat: curr.lat,
           lng: curr.lng,
-          distanceFromStart: Math.round(accumulated),
+          distanceFromStart: Math.round(fromStart),
           label: `segment_${segmentIndex}`
         });
         segmentIndex++;
-        // Reset accumulator so next interval is measured from this point
-        accumulated = 0;
+        sinceLast = 0;
       }
     }
   }

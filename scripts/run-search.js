@@ -182,6 +182,41 @@ function planApiCalls(plan) {
 }
 
 /**
+ * Route results come from one keyword search per sample point along the
+ * polyline. Sorting everything by distanceFromStart and cutting to
+ * maxResults kept only the start sample (its own search already fills 15),
+ * so "가는 길에" results all sat at the origin. Pick round-robin across the
+ * samples instead — nearest to each sample first — then order the pick
+ * along the route.
+ */
+function spreadAlongRoute(places, maxResults) {
+  const byDistanceFromStart = (a, b) => (a.distanceFromStart ?? Infinity) - (b.distanceFromStart ?? Infinity);
+  const groups = new Map();
+  for (const place of places) {
+    const key = place.routeSegment ?? '_';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(place);
+  }
+  if (groups.size <= 1) return [...places].sort(byDistanceFromStart);
+
+  const queues = [...groups.values()]
+    .map((group) => [...group].sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity)))
+    .sort((a, b) => byDistanceFromStart(a[0], b[0]));
+  const picked = [];
+  for (let round = 0; picked.length < maxResults; round++) {
+    let added = false;
+    for (const queue of queues) {
+      if (round >= queue.length) continue;
+      picked.push(queue[round]);
+      added = true;
+      if (picked.length >= maxResults) break;
+    }
+    if (!added) break;
+  }
+  return picked.sort(byDistanceFromStart);
+}
+
+/**
  * Execute a search plan end-to-end and return an AgentResponseSchema-shaped result.
  */
 async function runSearch(plan, globalNoCache = false) {
@@ -377,12 +412,12 @@ async function runSearch(plan, globalNoCache = false) {
       })
       .filter(Boolean);
   } else if (strategy === 'route') {
-    ordered = [...deduped].sort((a, b) => (a.distanceFromStart ?? Infinity) - (b.distanceFromStart ?? Infinity));
+    ordered = spreadAlongRoute(deduped, maxResults);
   } else {
     ordered = sortPlaces(deduped, 'distance');
   }
 
-  const totalCount = ordered.length;
+  const totalCount = strategy === 'route' ? deduped.length : ordered.length;
   let finalPlaces = ordered.slice(0, maxResults);
 
   // Time condition: connect the previously-dead parseTimeCondition() to real output
