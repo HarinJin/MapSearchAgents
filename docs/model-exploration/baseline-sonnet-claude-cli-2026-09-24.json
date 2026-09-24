@@ -1,0 +1,503 @@
+[
+  {
+    "id": "B01",
+    "seconds": 6.501,
+    "ans": {
+      "is_simple": true,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "kakao",
+      "category": "CE7",
+      "location_missing": false,
+      "conditions": []
+    }
+  },
+  {
+    "id": "B02",
+    "seconds": 8.633,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "kakao",
+      "category": "FD6",
+      "location_missing": true,
+      "conditions": [
+        "drinking_chat"
+      ]
+    }
+  },
+  {
+    "id": "B03",
+    "seconds": 6.065,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "route",
+      "provider": "kakao",
+      "category": "FD6",
+      "location_missing": false,
+      "conditions": [
+        "food_gentle"
+      ]
+    }
+  },
+  {
+    "id": "B04",
+    "seconds": 6.433,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "point_travel",
+      "provider": "kakao",
+      "category": "FD6",
+      "location_missing": true,
+      "conditions": []
+    }
+  },
+  {
+    "id": "B05",
+    "seconds": 6.545,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "kakao",
+      "category": "FD6",
+      "location_missing": true,
+      "conditions": [
+        "time_now"
+      ]
+    }
+  },
+  {
+    "id": "B06",
+    "seconds": 6.316,
+    "ans": {
+      "is_simple": true,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "google",
+      "category": "FD6",
+      "location_missing": false,
+      "conditions": []
+    }
+  },
+  {
+    "id": "B07",
+    "seconds": 6.309,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "google",
+      "category": "FD6",
+      "location_missing": false,
+      "conditions": [
+        "time_now",
+        "payment_card"
+      ]
+    }
+  },
+  {
+    "id": "B08",
+    "seconds": 6.091,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "kakao",
+      "category": "FD6",
+      "location_missing": true,
+      "conditions": [
+        "pets"
+      ]
+    }
+  },
+  {
+    "id": "B09",
+    "seconds": 6.812,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "kakao",
+      "category": "OTHER",
+      "location_missing": true,
+      "conditions": [
+        "open_late"
+      ]
+    }
+  },
+  {
+    "id": "B10",
+    "seconds": 12.369,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "kakao",
+      "category": "CE7",
+      "location_missing": false,
+      "conditions": [
+        "work_study",
+        "long_stay",
+        "parking"
+      ]
+    }
+  },
+  {
+    "id": "B11",
+    "seconds": 6.061,
+    "ans": {
+      "is_simple": null,
+      "action": "refine",
+      "strategy": null,
+      "provider": "kakao",
+      "category": "FD6",
+      "location_missing": false,
+      "conditions": [
+        "has_exclusion"
+      ]
+    }
+  },
+  {
+    "id": "B12",
+    "seconds": 10.075,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "kakao",
+      "category": null,
+      "location_missing": true,
+      "conditions": []
+    }
+  },
+  {
+    "id": "B13",
+    "seconds": 6.507,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "kakao",
+      "category": "CE7",
+      "location_missing": true,
+      "conditions": [
+        "kids_child",
+        "family"
+      ]
+    }
+  },
+  {
+    "id": "B14",
+    "seconds": 5.982,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "kakao",
+      "category": "CE7",
+      "location_missing": false,
+      "conditions": [
+        "kids_child",
+        "time_specific"
+      ]
+    }
+  },
+  {
+    "id": "B15",
+    "seconds": 7.299,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "route",
+      "provider": "kakao",
+      "category": "FD6",
+      "location_missing": false,
+      "conditions": [
+        "time_specific"
+      ]
+    }
+  },
+  {
+    "id": "B16",
+    "seconds": 6.259,
+    "ans": {
+      "is_simple": true,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "google",
+      "category": "FD6",
+      "location_missing": false,
+      "conditions": []
+    }
+  },
+  {
+    "id": "B17",
+    "seconds": 12.404,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "kakao",
+      "category": "OTHER",
+      "location_missing": false,
+      "conditions": [
+        "has_exclusion"
+      ]
+    }
+  },
+  {
+    "id": "B18",
+    "seconds": 6.43,
+    "ans": {
+      "is_simple": true,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "kakao",
+      "category": "CE7",
+      "location_missing": false,
+      "conditions": []
+    }
+  },
+  {
+    "id": "B19",
+    "seconds": 6.194,
+    "ans": {
+      "is_simple": true,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "kakao",
+      "category": "FD6",
+      "location_missing": false,
+      "conditions": [
+        "drinking_chat"
+      ]
+    }
+  },
+  {
+    "id": "B20",
+    "seconds": 6.199,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "route",
+      "provider": "kakao",
+      "category": "FD6",
+      "location_missing": false,
+      "conditions": []
+    }
+  },
+  {
+    "id": "B21",
+    "seconds": 6.025,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "route",
+      "provider": "kakao",
+      "category": "FD6",
+      "location_missing": false,
+      "conditions": []
+    }
+  },
+  {
+    "id": "B22",
+    "seconds": 7.22,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "point_travel",
+      "provider": "kakao",
+      "category": "FD6",
+      "location_missing": true,
+      "conditions": []
+    }
+  },
+  {
+    "id": "B23",
+    "seconds": 13.648,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "point_travel",
+      "provider": "google",
+      "category": "AT4",
+      "location_missing": true,
+      "conditions": []
+    }
+  },
+  {
+    "id": "B24",
+    "seconds": 6.055,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "route",
+      "provider": "google",
+      "category": "FD6",
+      "location_missing": false,
+      "conditions": []
+    }
+  },
+  {
+    "id": "B25",
+    "seconds": 12.628,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "kakao",
+      "category": "CE7",
+      "location_missing": false,
+      "conditions": []
+    }
+  },
+  {
+    "id": "B26",
+    "seconds": 7.477,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "google",
+      "category": "FD6",
+      "location_missing": false,
+      "conditions": [
+        "time_now"
+      ]
+    }
+  },
+  {
+    "id": "B27",
+    "seconds": 7.629,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "point_travel",
+      "provider": "kakao",
+      "category": "CE7",
+      "location_missing": false,
+      "conditions": [
+        "time_now",
+        "quiet"
+      ]
+    }
+  },
+  {
+    "id": "B28",
+    "seconds": 6.248,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "kakao",
+      "category": "FD6",
+      "location_missing": false,
+      "conditions": [
+        "food_gentle"
+      ]
+    }
+  },
+  {
+    "id": "B29",
+    "seconds": 8.328,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "kakao",
+      "category": "OTHER",
+      "location_missing": false,
+      "conditions": [
+        "kids_child",
+        "family",
+        "long_stay"
+      ]
+    }
+  },
+  {
+    "id": "B30",
+    "seconds": 10.869,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "google",
+      "category": "FD6",
+      "location_missing": false,
+      "conditions": [
+        "family"
+      ]
+    }
+  },
+  {
+    "id": "B31",
+    "seconds": 7.933,
+    "ans": {
+      "is_simple": true,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "google",
+      "category": "OTHER",
+      "location_missing": false,
+      "conditions": []
+    }
+  },
+  {
+    "id": "B32",
+    "seconds": 5.998,
+    "ans": {
+      "is_simple": false,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "kakao",
+      "category": "CE7",
+      "location_missing": false,
+      "conditions": [
+        "work_study"
+      ]
+    }
+  },
+  {
+    "id": "B33",
+    "seconds": 6.151,
+    "ans": {
+      "is_simple": null,
+      "action": "refine",
+      "strategy": null,
+      "provider": "kakao",
+      "category": "CE7",
+      "location_missing": false,
+      "conditions": []
+    }
+  },
+  {
+    "id": "B34",
+    "seconds": 17.472,
+    "ans": {
+      "is_simple": true,
+      "action": "search",
+      "strategy": "radius",
+      "provider": "kakao",
+      "category": null,
+      "location_missing": false,
+      "conditions": []
+    }
+  },
+  {
+    "id": "B35",
+    "seconds": 6.073,
+    "ans": {
+      "is_simple": null,
+      "action": "refine",
+      "strategy": null,
+      "provider": "kakao",
+      "category": null,
+      "location_missing": false,
+      "conditions": []
+    }
+  }
+]
