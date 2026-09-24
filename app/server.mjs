@@ -735,7 +735,9 @@ const ANSWER_SYSTEM_PROMPT = `당신은 지도 검색 결과를 바탕으로 사
 - suggestions는 이번 결과를 조정하는 다음 요청 0~3개입니다. 화면에서 누르면 그 문장이 그대로 사용자의 다음
   메시지로 보내집니다. 그래서 **사용자가 입력창에 직접 칠 말투**로, **이 앱이 실제로 실행할 수 있는 것만** 씁니다.
   - 실행할 수 있는 것:
-    - 이번 결과 좁히기: 거리("500m 안쪽만 보여줘"), 이름·업종 키워드("이름에 키즈 들어간 곳만 보여줘", "카페만 남겨줘")
+    - 이번 결과 좁히기: 거리("<거리> 안쪽만 보여줘"), 이름·업종 키워드("이름에 <단어> 들어간 곳만 보여줘", "<업종>만 남겨줘").
+      **결과가 실제로 줄어드는 경우에만** 쓰세요. 모든 장소가 이미 300m 안이면 "500m 안쪽만"은 쓸모가 없습니다.
+      거리 값은 검색 결과 요약의 거리를 보고 정하고, 키워드는 일부 장소 이름에만 있는 단어로 고르세요.
     - 새로 찾기: 범위 넓히기("반경 3km로 넓혀서 다시 찾아줘"), 다른 키워드("망원동 북카페로 다시 찾아줘"),
       걸어서 N분("강남역에서 걸어서 10분 안 카페 찾아줘"), 가는 길 위("강남에서 판교 가는 길에 있는 카페 찾아줘"),
       다른 동네("합정 근처로 다시 찾아줘")
@@ -827,7 +829,7 @@ async function callAnswerSynthesisLLM(input, { signal } = {}) {
     placeNotes: Array.isArray(parsed.placeNotes) ? parsed.placeNotes : [],
     placeEvidence: Array.isArray(parsed.placeEvidence) ? parsed.placeEvidence : [],
     limitations: Array.isArray(parsed.limitations) ? parsed.limitations : [],
-    suggestions: sendableSuggestions(parsed.suggestions)
+    suggestions: sendableSuggestions(parsed.suggestions, input.response)
   };
 }
 
@@ -836,12 +838,39 @@ async function callAnswerSynthesisLLM(input, { signal } = {}) {
 const ASKING_VOICE = /(?:까요|세요|시겠어요|습니다|해요|어때요|드릴게요)[?.!\s]*$/;
 const NOT_RUNNABLE = /(?:리뷰|후기|평점|별점|주차|노키즈|콘센트|예약|유료)/;
 
-function sendableSuggestions(list) {
+// A narrowing chip must change the list: "500m 안쪽만" when every place is
+// already within 200m, or a name keyword every place (or none) has, does nothing.
+const DISTANCE_CHIP = /(\d+(?:\.\d+)?)\s*(km|킬로|m|미터)\s*(?:안쪽|안|이내)/;
+const NAME_KEYWORD_CHIP = /이름에\s*['"‘“]?(.+?)['"’”]?\s*(?:이|가)?\s*들어간/;
+const ONLY_KEYWORD_CHIP = /^(\S+?)만\s*(?:남겨|보여)/;
+
+function narrowsNothing(text, places) {
+  if (!places.length) return false;
+  const distance = text.match(DISTANCE_CHIP);
+  if (distance && /만/.test(text)) {
+    const meters = Number(distance[1]) * (/km|킬로/.test(distance[2]) ? 1000 : 1);
+    const known = places.map((p) => p.travelDistance ?? p.distance).filter((d) => Number.isFinite(d));
+    if (!known.length) return false;
+    const inside = known.filter((d) => d <= meters).length;
+    return inside === 0 || inside === known.length;
+  }
+  const keyword = (text.match(NAME_KEYWORD_CHIP) || text.match(ONLY_KEYWORD_CHIP))?.[1];
+  if (keyword) {
+    const k = keyword.toLowerCase();
+    const hits = places.filter((p) => `${p.displayName || ''} ${p.categoryName || ''}`.toLowerCase().includes(k)).length;
+    return hits === 0 || hits === places.length;
+  }
+  return false;
+}
+
+function sendableSuggestions(list, response = null) {
   if (!Array.isArray(list)) return [];
+  const places = response?.places || [];
   const kept = [];
   for (const item of list) {
     const text = typeof item === 'string' ? item.trim() : '';
     if (!text || text.length > 45 || ASKING_VOICE.test(text) || NOT_RUNNABLE.test(text) || kept.includes(text)) continue;
+    if (narrowsNothing(text, places)) continue;
     kept.push(text);
     if (kept.length === 3) break;
   }

@@ -123,7 +123,7 @@
   }
 
   function thumbs(places) {
-    return `<div class="thumbs">${places.map((p) => `<div class="thumb">${p.photoUrl ? `<img src="${esc(p.photoUrl)}" alt="" loading="lazy">` : '<img alt="">'}<div><b>${esc(p.displayName)}</b><br>${p.rating != null ? `⭐ ${esc(p.rating)} (${esc(p.reviewCount ?? 0)})` : '평점 없음'}${p.openNow === true ? ' · 🟢' : p.openNow === false ? ' · 🔴' : ''}</div></div>`).join('')}</div>`;
+    return `<div class="thumbs">${places.map((p) => `<div class="thumb">${p.photoUrl ? `<img src="${esc(p.photoUrl)}" alt="" loading="lazy">` : ''}<div><b>${esc(p.displayName)}</b><br>${p.rating != null ? `⭐ ${esc(p.rating)} (${esc(p.reviewCount ?? 0)})` : '평점 없음'}${p.openNow === true ? ' · 🟢' : p.openNow === false ? ' · 🔴' : ''}</div></div>`).join('')}</div>`;
   }
 
   function render({ seq, t, type, data }, stream) {
