@@ -1,0 +1,724 @@
+{
+  "backend": "claude",
+  "opts": {
+    "backend": "claude",
+    "effort": "low"
+  },
+  "ranAt": "2026-09-24T08:04:30.636Z",
+  "results": [
+    {
+      "id": "B01",
+      "seconds": 6.384,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6384
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B02",
+      "seconds": 5.914,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [
+          "drinking_chat"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 5914
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B03",
+      "seconds": 6.205,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "route",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "food_gentle"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6205
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B04",
+      "seconds": 6.154,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "point_travel",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6154
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B05",
+      "seconds": 5.985,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [
+          "time_now"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 5985
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B06",
+      "seconds": 6.232,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "google",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6232
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B07",
+      "seconds": 6.013,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "google",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "time_now",
+          "payment_card"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6013
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B08",
+      "seconds": 6.02,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": true,
+        "conditions": [
+          "pets"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6020
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B09",
+      "seconds": 7.067,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "OTHER",
+        "location_missing": true,
+        "conditions": [
+          "open_late"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 7067
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B10",
+      "seconds": 6.289,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [
+          "work_study",
+          "time_specific",
+          "parking",
+          "budget"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6289
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B11",
+      "seconds": 6.095,
+      "ans": {
+        "is_simple": null,
+        "action": "refine",
+        "strategy": null,
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "has_exclusion"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6095
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B12",
+      "seconds": 6.09,
+      "ans": {
+        "is_simple": null,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": null,
+        "location_missing": true,
+        "conditions": [],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6090
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B13",
+      "seconds": 6.077,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": true,
+        "conditions": [
+          "kids_child",
+          "family"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6077
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B14",
+      "seconds": 5.96,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [
+          "kids_child",
+          "time_specific"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 5960
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B15",
+      "seconds": 6.006,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "route",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "time_specific"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6006
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B16",
+      "seconds": 5.986,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "google",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 5986
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B17",
+      "seconds": 6.911,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "OTHER",
+        "location_missing": false,
+        "conditions": [
+          "has_exclusion"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6911
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B18",
+      "seconds": 5.987,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 5987
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B19",
+      "seconds": 5.998,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "drinking_chat"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 5998
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B20",
+      "seconds": 5.968,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "route",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 5968
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B21",
+      "seconds": 6.165,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "route",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6165
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B22",
+      "seconds": 6.001,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "point_travel",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6001
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B23",
+      "seconds": 6.054,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "point_travel",
+        "provider": "google",
+        "category": "AT4",
+        "location_missing": true,
+        "conditions": [
+          "time_specific"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6054
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B24",
+      "seconds": 6.089,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "route",
+        "provider": "google",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6089
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B25",
+      "seconds": 6.106,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6106
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B26",
+      "seconds": 5.952,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "google",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "time_now"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 5952
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B27",
+      "seconds": 7.231,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "point_travel",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [
+          "time_now",
+          "quiet"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 7231
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B28",
+      "seconds": 5.99,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "food_gentle"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 5990
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B29",
+      "seconds": 6.05,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "AT4",
+        "location_missing": false,
+        "conditions": [
+          "kids_child",
+          "family",
+          "long_stay"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6050
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B30",
+      "seconds": 6.922,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "google",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "family"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6922
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B31",
+      "seconds": 5.87,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "google",
+        "category": "OTHER",
+        "location_missing": false,
+        "conditions": [],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 5870
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B32",
+      "seconds": 6.215,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [
+          "work_study"
+        ],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6215
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B33",
+      "seconds": 6.458,
+      "ans": {
+        "is_simple": null,
+        "action": "refine",
+        "strategy": null,
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6458
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B34",
+      "seconds": 5.955,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "OTHER",
+        "location_missing": false,
+        "conditions": [],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 5955
+      },
+      "model": "sonnet",
+      "usage": null
+    },
+    {
+      "id": "B35",
+      "seconds": 6.658,
+      "ans": {
+        "is_simple": null,
+        "action": "refine",
+        "strategy": null,
+        "provider": null,
+        "category": null,
+        "location_missing": false,
+        "conditions": [],
+        "confidence": null,
+        "backend": "claude",
+        "model": "sonnet",
+        "ms": 6658
+      },
+      "model": "sonnet",
+      "usage": null
+    }
+  ]
+}

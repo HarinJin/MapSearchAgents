@@ -1,0 +1,2838 @@
+{
+  "backend": "jev",
+  "opts": {
+    "backend": "jev"
+  },
+  "ranAt": "2026-09-24T07:59:40.628Z",
+  "results": [
+    {
+      "id": "B01",
+      "seconds": 0.32,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.94,
+          "has_location": 0.97,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.05,
+            "time_specific": 0.02,
+            "open_late": 0.03,
+            "quiet": 0.09,
+            "work_study": 0.02,
+            "long_stay": 0.03,
+            "group": 0.01,
+            "date": 0.01,
+            "budget": 0.02,
+            "payment_card": 0.01,
+            "food_gentle": 0.04,
+            "drinking_chat": 0.13,
+            "has_exclusion": 0.01
+          }
+        },
+        "confidence": {
+          "is_simple": 0.94,
+          "action": 1,
+          "strategy": 1,
+          "provider": 1,
+          "category": 1,
+          "location_missing": 0.97,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.95,
+            "time_specific": 0.98,
+            "open_late": 0.97,
+            "quiet": 0.91,
+            "work_study": 0.98,
+            "long_stay": 0.97,
+            "group": 0.99,
+            "date": 0.99,
+            "budget": 0.98,
+            "payment_card": 0.99,
+            "food_gentle": 0.96,
+            "drinking_chat": 0.87,
+            "has_exclusion": 0.99
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 320,
+        "usage": {
+          "input_tokens": 1528,
+          "output_tokens": 528,
+          "cost": 0.000064176
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1528,
+        "output_tokens": 528,
+        "cost": 0.000064176
+      }
+    },
+    {
+      "id": "B02",
+      "seconds": 0.223,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [
+          "drinking_chat"
+        ],
+        "probabilities": {
+          "is_simple": 0.18,
+          "has_location": 0.14,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.02,
+            "family": 0.02,
+            "pets": 0.04,
+            "parking": 0.16,
+            "time_now": 0.09,
+            "time_specific": 0.03,
+            "open_late": 0.16,
+            "quiet": 0.23,
+            "work_study": 0.04,
+            "long_stay": 0.14,
+            "group": 0.09,
+            "date": 0.02,
+            "budget": 0.32,
+            "payment_card": 0.01,
+            "food_gentle": 0.11,
+            "drinking_chat": 0.69,
+            "has_exclusion": 0.04
+          }
+        },
+        "confidence": {
+          "is_simple": 0.8200000000000001,
+          "action": 1,
+          "strategy": 0.96,
+          "provider": 0.95,
+          "category": 0.64,
+          "location_missing": 0.86,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.98,
+            "family": 0.98,
+            "pets": 0.96,
+            "parking": 0.84,
+            "time_now": 0.91,
+            "time_specific": 0.97,
+            "open_late": 0.84,
+            "quiet": 0.77,
+            "work_study": 0.96,
+            "long_stay": 0.86,
+            "group": 0.91,
+            "date": 0.98,
+            "budget": 0.6799999999999999,
+            "payment_card": 0.99,
+            "food_gentle": 0.89,
+            "drinking_chat": 0.69,
+            "has_exclusion": 0.96
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 223,
+        "usage": {
+          "input_tokens": 1528,
+          "output_tokens": 528,
+          "cost": 0.000064176
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1528,
+        "output_tokens": 528,
+        "cost": 0.000064176
+      }
+    },
+    {
+      "id": "B03",
+      "seconds": 0.267,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "route",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "food_gentle"
+        ],
+        "probabilities": {
+          "is_simple": 0.06,
+          "has_location": 0.95,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.02,
+            "time_now": 0.08,
+            "time_specific": 0.03,
+            "open_late": 0.03,
+            "quiet": 0.1,
+            "work_study": 0.01,
+            "long_stay": 0.04,
+            "group": 0.02,
+            "date": 0.01,
+            "budget": 0.02,
+            "payment_card": 0.01,
+            "food_gentle": 0.97,
+            "drinking_chat": 0.03,
+            "has_exclusion": 0.03
+          }
+        },
+        "confidence": {
+          "is_simple": 0.94,
+          "action": 1,
+          "strategy": 1,
+          "provider": 1,
+          "category": 1,
+          "location_missing": 0.95,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.98,
+            "time_now": 0.92,
+            "time_specific": 0.97,
+            "open_late": 0.97,
+            "quiet": 0.9,
+            "work_study": 0.99,
+            "long_stay": 0.96,
+            "group": 0.98,
+            "date": 0.99,
+            "budget": 0.98,
+            "payment_card": 0.99,
+            "food_gentle": 0.97,
+            "drinking_chat": 0.97,
+            "has_exclusion": 0.97
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 267,
+        "usage": {
+          "input_tokens": 1538,
+          "output_tokens": 528,
+          "cost": 0.000064596
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1538,
+        "output_tokens": 528,
+        "cost": 0.000064596
+      }
+    },
+    {
+      "id": "B04",
+      "seconds": 0.254,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "point_travel",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.06,
+          "has_location": 0.06,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.12,
+            "time_specific": 0.05,
+            "open_late": 0.03,
+            "quiet": 0.05,
+            "work_study": 0.01,
+            "long_stay": 0.07,
+            "group": 0.01,
+            "date": 0.01,
+            "budget": 0.04,
+            "payment_card": 0.01,
+            "food_gentle": 0.05,
+            "drinking_chat": 0.05,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.94,
+          "action": 1,
+          "strategy": 0.99,
+          "provider": 1,
+          "category": 1,
+          "location_missing": 0.94,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.88,
+            "time_specific": 0.95,
+            "open_late": 0.97,
+            "quiet": 0.95,
+            "work_study": 0.99,
+            "long_stay": 0.9299999999999999,
+            "group": 0.99,
+            "date": 0.99,
+            "budget": 0.96,
+            "payment_card": 0.99,
+            "food_gentle": 0.95,
+            "drinking_chat": 0.95,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 254,
+        "usage": {
+          "input_tokens": 1536,
+          "output_tokens": 530,
+          "cost": 0.000064512
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1536,
+        "output_tokens": 530,
+        "cost": 0.000064512
+      }
+    },
+    {
+      "id": "B05",
+      "seconds": 0.274,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [
+          "time_now"
+        ],
+        "probabilities": {
+          "is_simple": 0.23,
+          "has_location": 0.13,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.9,
+            "time_specific": 0.26,
+            "open_late": 0.07,
+            "quiet": 0.03,
+            "work_study": 0.01,
+            "long_stay": 0.04,
+            "group": 0.02,
+            "date": 0.05,
+            "budget": 0.03,
+            "payment_card": 0.01,
+            "food_gentle": 0.09,
+            "drinking_chat": 0.04,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.77,
+          "action": 1,
+          "strategy": 0.85,
+          "provider": 0.99,
+          "category": 1,
+          "location_missing": 0.87,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.9,
+            "time_specific": 0.74,
+            "open_late": 0.9299999999999999,
+            "quiet": 0.97,
+            "work_study": 0.99,
+            "long_stay": 0.96,
+            "group": 0.98,
+            "date": 0.95,
+            "budget": 0.97,
+            "payment_card": 0.99,
+            "food_gentle": 0.91,
+            "drinking_chat": 0.96,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 274,
+        "usage": {
+          "input_tokens": 1529,
+          "output_tokens": 528,
+          "cost": 0.000064218
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1529,
+        "output_tokens": 528,
+        "cost": 0.000064218
+      }
+    },
+    {
+      "id": "B06",
+      "seconds": 0.215,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "google",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.93,
+          "has_location": 0.94,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.05,
+            "time_specific": 0.02,
+            "open_late": 0.03,
+            "quiet": 0.03,
+            "work_study": 0.01,
+            "long_stay": 0.04,
+            "group": 0.01,
+            "date": 0.01,
+            "budget": 0.03,
+            "payment_card": 0.01,
+            "food_gentle": 0.16,
+            "drinking_chat": 0.02,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.93,
+          "action": 1,
+          "strategy": 1,
+          "provider": 1,
+          "category": 1,
+          "location_missing": 0.94,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.95,
+            "time_specific": 0.98,
+            "open_late": 0.97,
+            "quiet": 0.97,
+            "work_study": 0.99,
+            "long_stay": 0.96,
+            "group": 0.99,
+            "date": 0.99,
+            "budget": 0.97,
+            "payment_card": 0.99,
+            "food_gentle": 0.84,
+            "drinking_chat": 0.98,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 215,
+        "usage": {
+          "input_tokens": 1531,
+          "output_tokens": 527,
+          "cost": 0.000064302
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1531,
+        "output_tokens": 527,
+        "cost": 0.000064302
+      }
+    },
+    {
+      "id": "B07",
+      "seconds": 0.306,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "google",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "time_now",
+          "time_specific",
+          "payment_card",
+          "drinking_chat"
+        ],
+        "probabilities": {
+          "is_simple": 0.13,
+          "has_location": 0.97,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.94,
+            "time_specific": 0.56,
+            "open_late": 0.23,
+            "quiet": 0.04,
+            "work_study": 0.01,
+            "long_stay": 0.06,
+            "group": 0.02,
+            "date": 0.09,
+            "budget": 0.05,
+            "payment_card": 0.96,
+            "food_gentle": 0.04,
+            "drinking_chat": 0.91,
+            "has_exclusion": 0.27
+          }
+        },
+        "confidence": {
+          "is_simple": 0.87,
+          "action": 1,
+          "strategy": 0.99,
+          "provider": 0.99,
+          "category": 1,
+          "location_missing": 0.97,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.94,
+            "time_specific": 0.56,
+            "open_late": 0.77,
+            "quiet": 0.96,
+            "work_study": 0.99,
+            "long_stay": 0.94,
+            "group": 0.98,
+            "date": 0.91,
+            "budget": 0.95,
+            "payment_card": 0.96,
+            "food_gentle": 0.96,
+            "drinking_chat": 0.91,
+            "has_exclusion": 0.73
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 306,
+        "usage": {
+          "input_tokens": 1540,
+          "output_tokens": 527,
+          "cost": 0.00006468
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1540,
+        "output_tokens": 527,
+        "cost": 0.00006468
+      }
+    },
+    {
+      "id": "B08",
+      "seconds": 0.239,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": true,
+        "conditions": [
+          "pets",
+          "time_specific"
+        ],
+        "probabilities": {
+          "is_simple": 0.06,
+          "has_location": 0.09,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.03,
+            "pets": 0.98,
+            "parking": 0.01,
+            "time_now": 0.09,
+            "time_specific": 0.76,
+            "open_late": 0.02,
+            "quiet": 0.07,
+            "work_study": 0.01,
+            "long_stay": 0.07,
+            "group": 0.03,
+            "date": 0.01,
+            "budget": 0.02,
+            "payment_card": 0.01,
+            "food_gentle": 0.08,
+            "drinking_chat": 0.03,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.94,
+          "action": 1,
+          "strategy": 1,
+          "provider": 1,
+          "category": 0.96,
+          "location_missing": 0.91,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.97,
+            "pets": 0.98,
+            "parking": 0.99,
+            "time_now": 0.91,
+            "time_specific": 0.76,
+            "open_late": 0.98,
+            "quiet": 0.9299999999999999,
+            "work_study": 0.99,
+            "long_stay": 0.9299999999999999,
+            "group": 0.97,
+            "date": 0.99,
+            "budget": 0.98,
+            "payment_card": 0.99,
+            "food_gentle": 0.92,
+            "drinking_chat": 0.97,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 239,
+        "usage": {
+          "input_tokens": 1533,
+          "output_tokens": 528,
+          "cost": 0.000064386
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1533,
+        "output_tokens": 528,
+        "cost": 0.000064386
+      }
+    },
+    {
+      "id": "B09",
+      "seconds": 0.29,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "OTHER",
+        "location_missing": true,
+        "conditions": [
+          "time_now",
+          "time_specific",
+          "open_late"
+        ],
+        "probabilities": {
+          "is_simple": 0.3,
+          "has_location": 0.15,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.07,
+            "parking": 0.01,
+            "time_now": 0.71,
+            "time_specific": 0.72,
+            "open_late": 0.97,
+            "quiet": 0.02,
+            "work_study": 0.01,
+            "long_stay": 0.04,
+            "group": 0.01,
+            "date": 0.1,
+            "budget": 0.02,
+            "payment_card": 0.01,
+            "food_gentle": 0.01,
+            "drinking_chat": 0.01,
+            "has_exclusion": 0.01
+          }
+        },
+        "confidence": {
+          "is_simple": 0.7,
+          "action": 1,
+          "strategy": 1,
+          "provider": 1,
+          "category": 1,
+          "location_missing": 0.85,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.9299999999999999,
+            "parking": 0.99,
+            "time_now": 0.71,
+            "time_specific": 0.72,
+            "open_late": 0.97,
+            "quiet": 0.98,
+            "work_study": 0.99,
+            "long_stay": 0.96,
+            "group": 0.99,
+            "date": 0.9,
+            "budget": 0.98,
+            "payment_card": 0.99,
+            "food_gentle": 0.99,
+            "drinking_chat": 0.99,
+            "has_exclusion": 0.99
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 290,
+        "usage": {
+          "input_tokens": 1528,
+          "output_tokens": 527,
+          "cost": 0.000064176
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1528,
+        "output_tokens": 527,
+        "cost": 0.000064176
+      }
+    },
+    {
+      "id": "B10",
+      "seconds": 0.276,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [
+          "parking",
+          "time_specific",
+          "work_study",
+          "long_stay",
+          "budget"
+        ],
+        "probabilities": {
+          "is_simple": 0.05,
+          "has_location": 0.95,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.02,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.98,
+            "time_now": 0.11,
+            "time_specific": 0.5,
+            "open_late": 0.03,
+            "quiet": 0.08,
+            "work_study": 0.85,
+            "long_stay": 0.96,
+            "group": 0.03,
+            "date": 0.02,
+            "budget": 0.98,
+            "payment_card": 0.02,
+            "food_gentle": 0.01,
+            "drinking_chat": 0.12,
+            "has_exclusion": 0.03
+          }
+        },
+        "confidence": {
+          "is_simple": 0.95,
+          "action": 1,
+          "strategy": 1,
+          "provider": 1,
+          "category": 1,
+          "location_missing": 0.95,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.98,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.98,
+            "time_now": 0.89,
+            "time_specific": 0.5,
+            "open_late": 0.97,
+            "quiet": 0.92,
+            "work_study": 0.85,
+            "long_stay": 0.96,
+            "group": 0.97,
+            "date": 0.98,
+            "budget": 0.98,
+            "payment_card": 0.98,
+            "food_gentle": 0.99,
+            "drinking_chat": 0.88,
+            "has_exclusion": 0.97
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 276,
+        "usage": {
+          "input_tokens": 1563,
+          "output_tokens": 528,
+          "cost": 0.000065646
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1563,
+        "output_tokens": 528,
+        "cost": 0.000065646
+      }
+    },
+    {
+      "id": "B11",
+      "seconds": 0.288,
+      "ans": {
+        "is_simple": false,
+        "action": "refine",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [
+          "drinking_chat"
+        ],
+        "probabilities": {
+          "is_simple": 0.16,
+          "has_location": 0.37,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.02,
+            "parking": 0.05,
+            "time_now": 0.17,
+            "time_specific": 0.02,
+            "open_late": 0.44,
+            "quiet": 0.2,
+            "work_study": 0.02,
+            "long_stay": 0.03,
+            "group": 0.03,
+            "date": 0.02,
+            "budget": 0.07,
+            "payment_card": 0.01,
+            "food_gentle": 0.28,
+            "drinking_chat": 0.51,
+            "has_exclusion": 0.47
+          }
+        },
+        "confidence": {
+          "is_simple": 0.84,
+          "action": 0.94,
+          "strategy": 0.95,
+          "provider": 0.99,
+          "category": 0.81,
+          "location_missing": 0.63,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.98,
+            "parking": 0.95,
+            "time_now": 0.83,
+            "time_specific": 0.98,
+            "open_late": 0.56,
+            "quiet": 0.8,
+            "work_study": 0.98,
+            "long_stay": 0.97,
+            "group": 0.97,
+            "date": 0.98,
+            "budget": 0.9299999999999999,
+            "payment_card": 0.99,
+            "food_gentle": 0.72,
+            "drinking_chat": 0.51,
+            "has_exclusion": 0.53
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 288,
+        "usage": {
+          "input_tokens": 1527,
+          "output_tokens": 529,
+          "cost": 0.000064134
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1527,
+        "output_tokens": 529,
+        "cost": 0.000064134
+      }
+    },
+    {
+      "id": "B12",
+      "seconds": 0.335,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "OTHER",
+        "location_missing": false,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.03,
+          "has_location": 0.8,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.02,
+            "time_specific": 0.01,
+            "open_late": 0.02,
+            "quiet": 0.02,
+            "work_study": 0.01,
+            "long_stay": 0.02,
+            "group": 0.01,
+            "date": 0.01,
+            "budget": 0.01,
+            "payment_card": 0.01,
+            "food_gentle": 0.01,
+            "drinking_chat": 0.02,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.97,
+          "action": 0.95,
+          "strategy": 1,
+          "provider": 1,
+          "category": 0.96,
+          "location_missing": 0.8,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.98,
+            "time_specific": 0.99,
+            "open_late": 0.98,
+            "quiet": 0.98,
+            "work_study": 0.99,
+            "long_stay": 0.98,
+            "group": 0.99,
+            "date": 0.99,
+            "budget": 0.99,
+            "payment_card": 0.99,
+            "food_gentle": 0.99,
+            "drinking_chat": 0.98,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 335,
+        "usage": {
+          "input_tokens": 1529,
+          "output_tokens": 527,
+          "cost": 0.000064218
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1529,
+        "output_tokens": 527,
+        "cost": 0.000064218
+      }
+    },
+    {
+      "id": "B13",
+      "seconds": 0.216,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": true,
+        "conditions": [
+          "kids_child",
+          "family",
+          "group"
+        ],
+        "probabilities": {
+          "is_simple": 0.05,
+          "has_location": 0.07,
+          "conditions": {
+            "kids_infant": 0.05,
+            "kids_child": 0.99,
+            "family": 0.83,
+            "pets": 0.01,
+            "parking": 0.02,
+            "time_now": 0.06,
+            "time_specific": 0.02,
+            "open_late": 0.02,
+            "quiet": 0.2,
+            "work_study": 0.01,
+            "long_stay": 0.08,
+            "group": 0.64,
+            "date": 0.02,
+            "budget": 0.02,
+            "payment_card": 0.01,
+            "food_gentle": 0.04,
+            "drinking_chat": 0.09,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.95,
+          "action": 1,
+          "strategy": 1,
+          "provider": 1,
+          "category": 1,
+          "location_missing": 0.9299999999999999,
+          "conditions": {
+            "kids_infant": 0.95,
+            "kids_child": 0.99,
+            "family": 0.83,
+            "pets": 0.99,
+            "parking": 0.98,
+            "time_now": 0.94,
+            "time_specific": 0.98,
+            "open_late": 0.98,
+            "quiet": 0.8,
+            "work_study": 0.99,
+            "long_stay": 0.92,
+            "group": 0.64,
+            "date": 0.98,
+            "budget": 0.98,
+            "payment_card": 0.99,
+            "food_gentle": 0.96,
+            "drinking_chat": 0.91,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 216,
+        "usage": {
+          "input_tokens": 1543,
+          "output_tokens": 528,
+          "cost": 0.000064806
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1543,
+        "output_tokens": 528,
+        "cost": 0.000064806
+      }
+    },
+    {
+      "id": "B14",
+      "seconds": 0.277,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [
+          "kids_child",
+          "time_specific"
+        ],
+        "probabilities": {
+          "is_simple": 0.07,
+          "has_location": 0.94,
+          "conditions": {
+            "kids_infant": 0.18,
+            "kids_child": 0.98,
+            "family": 0.39,
+            "pets": 0.03,
+            "parking": 0.02,
+            "time_now": 0.07,
+            "time_specific": 0.98,
+            "open_late": 0.03,
+            "quiet": 0.17,
+            "work_study": 0.01,
+            "long_stay": 0.13,
+            "group": 0.15,
+            "date": 0.49,
+            "budget": 0.02,
+            "payment_card": 0.01,
+            "food_gentle": 0.03,
+            "drinking_chat": 0.12,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9299999999999999,
+          "action": 1,
+          "strategy": 1,
+          "provider": 1,
+          "category": 1,
+          "location_missing": 0.94,
+          "conditions": {
+            "kids_infant": 0.8200000000000001,
+            "kids_child": 0.98,
+            "family": 0.61,
+            "pets": 0.97,
+            "parking": 0.98,
+            "time_now": 0.9299999999999999,
+            "time_specific": 0.98,
+            "open_late": 0.97,
+            "quiet": 0.83,
+            "work_study": 0.99,
+            "long_stay": 0.87,
+            "group": 0.85,
+            "date": 0.51,
+            "budget": 0.98,
+            "payment_card": 0.99,
+            "food_gentle": 0.97,
+            "drinking_chat": 0.88,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 277,
+        "usage": {
+          "input_tokens": 1536,
+          "output_tokens": 528,
+          "cost": 0.000064512
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1536,
+        "output_tokens": 528,
+        "cost": 0.000064512
+      }
+    },
+    {
+      "id": "B15",
+      "seconds": 0.337,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "route",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "time_specific",
+          "work_study",
+          "date"
+        ],
+        "probabilities": {
+          "is_simple": 0.06,
+          "has_location": 0.96,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.1,
+            "time_specific": 0.99,
+            "open_late": 0.02,
+            "quiet": 0.04,
+            "work_study": 0.63,
+            "long_stay": 0.12,
+            "group": 0.02,
+            "date": 0.89,
+            "budget": 0.03,
+            "payment_card": 0.01,
+            "food_gentle": 0.06,
+            "drinking_chat": 0.03,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.94,
+          "action": 1,
+          "strategy": 0.43,
+          "provider": 1,
+          "category": 1,
+          "location_missing": 0.96,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.9,
+            "time_specific": 0.99,
+            "open_late": 0.98,
+            "quiet": 0.96,
+            "work_study": 0.63,
+            "long_stay": 0.88,
+            "group": 0.98,
+            "date": 0.89,
+            "budget": 0.97,
+            "payment_card": 0.99,
+            "food_gentle": 0.94,
+            "drinking_chat": 0.97,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 337,
+        "usage": {
+          "input_tokens": 1540,
+          "output_tokens": 528,
+          "cost": 0.00006468
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1540,
+        "output_tokens": 528,
+        "cost": 0.00006468
+      }
+    },
+    {
+      "id": "B16",
+      "seconds": 0.204,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "google",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.94,
+          "has_location": 0.97,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.07,
+            "time_specific": 0.02,
+            "open_late": 0.04,
+            "quiet": 0.03,
+            "work_study": 0.01,
+            "long_stay": 0.04,
+            "group": 0.01,
+            "date": 0.01,
+            "budget": 0.03,
+            "payment_card": 0.01,
+            "food_gentle": 0.2,
+            "drinking_chat": 0.03,
+            "has_exclusion": 0.01
+          }
+        },
+        "confidence": {
+          "is_simple": 0.94,
+          "action": 1,
+          "strategy": 0.99,
+          "provider": 1,
+          "category": 1,
+          "location_missing": 0.97,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.9299999999999999,
+            "time_specific": 0.98,
+            "open_late": 0.96,
+            "quiet": 0.97,
+            "work_study": 0.99,
+            "long_stay": 0.96,
+            "group": 0.99,
+            "date": 0.99,
+            "budget": 0.97,
+            "payment_card": 0.99,
+            "food_gentle": 0.8,
+            "drinking_chat": 0.97,
+            "has_exclusion": 0.99
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 204,
+        "usage": {
+          "input_tokens": 1530,
+          "output_tokens": 527,
+          "cost": 0.00006426
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1530,
+        "output_tokens": 527,
+        "cost": 0.00006426
+      }
+    },
+    {
+      "id": "B17",
+      "seconds": 0.226,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [
+          "group",
+          "has_exclusion"
+        ],
+        "probabilities": {
+          "is_simple": 0.06,
+          "has_location": 0.96,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.02,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.06,
+            "time_specific": 0.04,
+            "open_late": 0.06,
+            "quiet": 0.41,
+            "work_study": 0.01,
+            "long_stay": 0.08,
+            "group": 0.79,
+            "date": 0.02,
+            "budget": 0.03,
+            "payment_card": 0.01,
+            "food_gentle": 0.05,
+            "drinking_chat": 0.03,
+            "has_exclusion": 0.99
+          }
+        },
+        "confidence": {
+          "is_simple": 0.94,
+          "action": 1,
+          "strategy": 1,
+          "provider": 1,
+          "category": 0.28,
+          "location_missing": 0.96,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.98,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.94,
+            "time_specific": 0.96,
+            "open_late": 0.94,
+            "quiet": 0.5900000000000001,
+            "work_study": 0.99,
+            "long_stay": 0.92,
+            "group": 0.79,
+            "date": 0.98,
+            "budget": 0.97,
+            "payment_card": 0.99,
+            "food_gentle": 0.95,
+            "drinking_chat": 0.97,
+            "has_exclusion": 0.99
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 226,
+        "usage": {
+          "input_tokens": 1541,
+          "output_tokens": 528,
+          "cost": 0.000064722
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1541,
+        "output_tokens": 528,
+        "cost": 0.000064722
+      }
+    },
+    {
+      "id": "B18",
+      "seconds": 0.272,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.91,
+          "has_location": 0.96,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.06,
+            "time_specific": 0.02,
+            "open_late": 0.02,
+            "quiet": 0.09,
+            "work_study": 0.02,
+            "long_stay": 0.03,
+            "group": 0.02,
+            "date": 0.01,
+            "budget": 0.02,
+            "payment_card": 0.01,
+            "food_gentle": 0.03,
+            "drinking_chat": 0.21,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.91,
+          "action": 1,
+          "strategy": 1,
+          "provider": 1,
+          "category": 1,
+          "location_missing": 0.96,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.94,
+            "time_specific": 0.98,
+            "open_late": 0.98,
+            "quiet": 0.91,
+            "work_study": 0.98,
+            "long_stay": 0.97,
+            "group": 0.98,
+            "date": 0.99,
+            "budget": 0.98,
+            "payment_card": 0.99,
+            "food_gentle": 0.97,
+            "drinking_chat": 0.79,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 272,
+        "usage": {
+          "input_tokens": 1529,
+          "output_tokens": 528,
+          "cost": 0.000064218
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1529,
+        "output_tokens": 528,
+        "cost": 0.000064218
+      }
+    },
+    {
+      "id": "B19",
+      "seconds": 0.248,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "drinking_chat"
+        ],
+        "probabilities": {
+          "is_simple": 0.8,
+          "has_location": 0.96,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.13,
+            "time_specific": 0.03,
+            "open_late": 0.26,
+            "quiet": 0.05,
+            "work_study": 0.01,
+            "long_stay": 0.06,
+            "group": 0.02,
+            "date": 0.01,
+            "budget": 0.04,
+            "payment_card": 0.01,
+            "food_gentle": 0.02,
+            "drinking_chat": 0.93,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.8,
+          "action": 1,
+          "strategy": 1,
+          "provider": 1,
+          "category": 1,
+          "location_missing": 0.96,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.87,
+            "time_specific": 0.97,
+            "open_late": 0.74,
+            "quiet": 0.95,
+            "work_study": 0.99,
+            "long_stay": 0.94,
+            "group": 0.98,
+            "date": 0.99,
+            "budget": 0.96,
+            "payment_card": 0.99,
+            "food_gentle": 0.98,
+            "drinking_chat": 0.93,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 248,
+        "usage": {
+          "input_tokens": 1527,
+          "output_tokens": 528,
+          "cost": 0.000064134
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1527,
+        "output_tokens": 528,
+        "cost": 0.000064134
+      }
+    },
+    {
+      "id": "B20",
+      "seconds": 0.268,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "route",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.06,
+          "has_location": 0.92,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.07,
+            "time_specific": 0.02,
+            "open_late": 0.03,
+            "quiet": 0.03,
+            "work_study": 0.01,
+            "long_stay": 0.06,
+            "group": 0.02,
+            "date": 0.01,
+            "budget": 0.04,
+            "payment_card": 0.01,
+            "food_gentle": 0.05,
+            "drinking_chat": 0.08,
+            "has_exclusion": 0.01
+          }
+        },
+        "confidence": {
+          "is_simple": 0.94,
+          "action": 1,
+          "strategy": 1,
+          "provider": 1,
+          "category": 1,
+          "location_missing": 0.92,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.9299999999999999,
+            "time_specific": 0.98,
+            "open_late": 0.97,
+            "quiet": 0.97,
+            "work_study": 0.99,
+            "long_stay": 0.94,
+            "group": 0.98,
+            "date": 0.99,
+            "budget": 0.96,
+            "payment_card": 0.99,
+            "food_gentle": 0.95,
+            "drinking_chat": 0.92,
+            "has_exclusion": 0.99
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 268,
+        "usage": {
+          "input_tokens": 1533,
+          "output_tokens": 528,
+          "cost": 0.000064386
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1533,
+        "output_tokens": 528,
+        "cost": 0.000064386
+      }
+    },
+    {
+      "id": "B21",
+      "seconds": 0.354,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "route",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.07,
+          "has_location": 0.81,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.04,
+            "time_now": 0.08,
+            "time_specific": 0.04,
+            "open_late": 0.04,
+            "quiet": 0.04,
+            "work_study": 0.01,
+            "long_stay": 0.06,
+            "group": 0.02,
+            "date": 0.01,
+            "budget": 0.08,
+            "payment_card": 0.01,
+            "food_gentle": 0.09,
+            "drinking_chat": 0.04,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9299999999999999,
+          "action": 1,
+          "strategy": 1,
+          "provider": 1,
+          "category": 1,
+          "location_missing": 0.81,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.96,
+            "time_now": 0.92,
+            "time_specific": 0.96,
+            "open_late": 0.96,
+            "quiet": 0.96,
+            "work_study": 0.99,
+            "long_stay": 0.94,
+            "group": 0.98,
+            "date": 0.99,
+            "budget": 0.92,
+            "payment_card": 0.99,
+            "food_gentle": 0.91,
+            "drinking_chat": 0.96,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 354,
+        "usage": {
+          "input_tokens": 1535,
+          "output_tokens": 528,
+          "cost": 0.00006447
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1535,
+        "output_tokens": 528,
+        "cost": 0.00006447
+      }
+    },
+    {
+      "id": "B22",
+      "seconds": 0.246,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "point_travel",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": true,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.07,
+          "has_location": 0.08,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.03,
+            "time_now": 0.08,
+            "time_specific": 0.1,
+            "open_late": 0.03,
+            "quiet": 0.04,
+            "work_study": 0.01,
+            "long_stay": 0.04,
+            "group": 0.02,
+            "date": 0.01,
+            "budget": 0.03,
+            "payment_card": 0.01,
+            "food_gentle": 0.04,
+            "drinking_chat": 0.04,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9299999999999999,
+          "action": 1,
+          "strategy": 1,
+          "provider": 1,
+          "category": 1,
+          "location_missing": 0.92,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.97,
+            "time_now": 0.92,
+            "time_specific": 0.9,
+            "open_late": 0.97,
+            "quiet": 0.96,
+            "work_study": 0.99,
+            "long_stay": 0.96,
+            "group": 0.98,
+            "date": 0.99,
+            "budget": 0.97,
+            "payment_card": 0.99,
+            "food_gentle": 0.96,
+            "drinking_chat": 0.96,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 246,
+        "usage": {
+          "input_tokens": 1531,
+          "output_tokens": 530,
+          "cost": 0.000064302
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1531,
+        "output_tokens": 530,
+        "cost": 0.000064302
+      }
+    },
+    {
+      "id": "B23",
+      "seconds": 0.233,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "point_travel",
+        "provider": "google",
+        "category": "OTHER",
+        "location_missing": true,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.07,
+          "has_location": 0.3,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.06,
+            "time_specific": 0.05,
+            "open_late": 0.02,
+            "quiet": 0.1,
+            "work_study": 0.01,
+            "long_stay": 0.06,
+            "group": 0.01,
+            "date": 0.01,
+            "budget": 0.02,
+            "payment_card": 0.01,
+            "food_gentle": 0.01,
+            "drinking_chat": 0.01,
+            "has_exclusion": 0.06
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9299999999999999,
+          "action": 1,
+          "strategy": 1,
+          "provider": 1,
+          "category": 0.5,
+          "location_missing": 0.7,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.94,
+            "time_specific": 0.95,
+            "open_late": 0.98,
+            "quiet": 0.9,
+            "work_study": 0.99,
+            "long_stay": 0.94,
+            "group": 0.99,
+            "date": 0.99,
+            "budget": 0.98,
+            "payment_card": 0.99,
+            "food_gentle": 0.99,
+            "drinking_chat": 0.99,
+            "has_exclusion": 0.94
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 233,
+        "usage": {
+          "input_tokens": 1537,
+          "output_tokens": 528,
+          "cost": 0.000064554
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1537,
+        "output_tokens": 528,
+        "cost": 0.000064554
+      }
+    },
+    {
+      "id": "B24",
+      "seconds": 0.203,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "route",
+        "provider": "google",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.07,
+          "has_location": 0.96,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.07,
+            "time_specific": 0.02,
+            "open_late": 0.05,
+            "quiet": 0.03,
+            "work_study": 0.01,
+            "long_stay": 0.04,
+            "group": 0.02,
+            "date": 0.01,
+            "budget": 0.03,
+            "payment_card": 0.01,
+            "food_gentle": 0.2,
+            "drinking_chat": 0.02,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.9299999999999999,
+          "action": 1,
+          "strategy": 1,
+          "provider": 0.99,
+          "category": 1,
+          "location_missing": 0.96,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.9299999999999999,
+            "time_specific": 0.98,
+            "open_late": 0.95,
+            "quiet": 0.97,
+            "work_study": 0.99,
+            "long_stay": 0.96,
+            "group": 0.98,
+            "date": 0.99,
+            "budget": 0.97,
+            "payment_card": 0.99,
+            "food_gentle": 0.8,
+            "drinking_chat": 0.98,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 203,
+        "usage": {
+          "input_tokens": 1535,
+          "output_tokens": 527,
+          "cost": 0.00006447
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1535,
+        "output_tokens": 527,
+        "cost": 0.00006447
+      }
+    },
+    {
+      "id": "B25",
+      "seconds": 0.246,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": true,
+        "conditions": [
+          "budget"
+        ],
+        "probabilities": {
+          "is_simple": 0.23,
+          "has_location": 0.18,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.04,
+            "parking": 0.03,
+            "time_now": 0.17,
+            "time_specific": 0.04,
+            "open_late": 0.44,
+            "quiet": 0.14,
+            "work_study": 0.07,
+            "long_stay": 0.08,
+            "group": 0.03,
+            "date": 0.02,
+            "budget": 0.66,
+            "payment_card": 0.02,
+            "food_gentle": 0.1,
+            "drinking_chat": 0.06,
+            "has_exclusion": 0.42
+          }
+        },
+        "confidence": {
+          "is_simple": 0.77,
+          "action": 1,
+          "strategy": 0.67,
+          "provider": 0.81,
+          "category": 0.99,
+          "location_missing": 0.8200000000000001,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.96,
+            "parking": 0.97,
+            "time_now": 0.83,
+            "time_specific": 0.96,
+            "open_late": 0.56,
+            "quiet": 0.86,
+            "work_study": 0.9299999999999999,
+            "long_stay": 0.92,
+            "group": 0.97,
+            "date": 0.98,
+            "budget": 0.66,
+            "payment_card": 0.98,
+            "food_gentle": 0.9,
+            "drinking_chat": 0.94,
+            "has_exclusion": 0.5800000000000001
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 246,
+        "usage": {
+          "input_tokens": 1536,
+          "output_tokens": 528,
+          "cost": 0.000064512
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1536,
+        "output_tokens": 528,
+        "cost": 0.000064512
+      }
+    },
+    {
+      "id": "B26",
+      "seconds": 0.25,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "google",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "time_now",
+          "drinking_chat"
+        ],
+        "probabilities": {
+          "is_simple": 0.32,
+          "has_location": 0.97,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.92,
+            "time_specific": 0.36,
+            "open_late": 0.31,
+            "quiet": 0.05,
+            "work_study": 0.01,
+            "long_stay": 0.06,
+            "group": 0.03,
+            "date": 0.08,
+            "budget": 0.03,
+            "payment_card": 0.01,
+            "food_gentle": 0.07,
+            "drinking_chat": 0.93,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.6799999999999999,
+          "action": 1,
+          "strategy": 0.98,
+          "provider": 1,
+          "category": 1,
+          "location_missing": 0.97,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.92,
+            "time_specific": 0.64,
+            "open_late": 0.69,
+            "quiet": 0.95,
+            "work_study": 0.99,
+            "long_stay": 0.94,
+            "group": 0.97,
+            "date": 0.92,
+            "budget": 0.97,
+            "payment_card": 0.99,
+            "food_gentle": 0.9299999999999999,
+            "drinking_chat": 0.93,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 250,
+        "usage": {
+          "input_tokens": 1533,
+          "output_tokens": 527,
+          "cost": 0.000064386
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1533,
+        "output_tokens": 527,
+        "cost": 0.000064386
+      }
+    },
+    {
+      "id": "B27",
+      "seconds": 1.283,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "point_travel",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [
+          "time_now",
+          "quiet"
+        ],
+        "probabilities": {
+          "is_simple": 0.04,
+          "has_location": 0.98,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.98,
+            "time_specific": 0.31,
+            "open_late": 0.07,
+            "quiet": 0.98,
+            "work_study": 0.03,
+            "long_stay": 0.04,
+            "group": 0.01,
+            "date": 0.02,
+            "budget": 0.02,
+            "payment_card": 0.01,
+            "food_gentle": 0.04,
+            "drinking_chat": 0.06,
+            "has_exclusion": 0.05
+          }
+        },
+        "confidence": {
+          "is_simple": 0.96,
+          "action": 1,
+          "strategy": 1,
+          "provider": 1,
+          "category": 1,
+          "location_missing": 0.98,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.98,
+            "time_specific": 0.69,
+            "open_late": 0.9299999999999999,
+            "quiet": 0.98,
+            "work_study": 0.97,
+            "long_stay": 0.96,
+            "group": 0.99,
+            "date": 0.98,
+            "budget": 0.98,
+            "payment_card": 0.99,
+            "food_gentle": 0.96,
+            "drinking_chat": 0.94,
+            "has_exclusion": 0.95
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 1283,
+        "usage": {
+          "input_tokens": 1542,
+          "output_tokens": 530,
+          "cost": 0.000064764
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1542,
+        "output_tokens": 530,
+        "cost": 0.000064764
+      }
+    },
+    {
+      "id": "B28",
+      "seconds": 0.216,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "food_gentle"
+        ],
+        "probabilities": {
+          "is_simple": 0.46,
+          "has_location": 0.97,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.07,
+            "time_specific": 0.02,
+            "open_late": 0.02,
+            "quiet": 0.08,
+            "work_study": 0.01,
+            "long_stay": 0.04,
+            "group": 0.02,
+            "date": 0.01,
+            "budget": 0.02,
+            "payment_card": 0.01,
+            "food_gentle": 0.98,
+            "drinking_chat": 0.02,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.54,
+          "action": 1,
+          "strategy": 0.99,
+          "provider": 1,
+          "category": 0.99,
+          "location_missing": 0.97,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.9299999999999999,
+            "time_specific": 0.98,
+            "open_late": 0.98,
+            "quiet": 0.92,
+            "work_study": 0.99,
+            "long_stay": 0.96,
+            "group": 0.98,
+            "date": 0.99,
+            "budget": 0.98,
+            "payment_card": 0.99,
+            "food_gentle": 0.98,
+            "drinking_chat": 0.98,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 216,
+        "usage": {
+          "input_tokens": 1541,
+          "output_tokens": 528,
+          "cost": 0.000064722
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1541,
+        "output_tokens": 528,
+        "cost": 0.000064722
+      }
+    },
+    {
+      "id": "B29",
+      "seconds": 0.209,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "OTHER",
+        "location_missing": false,
+        "conditions": [
+          "kids_child",
+          "family",
+          "time_specific",
+          "long_stay"
+        ],
+        "probabilities": {
+          "is_simple": 0.06,
+          "has_location": 0.95,
+          "conditions": {
+            "kids_infant": 0.4,
+            "kids_child": 0.98,
+            "family": 0.73,
+            "pets": 0.01,
+            "parking": 0.02,
+            "time_now": 0.15,
+            "time_specific": 0.91,
+            "open_late": 0.03,
+            "quiet": 0.2,
+            "work_study": 0.01,
+            "long_stay": 0.96,
+            "group": 0.16,
+            "date": 0.02,
+            "budget": 0.04,
+            "payment_card": 0.01,
+            "food_gentle": 0.16,
+            "drinking_chat": 0.03,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.94,
+          "action": 1,
+          "strategy": 1,
+          "provider": 1,
+          "category": 0.95,
+          "location_missing": 0.95,
+          "conditions": {
+            "kids_infant": 0.6,
+            "kids_child": 0.98,
+            "family": 0.73,
+            "pets": 0.99,
+            "parking": 0.98,
+            "time_now": 0.85,
+            "time_specific": 0.91,
+            "open_late": 0.97,
+            "quiet": 0.8,
+            "work_study": 0.99,
+            "long_stay": 0.96,
+            "group": 0.84,
+            "date": 0.98,
+            "budget": 0.96,
+            "payment_card": 0.99,
+            "food_gentle": 0.84,
+            "drinking_chat": 0.97,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 208,
+        "usage": {
+          "input_tokens": 1548,
+          "output_tokens": 527,
+          "cost": 0.000065016
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1548,
+        "output_tokens": 527,
+        "cost": 0.000065016
+      }
+    },
+    {
+      "id": "B30",
+      "seconds": 0.251,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "FD6",
+        "location_missing": false,
+        "conditions": [
+          "family",
+          "group"
+        ],
+        "probabilities": {
+          "is_simple": 0.11,
+          "has_location": 0.83,
+          "conditions": {
+            "kids_infant": 0.02,
+            "kids_child": 0.1,
+            "family": 0.98,
+            "pets": 0.02,
+            "parking": 0.02,
+            "time_now": 0.06,
+            "time_specific": 0.03,
+            "open_late": 0.03,
+            "quiet": 0.04,
+            "work_study": 0.01,
+            "long_stay": 0.05,
+            "group": 0.61,
+            "date": 0.02,
+            "budget": 0.18,
+            "payment_card": 0.01,
+            "food_gentle": 0.09,
+            "drinking_chat": 0.07,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.89,
+          "action": 1,
+          "strategy": 0.99,
+          "provider": 0.14,
+          "category": 0.97,
+          "location_missing": 0.83,
+          "conditions": {
+            "kids_infant": 0.98,
+            "kids_child": 0.9,
+            "family": 0.98,
+            "pets": 0.98,
+            "parking": 0.98,
+            "time_now": 0.94,
+            "time_specific": 0.97,
+            "open_late": 0.97,
+            "quiet": 0.96,
+            "work_study": 0.99,
+            "long_stay": 0.95,
+            "group": 0.61,
+            "date": 0.98,
+            "budget": 0.8200000000000001,
+            "payment_card": 0.99,
+            "food_gentle": 0.91,
+            "drinking_chat": 0.9299999999999999,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 251,
+        "usage": {
+          "input_tokens": 1536,
+          "output_tokens": 528,
+          "cost": 0.000064512
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1536,
+        "output_tokens": 528,
+        "cost": 0.000064512
+      }
+    },
+    {
+      "id": "B31",
+      "seconds": 0.216,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "google",
+        "category": "OTHER",
+        "location_missing": false,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.52,
+          "has_location": 0.87,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.05,
+            "time_specific": 0.02,
+            "open_late": 0.03,
+            "quiet": 0.04,
+            "work_study": 0.04,
+            "long_stay": 0.06,
+            "group": 0.02,
+            "date": 0.02,
+            "budget": 0.04,
+            "payment_card": 0.01,
+            "food_gentle": 0.01,
+            "drinking_chat": 0.03,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.52,
+          "action": 1,
+          "strategy": 0.94,
+          "provider": 1,
+          "category": 0.98,
+          "location_missing": 0.87,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.95,
+            "time_specific": 0.98,
+            "open_late": 0.97,
+            "quiet": 0.96,
+            "work_study": 0.96,
+            "long_stay": 0.94,
+            "group": 0.98,
+            "date": 0.98,
+            "budget": 0.96,
+            "payment_card": 0.99,
+            "food_gentle": 0.99,
+            "drinking_chat": 0.97,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 216,
+        "usage": {
+          "input_tokens": 1540,
+          "output_tokens": 526,
+          "cost": 0.00006468
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1540,
+        "output_tokens": 526,
+        "cost": 0.00006468
+      }
+    },
+    {
+      "id": "B32",
+      "seconds": 0.229,
+      "ans": {
+        "is_simple": true,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [
+          "work_study"
+        ],
+        "probabilities": {
+          "is_simple": 0.88,
+          "has_location": 0.91,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.02,
+            "time_now": 0.09,
+            "time_specific": 0.02,
+            "open_late": 0.04,
+            "quiet": 0.36,
+            "work_study": 0.7,
+            "long_stay": 0.31,
+            "group": 0.02,
+            "date": 0.01,
+            "budget": 0.03,
+            "payment_card": 0.01,
+            "food_gentle": 0.02,
+            "drinking_chat": 0.05,
+            "has_exclusion": 0.01
+          }
+        },
+        "confidence": {
+          "is_simple": 0.88,
+          "action": 1,
+          "strategy": 1,
+          "provider": 1,
+          "category": 0.98,
+          "location_missing": 0.91,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.98,
+            "time_now": 0.91,
+            "time_specific": 0.98,
+            "open_late": 0.96,
+            "quiet": 0.64,
+            "work_study": 0.7,
+            "long_stay": 0.69,
+            "group": 0.98,
+            "date": 0.99,
+            "budget": 0.97,
+            "payment_card": 0.99,
+            "food_gentle": 0.98,
+            "drinking_chat": 0.95,
+            "has_exclusion": 0.99
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 229,
+        "usage": {
+          "input_tokens": 1528,
+          "output_tokens": 528,
+          "cost": 0.000064176
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1528,
+        "output_tokens": 528,
+        "cost": 0.000064176
+      }
+    },
+    {
+      "id": "B33",
+      "seconds": 0.262,
+      "ans": {
+        "is_simple": false,
+        "action": "refine",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "CE7",
+        "location_missing": false,
+        "conditions": [
+          "has_exclusion"
+        ],
+        "probabilities": {
+          "is_simple": 0.05,
+          "has_location": 0.68,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.05,
+            "time_specific": 0.01,
+            "open_late": 0.02,
+            "quiet": 0.06,
+            "work_study": 0.02,
+            "long_stay": 0.02,
+            "group": 0.02,
+            "date": 0.01,
+            "budget": 0.02,
+            "payment_card": 0.01,
+            "food_gentle": 0.04,
+            "drinking_chat": 0.1,
+            "has_exclusion": 0.52
+          }
+        },
+        "confidence": {
+          "is_simple": 0.95,
+          "action": 1,
+          "strategy": 0.99,
+          "provider": 1,
+          "category": 1,
+          "location_missing": 0.68,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.95,
+            "time_specific": 0.99,
+            "open_late": 0.98,
+            "quiet": 0.94,
+            "work_study": 0.98,
+            "long_stay": 0.98,
+            "group": 0.98,
+            "date": 0.99,
+            "budget": 0.98,
+            "payment_card": 0.99,
+            "food_gentle": 0.96,
+            "drinking_chat": 0.9,
+            "has_exclusion": 0.52
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 262,
+        "usage": {
+          "input_tokens": 1528,
+          "output_tokens": 529,
+          "cost": 0.000064176
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1528,
+        "output_tokens": 529,
+        "cost": 0.000064176
+      }
+    },
+    {
+      "id": "B34",
+      "seconds": 0.218,
+      "ans": {
+        "is_simple": false,
+        "action": "search",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "OTHER",
+        "location_missing": false,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.09,
+          "has_location": 0.96,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.02,
+            "time_now": 0.07,
+            "time_specific": 0.05,
+            "open_late": 0.05,
+            "quiet": 0.06,
+            "work_study": 0.01,
+            "long_stay": 0.03,
+            "group": 0.02,
+            "date": 0.04,
+            "budget": 0.03,
+            "payment_card": 0.01,
+            "food_gentle": 0.02,
+            "drinking_chat": 0.14,
+            "has_exclusion": 0.02
+          }
+        },
+        "confidence": {
+          "is_simple": 0.91,
+          "action": 0.81,
+          "strategy": 1,
+          "provider": 1,
+          "category": 0.84,
+          "location_missing": 0.96,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.98,
+            "time_now": 0.9299999999999999,
+            "time_specific": 0.95,
+            "open_late": 0.95,
+            "quiet": 0.94,
+            "work_study": 0.99,
+            "long_stay": 0.97,
+            "group": 0.98,
+            "date": 0.96,
+            "budget": 0.97,
+            "payment_card": 0.99,
+            "food_gentle": 0.98,
+            "drinking_chat": 0.86,
+            "has_exclusion": 0.98
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 218,
+        "usage": {
+          "input_tokens": 1531,
+          "output_tokens": 527,
+          "cost": 0.000064302
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1531,
+        "output_tokens": 527,
+        "cost": 0.000064302
+      }
+    },
+    {
+      "id": "B35",
+      "seconds": 0.255,
+      "ans": {
+        "is_simple": false,
+        "action": "refine",
+        "strategy": "radius",
+        "provider": "kakao",
+        "category": "OTHER",
+        "location_missing": true,
+        "conditions": [],
+        "probabilities": {
+          "is_simple": 0.05,
+          "has_location": 0.38,
+          "conditions": {
+            "kids_infant": 0.01,
+            "kids_child": 0.01,
+            "family": 0.01,
+            "pets": 0.01,
+            "parking": 0.01,
+            "time_now": 0.03,
+            "time_specific": 0.01,
+            "open_late": 0.01,
+            "quiet": 0.03,
+            "work_study": 0.01,
+            "long_stay": 0.02,
+            "group": 0.01,
+            "date": 0.01,
+            "budget": 0.02,
+            "payment_card": 0.01,
+            "food_gentle": 0.01,
+            "drinking_chat": 0.02,
+            "has_exclusion": 0.38
+          }
+        },
+        "confidence": {
+          "is_simple": 0.95,
+          "action": 0.95,
+          "strategy": 0.87,
+          "provider": 1,
+          "category": 0.97,
+          "location_missing": 0.62,
+          "conditions": {
+            "kids_infant": 0.99,
+            "kids_child": 0.99,
+            "family": 0.99,
+            "pets": 0.99,
+            "parking": 0.99,
+            "time_now": 0.97,
+            "time_specific": 0.99,
+            "open_late": 0.99,
+            "quiet": 0.97,
+            "work_study": 0.99,
+            "long_stay": 0.98,
+            "group": 0.99,
+            "date": 0.99,
+            "budget": 0.98,
+            "payment_card": 0.99,
+            "food_gentle": 0.99,
+            "drinking_chat": 0.98,
+            "has_exclusion": 0.62
+          }
+        },
+        "backend": "jev",
+        "model": "typesafe/jev-1.13-20260917",
+        "ms": 255,
+        "usage": {
+          "input_tokens": 1529,
+          "output_tokens": 528,
+          "cost": 0.000064218
+        }
+      },
+      "model": "typesafe/jev-1.13-20260917",
+      "usage": {
+        "input_tokens": 1529,
+        "output_tokens": 528,
+        "cost": 0.000064218
+      }
+    }
+  ]
+}
