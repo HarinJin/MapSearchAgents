@@ -116,7 +116,7 @@
     el.querySelector('button').onclick = async (e) => {
       e.target.disabled = true;
       const job = await (await fetch('/api/guide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session, confirm: true }) })).json();
-      if (!job.events) { card('가이드 오류', esc(job.message || job.error)); return; }
+      if (!job.events) { card('가이드 오류', esc(job.message || job.error || JSON.stringify(job))); return; }
       guideSource = new EventSource(job.events);
       guideSource.onmessage = (m) => render(JSON.parse(m.data), guideSource);
     };

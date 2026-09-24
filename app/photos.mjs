@@ -13,15 +13,18 @@ import { readFile, writeFile, mkdir } from 'fs/promises';
 import path from 'path';
 
 const PHOTO_REF = /^[A-Za-z0-9_-]{20,1500}$/;
-const WIDTHS = [200, 400, 800, 1200, 1600];
+// Each width step is a separate billed Photo call, so keep them few: cards and a large view.
+const WIDTHS = [400, 800];
 const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_ISSUED = 5000;
 const UPSTREAM_TIMEOUT_MS = 15000;
 
 const issued = new Set();
 
+// Most recently handed-out refs stay; a ref seen again moves to the back.
 function remember(ref) {
-  if (issued.size >= MAX_ISSUED) issued.delete(issued.values().next().value);
+  if (issued.has(ref)) issued.delete(ref);
+  else if (issued.size >= MAX_ISSUED) issued.delete(issued.values().next().value);
   issued.add(ref);
 }
 

@@ -23,7 +23,7 @@
 
 import 'dotenv/config';
 import http from 'http';
-import { readFile, writeFile, mkdir, appendFile, stat } from 'fs/promises';
+import { readFile, writeFile, mkdir, appendFile, stat, rename } from 'fs/promises';
 import { readFileSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -91,7 +91,8 @@ const MAX_HISTORY = 6;
 // ---------------------------------------------------------------------------
 const GOOGLE_DAILY_SEARCH_CAP = process.env.GOOGLE_DAILY_SEARCH_CAP ? Number(process.env.GOOGLE_DAILY_SEARCH_CAP) : 30;
 const GOOGLE_DAILY_DETAILS_CAP = process.env.GOOGLE_DAILY_DETAILS_CAP ? Number(process.env.GOOGLE_DAILY_DETAILS_CAP) : 60;
-// Place Photo calls made by the /api/photo proxy (disk-cached, so each photo is billed once).
+// Place Photo calls: the /api/photo proxy (disk-cached, billed once per photo
+// and width step) plus the photos a guide page embeds.
 const GOOGLE_DAILY_PHOTO_CAP = process.env.GOOGLE_DAILY_PHOTO_CAP ? Number(process.env.GOOGLE_DAILY_PHOTO_CAP) : 100;
 
 function todayKst() {
@@ -118,10 +119,23 @@ async function loadBudget() {
   return budgetCache;
 }
 
-async function saveBudget(budget) {
+// Saves run one after another and replace the file atomically: parallel
+// photo requests used to race plain writeFile calls, which could leave an
+// older count (or a torn file that resets every budget) on disk.
+let budgetWrite = Promise.resolve();
+
+function saveBudget(budget) {
   budgetCache = budget;
-  await mkdir(path.dirname(BUDGET_FILE), { recursive: true });
-  await writeFile(BUDGET_FILE, JSON.stringify(budget, null, 2), 'utf-8');
+  const snapshot = JSON.stringify(budget, null, 2);
+  budgetWrite = budgetWrite
+    .then(async () => {
+      await mkdir(path.dirname(BUDGET_FILE), { recursive: true });
+      const tmp = `${BUDGET_FILE}.${process.pid}.tmp`;
+      await writeFile(tmp, snapshot, 'utf-8');
+      await rename(tmp, BUDGET_FILE);
+    })
+    .catch((err) => console.error(`[budget] save failed: ${shortError(err)}`));
+  return budgetWrite;
 }
 
 async function addBudgetUsage(field, amount) {
@@ -325,7 +339,8 @@ distance/openNow/ratingMin/price는 서버 코드가 결정론적으로 판정�
   }
 }
 refine은 "죽집만 남겨줘", "저기 중에 카페만", "가까운 데만", "반려동물 되는 곳만" 처럼
-직전 결과 안에서 고르는 표현일 때만 사용하세요. "더 넓게", "다른 동네에서", "이번엔 ~에서"처럼
+직전 결과 안에서 고르는 표현일 때만 사용하세요. 거리로 좁힐 때는 직전 검색이 해외(google) 실거리
+검색(point_travel)이면 maxTravelDistance, 그 밖에는 maxDistance를 쓰세요. "더 넓게", "다른 동네에서", "이번엔 ~에서"처럼
 새로운 위치/범위를 요구하면 반드시 action="search"입니다. 대화 히스토리가 없으면 refine은 쓰지 않습니다.
 
 ### 3) 위치나 찾을 대상을 알 수 없어 되물어야 하는 경우
@@ -835,8 +850,12 @@ async function callAnswerSynthesisLLM(input, { signal } = {}) {
 
 // A suggestion chip is sent as the user's next message, so it must read like
 // something the user would type and ask for something a message can run.
-const ASKING_VOICE = /(?:까요|세요|시겠어요|습니다|해요|어때요|드릴게요)[?.!\s]*$/;
-const NOT_RUNNABLE = /(?:리뷰|후기|평점|별점|주차|노키즈|콘센트|예약|유료)/;
+// "보여주세요" is the user being polite; "볼까요", "찾아볼게요" is the app talking.
+const ASKING_VOICE = /(?:까요|(?<!주)세요|시겠어요|습니다|해요|어때요|드릴게요|볼게요|할게요|볼래요|할래요|볼까|할까)[?.!\s]*$/;
+const NOT_RUNNABLE = /(?:리뷰|후기|평점|별점|주차(?!장)|노키즈|콘센트|예약|유료)/;
+// Narrowing ("…만 보여줘") only knows distance, category and name keywords.
+const NARROWING = /만\s*(?:보여|남겨|골라)/;
+const NOT_NARROWABLE = /(?:반려|애견|강아지|동반|영업|문\s?연|24시|조용|분위기)/;
 
 // A narrowing chip must change the list: "500m 안쪽만" when every place is
 // already within 200m, or a name keyword every place (or none) has, does nothing.
@@ -845,12 +864,14 @@ const NAME_KEYWORD_CHIP = /이름에\s*['"‘“]?(.+?)['"’”]?\s*(?:이|가)
 const ONLY_KEYWORD_CHIP = /^(\S+?)만\s*(?:남겨|보여)/;
 
 function narrowsNothing(text, places) {
-  if (!places.length) return false;
+  // A new search ("강남역에서 1km 안 카페만 찾아줘") is not judged by this list.
+  if (!places.length || !NARROWING.test(text) || /찾아/.test(text)) return false;
   const distance = text.match(DISTANCE_CHIP);
-  if (distance && /만/.test(text)) {
+  if (distance) {
     const meters = Number(distance[1]) * (/km|킬로/.test(distance[2]) ? 1000 : 1);
     const known = places.map((p) => p.travelDistance ?? p.distance).filter((d) => Number.isFinite(d));
-    if (!known.length) return false;
+    // No distances (Google radius results): the refine filter keeps every place.
+    if (!known.length) return true;
     const inside = known.filter((d) => d <= meters).length;
     return inside === 0 || inside === known.length;
   }
@@ -870,6 +891,7 @@ function sendableSuggestions(list, response = null) {
   for (const item of list) {
     const text = typeof item === 'string' ? item.trim() : '';
     if (!text || text.length > 45 || ASKING_VOICE.test(text) || NOT_RUNNABLE.test(text) || kept.includes(text)) continue;
+    if (NARROWING.test(text) && !NAME_KEYWORD_CHIP.test(text) && NOT_NARROWABLE.test(text)) continue;
     if (narrowsNothing(text, places)) continue;
     kept.push(text);
     if (kept.length === 3) break;
@@ -1046,15 +1068,23 @@ function templateAnswer({ conditions = [], response }) {
   const places = response.places || [];
   const distances = (response.route ? [] : places).map((p) => p.distance).filter((d) => Number.isFinite(d) && d > 0).sort((a, b) => a - b);
   if (distances.length >= 6) {
-    const half = distances[Math.floor(distances.length / 2)];
-    const step = half >= 1000 ? Math.round(half / 500) * 500 : Math.max(100, Math.round(half / 100) * 100);
-    suggestions.push(`${formatDistanceLabel(step)} 안쪽만 보여줘`);
+    const mid = distances[Math.floor(distances.length / 2)];
+    const step = mid >= 1000 ? Math.round(mid / 500) * 500 : Math.max(100, Math.round(mid / 100) * 100);
+    // Only when it keeps some places and drops others.
+    if (distances[0] <= step && step < distances.at(-1)) suggestions.push(`${chipDistance(step)} 안쪽만 보여줘`);
   }
   if (places.length < 5 && response.searchParams?.radius && response.searchParams.radius < 5000) {
-    suggestions.push(`반경 ${formatDistanceLabel(Math.min(response.searchParams.radius * 2, 5000))}로 넓혀서 다시 찾아줘`);
+    suggestions.push(`반경 ${chipDistance(Math.min(response.searchParams.radius * 2, 5000))}로 넓혀서 다시 찾아줘`);
   }
 
-  return { summary, conditions: conditionStatuses, placeNotes: [], placeEvidence: [], limitations, suggestions };
+  return { summary, conditions: conditionStatuses, placeNotes: [], placeEvidence: [], limitations, suggestions: sendableSuggestions(suggestions, response) };
+}
+
+// "1km", "1.5km", "300m" — how a person would type it.
+function chipDistance(meters) {
+  if (meters < 1000) return `${Math.round(meters)}m`;
+  const km = meters / 1000;
+  return `${Number.isInteger(km) ? km : km.toFixed(1)}km`;
 }
 
 async function synthesizeAnswer(input, { signal } = {}) {
@@ -1403,6 +1433,11 @@ async function serveStatic(req, res) {
     return;
   }
 
+  if (urlPath.startsWith('/api/')) {
+    sendJson(res, 404, { error: 'Unknown API route' });
+    return;
+  }
+
   // The original screen, always reachable.
   if (urlPath === '/legacy') {
     res.writeHead(301, { Location: '/legacy/' });
@@ -1468,7 +1503,7 @@ async function handleGuide(req, res) {
   // instead of kicking off a second Enterprise-SKU Details pass.
   const existingJob = session.activeGuideJobId ? guideJobs.get(session.activeGuideJobId) : null;
   if (existingJob && existingJob.status === 'running') {
-    sendJson(res, 200, { confirm: true, jobId: existingJob.id, status: 'running', estimatedSeconds: GUIDE_ESTIMATED_SECONDS });
+    sendJson(res, 200, { confirm: true, jobId: existingJob.id, status: 'running', estimatedSeconds: GUIDE_ESTIMATED_SECONDS, events: `/api/guide/${existingJob.id}/events` });
     return;
   }
 
@@ -1533,8 +1568,14 @@ async function runGuideJob(job, session, placesCount, stream) {
       budget = await addBudgetUsage('detailsCalls', counters.apiCalls);
     }
     emit('stage.status', { stage: 'guide.collect', status: 'done', message: `${detailsRaw.length}곳 리뷰를 모았어요`, progress: job.progress });
-    // Ratings, photos and open-now for the cards; merge by id.
+    // Ratings, photos and open-now for the cards; merge by id. The session gets
+    // them now, so a refine during the ~3-minute write keeps them.
     job.places = enrichedPlaces.map(clientPlace);
+    const enrichedById = new Map(enrichedPlaces.map((p) => [p.id, p]));
+    session.lastResponse = {
+      ...session.lastResponse,
+      places: session.lastResponse.places.map((p) => enrichedById.get(p.id) || p)
+    };
     emit('enriched', { places: job.places });
     emit('budget', budgetMetaFor(budget));
 
@@ -1555,51 +1596,58 @@ async function runGuideJob(job, session, placesCount, stream) {
       emit('error', { stage: 'guide.write', message: '가이드 글을 만들지 못해 장소 정보만 담았어요', recoverable: true });
       emit('stage.status', { stage: 'guide.write', status: 'failed' });
     }
+    // The separate HTML page (opened in a new tab by the original screen).
+    // Failing here leaves the guide JSON above intact.
     job.stage = 'page';
+    const query = session.lastResponse.query;
+    let url = null;
+    try {
+      const appData = {
+        query,
+        provider: session.lastResponse.provider,
+        places: enrichedPlaces,
+        searchParams: session.lastResponse.searchParams,
+        scenarios: [],
+        ...(session.lastResponse.route ? { route: session.lastResponse.route } : {}),
+        ...(guide ? { guide } : {})
+      };
+      await mkdir(GUIDES_DIR, { recursive: true });
+      const slug = slugifyForGuide(query);
+      const dataPath = path.join(GUIDES_DIR, `${slug}-data.json`);
+      await writeFile(dataPath, JSON.stringify(appData), 'utf-8');
+      await execFileAsync('node', [
+        GENERATE_PAGE_SCRIPT,
+        `--file=${dataPath}`,
+        `--output=guides/${slug}.html`,
+        `--title=${query} - 여행 가이드`
+      ], { timeout: 60000, maxBuffer: 10 * 1024 * 1024 });
+      url = `/guides/${slug}.html`;
+      // generate-page embeds each photo, fetched straight from Google.
+      budget = await addBudgetUsage('photoCalls', enrichedPlaces.filter((p) => p.photoUrl).length);
+    } catch (pageErr) {
+      console.error(`[guide:${job.id}] page failed: ${shortError(pageErr)}`);
+      emit('error', { stage: 'guide.page', message: '새 탭으로 여는 가이드 페이지를 만들지 못했어요', recoverable: Boolean(guide) });
+    }
 
-    const appData = {
-      query: session.lastResponse.query,
-      provider: session.lastResponse.provider,
-      places: enrichedPlaces,
-      searchParams: session.lastResponse.searchParams,
-      scenarios: [],
-      ...(session.lastResponse.route ? { route: session.lastResponse.route } : {}),
-      ...(guide ? { guide } : {})
-    };
-
-    await mkdir(GUIDES_DIR, { recursive: true });
-    const slug = slugifyForGuide(session.lastResponse.query);
-    const dataPath = path.join(GUIDES_DIR, `${slug}-data.json`);
-    await writeFile(dataPath, JSON.stringify(appData), 'utf-8');
-
-    await execFileAsync('node', [
-      GENERATE_PAGE_SCRIPT,
-      `--file=${dataPath}`,
-      `--output=guides/${slug}.html`,
-      `--title=${session.lastResponse.query} - 여행 가이드`
-    ], { timeout: 60000, maxBuffer: 10 * 1024 * 1024 });
-
-    // Merge enriched fields (rating/reviewCount/photoUrl/openNow) back onto
-    // the session's live result set so the chat view reflects them too.
-    const enrichedById = new Map(enrichedPlaces.map((p) => [p.id, p]));
-    session.lastResponse = {
-      ...session.lastResponse,
-      places: session.lastResponse.places.map((p) => enrichedById.get(p.id) || p)
-    };
-
-    job.status = 'done';
-    job.url = `/guides/${slug}.html`;
-    job.degraded = degraded;
+    job.url = url;
+    job.degraded = degraded || !url;
     job.placesCount = enrichedPlaces.length;
     job.budget = budgetMetaFor(budget);
-    emit('turn.done', { durationMs: elapsed(), url: job.url, degraded });
+    if (!guide && !url) {
+      job.status = 'error';
+      job.error = '가이드를 만들지 못했어요';
+      emit('turn.done', { durationMs: elapsed() });
+      return;
+    }
+    job.status = 'done';
+    emit('turn.done', { durationMs: elapsed(), ...(url ? { url } : {}), degraded: job.degraded });
   } catch (err) {
     job.status = 'error';
     job.error = err.message;
     console.error(`[guide:${job.id}] job failed: ${(err.message || '').slice(0, 200)}`);
     const failedStage = job.stage === 'collect' ? 'guide.collect' : 'guide.write';
     emit('error', { stage: failedStage, message: '가이드를 만들지 못했어요. 다시 시도해 주세요.', recoverable: false });
-    if (job.stage !== 'page') emit('stage.status', { stage: failedStage, status: 'failed' });
+    emit('stage.status', { stage: failedStage, status: 'failed' });
     emit('turn.done', { durationMs: elapsed() });
   } finally {
     if (session.activeGuideJobId === job.id) session.activeGuideJobId = null;
@@ -2151,7 +2199,9 @@ async function runTurn(turn, session, input) {
     emit('echo', echo);
     // Map pre-move: the same chips again with `anchor`, unless the plan
     // (understood) already said where to look.
-    resolveAnchor(echo.chips, { clientLocation, keywordSearch, geocode }).then(
+    // On a follow-up the plan keeps the previous area, so "내 위치" would
+    // pull the map away and back; only a named place moves it then.
+    resolveAnchor(echo.chips, { clientLocation: hasPreviousResults ? null : clientLocation, keywordSearch, geocode }).then(
       (anchor) => {
         if (anchor && !understoodSent && !signal.aborted) emit('echo', { ...echo, anchor });
       },
@@ -2441,9 +2491,20 @@ function clipValue(value) {
   return JSON.stringify(value)?.slice(0, 500) ?? null;
 }
 
+// A screen stuck in an error loop must not fill the disk or the log.
+const CLIENT_REPORT_PER_MINUTE = 60;
+const CLIENT_REPORT_MAX_FILE_BYTES = 5 * 1024 * 1024;
+let clientReportWindow = { start: 0, count: 0 };
+
 async function handleClientReport(req, res) {
   const body = await readJsonObject(req, res);
   if (!body) return;
+  const now = Date.now();
+  if (now - clientReportWindow.start > 60000) clientReportWindow = { start: now, count: 0 };
+  if (++clientReportWindow.count > CLIENT_REPORT_PER_MINUTE) {
+    sendJson(res, 429, { error: 'Too many reports' });
+    return;
+  }
   const checks = (Array.isArray(body.checks) ? body.checks : []).slice(0, 50)
     .filter((c) => c && typeof c === 'object')
     .map((c) => ({ id: clipValue(c.id), expected: clipValue(c.expected), actual: clipValue(c.actual), ok: c.ok === true }));
@@ -2456,12 +2517,16 @@ async function handleClientReport(req, res) {
     errors
   };
   await mkdir(CLIENT_REPORT_DIR, { recursive: true });
-  await appendFile(path.join(CLIENT_REPORT_DIR, `${todayKst()}.jsonl`), JSON.stringify(entry) + '\n', 'utf-8');
+  const file = path.join(CLIENT_REPORT_DIR, `${todayKst()}.jsonl`);
+  const size = await stat(file).then((s) => s.size, () => 0);
+  const stored = size < CLIENT_REPORT_MAX_FILE_BYTES;
+  if (stored) await appendFile(file, JSON.stringify(entry) + '\n', 'utf-8');
   const failed = checks.filter((c) => !c.ok);
   if (failed.length || errors.length) {
-    console.warn(`[client-report] ${entry.turnId || '-'}: ${failed.length} failed check(s) ${failed.map((c) => c.id).join(', ')}; ${errors.length} error(s)`);
+    const ids = failed.slice(0, 5).map((c) => String(c.id).slice(0, 60)).join(', ');
+    console.warn(`[client-report] ${entry.turnId || '-'}: ${failed.length} failed check(s) ${ids}${failed.length > 5 ? ', …' : ''}; ${errors.length} error(s)${stored ? '' : ' (not stored: daily file full)'}`);
   }
-  sendJson(res, 200, { ok: true, received: { checks: checks.length, errors: errors.length } });
+  sendJson(res, 200, { ok: true, stored, received: { checks: checks.length, errors: errors.length } });
 }
 
 const DEV_TURNS_PAGE = path.join(__dirname, 'dev', 'turns.html');

@@ -81,10 +81,14 @@ async function stationPoint(name, keywordSearch) {
   return hit ? { lat: hit.y, lng: hit.x, name, source: 'station' } : null;
 }
 
+// "신사동" (강남·관악·은평) and "중구" (several cities) name different places;
+// those get no anchor. Sub-areas of one district ("망원동", "망원1동",
+// "망원2동" in 마포구) are the same place.
 async function regionPoint(name, geocode) {
   const found = await geocode(name);
-  const hit = found?.success ? found.results.find((r) => REGION_TYPES.has(r.type)) : null;
-  return hit ? { lat: hit.y, lng: hit.x, name, source: 'region' } : null;
+  const hits = found?.success ? found.results.filter((r) => REGION_TYPES.has(r.type)) : [];
+  const parents = new Set(hits.map((r) => String(r.address || '').split(' ').slice(0, -1).join(' ')));
+  return hits.length && parents.size === 1 ? { lat: hits[0].y, lng: hits[0].x, name, source: 'region' } : null;
 }
 
 /**
@@ -97,6 +101,8 @@ export async function resolveAnchor(chips, { clientLocation = null, keywordSearc
   if (!place) return clientLocation ? { lat: clientLocation.lat, lng: clientLocation.lng, name: '내 위치', source: 'device' } : null;
   const lookup = async () => {
     if (place.endsWith('역')) return stationPoint(place, keywordSearch);
+    // "홍대입구", "건대입구" end in 구 but are stations.
+    if (place.endsWith('입구')) return stationPoint(`${place}역`, keywordSearch);
     if (REGION_SUFFIX.test(place)) return regionPoint(place, geocode);
     return (await stationPoint(`${place}역`, keywordSearch)) || regionPoint(place, geocode);
   };

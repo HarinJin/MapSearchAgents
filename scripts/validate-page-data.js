@@ -16,7 +16,7 @@
  */
 
 import 'dotenv/config';
-import { readFileSync, existsSync } from 'fs';
+import { readFileSync, existsSync, realpathSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import yargs from 'yargs';
@@ -342,7 +342,8 @@ export function autoFixAppData(data) {
       place.id = `place_${i}`;
       fixes.push({ field: `places[${i}].id`, fix: `"place_${i}" 생성` });
     }
-    if (!place.categoryCode) {
+    // '' (Kakao places without a group code) is a value, not a missing field.
+    if (place.categoryCode === undefined || place.categoryCode === null) {
       place.categoryCode = 'default';
       fixes.push({ field: `places[${i}].categoryCode`, fix: '"default" 할당' });
     }
@@ -442,8 +443,22 @@ async function main() {
   }
 }
 
-// 모듈로 import될 때는 CLI를 돌리지 않는다.
-const isCli = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+// 모듈로 import될 때는 CLI를 돌리지 않는다. 확장자를 뺀 호출(`node scripts/validate-page-data`)과
+// 심볼릭 링크 경로도 CLI로 알아본다. 못 알아보면 검증 관문이 소리 없이 열린다.
+function invokedDirectly() {
+  if (!process.argv[1]) return false;
+  const self = realpathSync(fileURLToPath(import.meta.url));
+  const invoked = path.resolve(process.argv[1]);
+  for (const candidate of [invoked, `${invoked}.js`]) {
+    try {
+      if (realpathSync(candidate) === self) return true;
+    } catch {
+      // not this spelling
+    }
+  }
+  return false;
+}
+const isCli = invokedDirectly();
 if (isCli) {
   main().catch(err => {
     console.error(JSON.stringify({ valid: false, error: err.message }));

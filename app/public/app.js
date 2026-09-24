@@ -1274,7 +1274,9 @@ function pollGuideJob(jobId) {
       if (payload.status === 'done') {
         stop();
         if (payload.meta?.budget) updateBudgetBadge(payload.meta.budget);
-        turn.innerHTML = guideDoneHtml(payload.url, payload.degraded);
+        turn.innerHTML = payload.url
+          ? guideDoneHtml(payload.url, payload.degraded)
+          : guideErrorHtml('가이드 내용은 만들었지만 페이지를 만들지 못했어요');
         return;
       }
       // status === 'running' — keep polling.
