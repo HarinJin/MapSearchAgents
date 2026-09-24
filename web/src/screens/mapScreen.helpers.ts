@@ -105,6 +105,9 @@ export interface MapPaddingInput extends MapPaddingRects {
   breakpoint: Breakpoint
   listCollapsed: boolean
   viewportHeight: number
+  /** 넓은/중간 화면에서 "목록창과 카드 뭉치 사이 빈 틈"과 "카드 뭉치 오른쪽 띠" 중 더 넓은
+   * 쪽을 고르려면 화면 폭 자체가 필요하다(수정 발주 4단계). */
+  viewportWidth: number
   /** 오른쪽 위 ControlSlot(줌·전체보기·내위치·예산배지) 너비 — 그 폭만큼도 피해야 한다. */
   controlsWidth: number
 }
@@ -118,13 +121,19 @@ export interface MapPaddingResult {
 
 /**
  * 떠 있는 모듈의 실측 크기로 지도 여백을 계산한다(수정 발주 2단계 "치명" 항목 — 예전에는
- * 고정값이라 가운데 카드 뒤로 마커 전부·경로선이 숨었다). 넓은/중간 화면은 목록창(왼쪽) +
- * 카드 뭉치(가운데)가 함께 왼쪽을 막으므로 padding.left를 "그 중 더 오른쪽까지 뻗은 것"
- * 기준으로 잡아, 마커가 화면 오른쪽 빈 곳에 오게 한다. 좁은 화면은 카드·명령창·목록(열려
+ * 고정값이라 가운데 카드 뒤로 마커 전부·경로선이 숨었다). 좁은 화면은 카드·명령창·목록(열려
  * 있으면)이 전부 아래쪽에 쌓이므로 padding.bottom만 크게 잡는다.
+ *
+ * 넓은/중간 화면 — 수정 발주 4단계 재설계: 카드 뭉치는 화면 가운데 어딘가에 "떠 있는" 것이지
+ * 왼쪽 끝에 붙어 있는 게 아니다. 예전엔 항상 "카드 오른쪽까지 전부 제외"만 썼는데(카드가
+ * 목록창에서 멀리 떨어져 있으면 그 사이 빈 틈까지 같이 버려짐), 실제 서버로 확인해 보니
+ * 이 낭비가 반경 2km 검색에서 지도가 지나치게(서울 전역이 보일 만큼) 줌아웃되는 원인이었다
+ * — fitBounds가 아주 좁은 오른쪽 띠 안에 4km 폭을 욱여넣으려 하면서 줌이 크게 줄었다.
+ * 이제 "목록창 오른쪽 ~ 카드 왼쪽" 틈과 "카드 오른쪽 ~ 화면 끝(조작열 포함)" 띠 중 더 넓은
+ * 쪽을 실제로 재서 고른다(발주서가 말한 "가장 큰 빈 직사각형").
  */
 export function computeMapPadding(input: MapPaddingInput): MapPaddingResult {
-  const { list, deck, dock, breakpoint, listCollapsed, viewportHeight, controlsWidth } = input
+  const { list, deck, dock, breakpoint, listCollapsed, viewportHeight, viewportWidth, controlsWidth } = input
 
   if (breakpoint === 'narrow') {
     const bottom = Math.max(
@@ -135,9 +144,23 @@ export function computeMapPadding(input: MapPaddingInput): MapPaddingResult {
     return { top: 72, right: 16, bottom: bottom + 12, left: 16 }
   }
 
-  const left = Math.max(list && !listCollapsed ? list.right : 0, deck ? deck.right : 0)
+  const listRight = list && !listCollapsed ? list.right : 0
   const bottom = dock ? viewportHeight - dock.top : 0
-  return { top: 72, right: controlsWidth + 24, bottom: bottom + 16, left: left + 16 }
+
+  if (!deck) {
+    return { top: 72, right: controlsWidth + 24, bottom: bottom + 16, left: listRight + 16 }
+  }
+
+  const rightStripWidth = viewportWidth - deck.right - controlsWidth
+  const middleGapWidth = deck.left - listRight
+
+  if (middleGapWidth > rightStripWidth) {
+    // 목록창과 카드 사이 틈이 더 넓다 — 카드와 그 오른쪽 전부(조작열 포함)를 오른쪽에서 뺀다.
+    return { top: 72, right: viewportWidth - deck.left + 16, bottom: bottom + 16, left: listRight + 16 }
+  }
+
+  // 카드 오른쪽 띠가 더 넓다(기존 방식) — 카드까지 전부 왼쪽에서 뺀다.
+  return { top: 72, right: controlsWidth + 24, bottom: bottom + 16, left: deck.right + 16 }
 }
 
 /**

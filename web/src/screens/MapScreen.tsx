@@ -265,6 +265,7 @@ export function MapScreen() {
         breakpoint,
         listCollapsed,
         viewportHeight: typeof window === 'undefined' ? 900 : window.innerHeight,
+        viewportWidth: typeof window === 'undefined' ? 1440 : window.innerWidth,
         controlsWidth: readCssVarNumber('--size-hit-min', 44),
         list: listRect,
         deck: deckSlotRect,
@@ -309,17 +310,51 @@ export function MapScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [results.chosen])
 
-  // 결과 전체 보기(fitBounds) 뒤 보정(수정 발주 3단계 5번) — 경로 전체를 같이 맞추다 보면
-  // (route-search처럼 경로가 길수록) 결과 마커 일부가 우연히 카드 뭉치 뒤에 남을 수 있다.
-  // fitBounds가 끝난 뒤 실제로 가려진 마커가 있으면 한 단계씩 줌아웃해서(같은 중심을 유지한
-  // 채) 다시 확인한다 — 처음엔 지도를 옆으로 미는(panBy) 방식도 시도했지만, 마커마다 가리는
-  // 방향이 달라 평균 벡터가 오히려 화면 밖으로 밀어내는 경우가 생겨(검증 중 실제로 재현:
-  // 좁은 화면에서 안 가려졌던 마커까지 화면 밖으로 나가 버림) 더 안전한 줌아웃으로 바꿨다.
-  // 같은 중심에서 줌만 줄이면 이미 보이던 것이 화면 밖으로 나가는 일은 없다. 최대 2단계,
-  // 그래도 남으면 포기한다(자가 점검에 기록).
+  // 반경 검색이면 "개별 마커가 구분되는 줌"을 보장한다(수정 발주 4단계, 감독 지시: 반경 원
+  // 지름이 빈 직사각형 짧은 변의 80% 안팎). fitBounds는 "반경 원 전체가 꼭 맞게 들어가는"
+  // 가장 축소된 줌을 고르는데, 목록창·카드 뭉치가 화면을 넓게 차지해 빈 공간이 좁으면(실제
+  // 겪은 문제: "합정역 근처 조용한 북카페" 2km 반경이 화면에서 130px) 그 줌이 지나치게
+  // 멀어진다. 반경 원이 가장자리에서 살짝 잘리더라도 장소가 서로 구분되는 쪽을 우선한다 —
+  // 같은 중심에서 줌만 올리므로 카드 오른쪽 빈 곳에 두는 방향 자체는 그대로 유지된다.
+  useEffect(() => {
+    if (!mapInstance || !displayResponse || displayResponse.route) return
+    if (displayResponse.meta.strategyUsed !== 'radius' || !anchorFallback) return
+    const radiusMeters = displayResponse.searchParams.radius
+    if (!radiusMeters) return
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      if (cancelled) return
+      const container = mapInstance.getContainer()
+      const usableWidth = container.clientWidth - mapPadding.left - mapPadding.right
+      const usableHeight = container.clientHeight - mapPadding.top - mapPadding.bottom
+      const shortSidePx = Math.max(80, Math.min(usableWidth, usableHeight))
+      const targetDiameterPx = shortSidePx * 0.8
+      const metersPerPixelTarget = (radiusMeters * 2) / targetDiameterPx
+      // MapLibre GL의 줌 정의는 512px 타일 기준이라, 흔히 쓰는 256px 기준 상수(156543)의
+      // 절반(78271.5)을 쓴다 — 위경도 1픽셀당 실제 거리를 위도로 보정한다.
+      const metersPerPixelAtZoom0 = 78271.5169 * Math.cos((anchorFallback.lat * Math.PI) / 180)
+      const targetZoom = Math.min(16, Math.log2(metersPerPixelAtZoom0 / metersPerPixelTarget))
+      if (Number.isFinite(targetZoom) && mapInstance.getZoom() < targetZoom - 0.15) {
+        mapInstance.easeTo({ zoom: targetZoom, duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) })
+      }
+    }, readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) + 300)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapInstance, turn.placesRevision])
+
+  // 결과 전체 보기(fitBounds) 뒤 보정(수정 발주 3단계 5번, 4단계에서 반경 검색 제외로 조정) —
+  // 경로 전체를 같이 맞추다 보면(route-search처럼 경로가 길수록) 결과 마커 일부가 우연히
+  // 카드 뭉치 뒤에 남을 수 있다. "정말 나아질 때만, 딱 한 번"만 줌아웃해 보고, 나아지지
+  // 않으면 원래 줌으로 되돌린다. 반경 검색은 위 효과가 이미 "구분되는 줌"을 만들어 주므로
+  // 여기서 또 줌아웃하면 그 효과를 무너뜨린다 — 경로가 있을 때만(반경 검색 제외) 적용한다.
   useEffect(() => {
     if (!mapInstance || !fitPoints || fitPoints.length === 0) return
+    if (displayResponse?.meta.strategyUsed === 'radius') return
     let cancelled = false
+    let pendingTimer: number | null = null
 
     const countOccluded = () => {
       const container = mapInstance.getContainer()
@@ -338,30 +373,38 @@ export function MapScreen() {
       return n
     }
 
-    const attempt = (round: number) => {
+    pendingTimer = window.setTimeout(() => {
       if (cancelled) return
-      const count = countOccluded()
-      if (count === 0) return // 다 보인다 — 끝
-      if (round > 4) {
-        void runSelfCheckReport({
-          turnId: turn.turnId ?? 'no-turn',
-          page: window.location.pathname,
-          checks: [],
-          errors: [`결과 전체 보기 뒤에도 마커 ${count}개가 가려진 채로 남았어요(경로가 길어 카드 뒤로 겹침)`],
-          devMode: import.meta.env.DEV,
-        })
-        return
-      }
-      mapInstance.zoomOut({ duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) })
-      window.setTimeout(() => attempt(round + 1), readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) + 200)
-    }
+      const before = countOccluded()
+      if (before === 0) return // 다 보인다 — 끝
 
-    const timer = window.setTimeout(() => attempt(1), readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) + 300)
+      const zoomBeforeNudge = mapInstance.getZoom()
+      mapInstance.zoomOut({ duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) })
+
+      pendingTimer = window.setTimeout(() => {
+        if (cancelled) return
+        const after = countOccluded()
+        if (after >= before) {
+          // 나아지지 않았다(같거나 더 나빠짐) — 줌아웃을 되돌린다(감독 지시: 줄어들 때만 적용).
+          mapInstance.easeTo({ zoom: zoomBeforeNudge, duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) })
+        }
+        if (after > 0) {
+          void runSelfCheckReport({
+            turnId: turn.turnId ?? 'no-turn',
+            page: window.location.pathname,
+            checks: [],
+            errors: [`결과 전체 보기 뒤에도 마커 ${Math.min(before, after)}개가 가려진 채로 남았어요`],
+            devMode: import.meta.env.DEV,
+          })
+        }
+      }, readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) + 200)
+    }, readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) + 300)
+
     return () => {
       cancelled = true
-      window.clearTimeout(timer)
+      if (pendingTimer != null) window.clearTimeout(pendingTimer)
     }
-  }, [mapInstance, fitPoints, turn.turnId])
+  }, [mapInstance, fitPoints, turn.turnId, displayResponse?.meta.strategyUsed])
 
   // ---------------------------------------------------------------------
   // 알림
