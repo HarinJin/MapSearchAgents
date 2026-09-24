@@ -128,13 +128,17 @@
     .understood { grid-column: 1; grid-row: 1; justify-self: start; max-width: calc(100% - var(--hit-min) - var(--float-gap) - 10px); }
     .trailing { grid-column: 1; grid-row: 1 / 3; justify-self: end; align-self: start; }
     .deck-cell { grid-column: 1; grid-row: 2; }
-    .sheet { display: flex; flex-direction: column; grid-column: 1; grid-row: 3; gap: 0; pointer-events: none; }
+    /* the list opens by animating grid rows (0fr → 1fr), not height, so nothing re-lays out every frame */
+    .sheet { display: grid; grid-template-rows: auto 0fr; grid-column: 1; grid-row: 3; pointer-events: none; transition: grid-template-rows .3s; }
+    .overlay.sheet-open .sheet { grid-template-rows: auto 1fr; }
+    .sheet > .dock-cell { grid-column: 1; grid-row: 1; }
+    .sheet > .list-panel { grid-column: 1; grid-row: 2; }
     .dock-cell { width: 100%; }
     .dock { border-radius: var(--radius) var(--radius) 0 0; }
     .overlay:not(.sheet-open) .dock { border-radius: var(--radius); }
     .grabber { display: flex; align-items: center; gap: var(--space-s); justify-content: center; font-size: 11px; color: #3a3a3c; background: none; border: 0; padding: 0 0 2px; }
     .grabber::before { content: ''; width: 36px; height: 5px; border-radius: 3px; background: var(--line); }
-    .list-panel { height: 0; border-width: 0; border-radius: 0 0 var(--radius) var(--radius); transition: height .3s; }
+    .list-panel { min-height: 0; max-height: 46vh; border-width: 0; border-radius: 0 0 var(--radius) var(--radius); }
     .overlay.sheet-open .list-panel { height: 46vh; border-width: 0 1px 1px; }
     .overlay.sheet-open .deck-cell { visibility: hidden; }
     .lp-head .collapse { display: none; }
@@ -142,7 +146,7 @@
     .bubble { max-width: 190px; margin-bottom: 18px; }
     .agent .helpers > div { width: 34px; height: 34px; }
   }
-  @media (prefers-reduced-motion: reduce) { .card, .map, .list-panel { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .card, .map, .sheet { transition: none; } }
 </style>
 </head>
 <body>
