@@ -15,6 +15,14 @@
 > 7. 4-2절에 실제 동작 규칙을 더했다. 되묻기에 답하는 법(`replyTo`), 새 질문이 이전 질문을 취소하는 규칙, 좁히기일 때의 `understood.filter`, 단계가 `skipped`로 오는 경우를 적었다.
 > 8. 측정 시간을 새로 쟀다(2절). 장소가 뜨는 시점이 44초에서 6~10초로 앞당겨졌다. 가장 늦는 것은 추천(13~75초)이다.
 > 9. 독립 코드 리뷰를 반영했다(백엔드 커밋 `7e4ca0f`). 요청에 `clarifyOption`이 생겼고, 📍 버튼은 출발지를 되물을 때만 온다. 끝난 턴은 `settled`로 구분하고, 끝난 스트림에 다시 붙으면 204가 온다. 요청은 JSON만 받는다(4-2).
+>
+> **변경 (2026-09-24 밤, 백엔드 4-3 항목 완료)** — 커밋 `9f7e6a6`
+> 10. **사진은 대리 주소로 온다.** `photoUrl`이 `/api/photo?ref=…&w=…`(같은 서버 주소)로 바뀌었다. `<img src>`에 그대로 쓴다. 구글 키는 이제 브라우저로 가지 않는다. 사진도 하루 한도가 있다(`budget.photoCalls`/`photoCap`, 기본 100). 한도를 넘으면 429가 오니 자리 표시로 바꾼다(3-3).
+> 11. **가이드 진행과 결과를 받는 창구가 생겼다.** `POST /api/guide {confirm:true}` 응답에 `events` 주소가 오고, 턴과 같은 봉투로 "리뷰 모으는 중 n/10 → 가이드 작성 → 가이드 JSON"이 흘러온다(4-2-1). 실제 녹화본은 `fixtures/guide-events.recorded.json`이다.
+> 12. **에코가 지도 좌표를 가져온다.** `echo`가 두 번 올 수 있다. 두 번째에는 `anchor {lat, lng, name, source}`가 채워져 있다. 지도는 이 좌표로 먼저 옮긴다(4-2 지도 이동 규칙).
+> 13. **백엔드가 응답을 검증해서 보낸다.** `places.response.meta.validation`에 검증 결과가 붙는다. 화면 자가 점검 보고 창구 `POST /api/client-report`도 열렸다(7절).
+> 14. **결과 조정 칩(`answer.suggestions`)을 고쳤다.** 사용자 말투이고 이 앱이 실제로 실행할 수 있는 문장만 온다. 빈 배열일 수도 있다(3-2).
+> 15. **새 화면 배포 연결.** `web/dist`(빌드 결과)가 생기면 서버가 `/`에서 새 화면을 내보낸다. 화면 안 경로(예: `/places/1`)는 새 화면의 `index.html`로 돌려준다. 예전 화면은 `/legacy/`로 옮겼다. 개발 중에는 새 화면 개발 서버가 `/api`를 8787로 넘기면 된다.
 
 ---
 
@@ -32,12 +40,12 @@
 
 | 구분 | 담당 | 파일 |
 |---|---|---|
-| 프론트엔드 | 리디자인 세션 | `app/public/` (새 폴더로 옮겨도 됨) |
+| 프론트엔드 | 리디자인 세션 | `web/` (새 화면). 예전 화면 `app/public/`은 `/legacy/`에 남는다 |
 | 백엔드 | 백엔드 세션 | `app/server.mjs`, `scripts/`, `.claude/` |
 
 계약(4절)은 백엔드가 정한다. 바꾸고 싶으면 백엔드 파일을 직접 고치지 말고 요청으로 남긴다.
 
-**지금 상태**: 단계 이벤트가 구현됐다(4-2). 지금 화면(`app/public`)이 쓰는 예전 방식 `POST /api/search`(끝까지 돈 뒤 한 번에 응답)도 그대로 남아 있다. 프론트는 **목(mock, 가짜 서버)**으로 먼저 만들어도 되고 실제 서버에 바로 붙여도 된다. 목에는 실제 녹화본 `fixtures/turn-events.recorded.json`을 쓰는 것을 권한다.
+**지금 상태**: 단계 이벤트가 구현됐다(4-2). 지금 화면(`app/public`)이 쓰는 예전 방식 `POST /api/search`(끝까지 돈 뒤 한 번에 응답)도 그대로 남아 있다. 프론트는 **목(mock, 가짜 서버)**으로 먼저 만들어도 되고 실제 서버에 바로 붙여도 된다. 목에는 실제 녹화본 `fixtures/turn-events.recorded.json`(질문 흐름)과 `fixtures/guide-events.recorded.json`(가이드 흐름)을 쓰는 것을 권한다.
 
 **기대 산출물 순서**: ① 화면 설계안(와이어프레임·시안) → 하린 확인 → ② 목 데이터로 동작하는 화면 → ③ 백엔드 이벤트 연결.
 
@@ -129,7 +137,7 @@
 | 이전 질문 결과 흐리게 | 새 질문을 보내면 이전 결과를 흐리게 처리 | — | ✅ |
 | 오류 카드 | 단계별 실패 안내 + 다시 시도 | `error` | 🔧 지금은 문장 하나 |
 
-**칩을 누르면 그 문장이 그대로 사용자 메시지로 전송된다.** 지금 구조(`app/public/app.js` 1463~1465행)를 유지한다. 그래서 칩 문장은 사용자 목소리여야 한다. 지금 답변 칩에 "선호하는 음식 종류가 있으신가요?" 같은 질문형이나 "직접 문의해 보세요" 같은 조언형이 섞여 나오는데, 이건 백엔드가 고칠 문제다(4-3). 추천 칩(`recommendations[].query`)은 사용자 목소리로 보장된다.
+**칩을 누르면 그 문장이 그대로 사용자 메시지로 전송된다.** 지금 구조(`app/public/app.js` 1463~1465행)를 유지한다. 그래서 칩 문장은 사용자 목소리여야 한다. 답변 칩(`answer.suggestions`)에 질문형("~볼까요?")이나 조언형("직접 문의해 보세요")이 섞여 나오던 문제는 백엔드가 고쳤다(변경 14). 이제 "500m 안쪽만 보여줘", "망원동 북카페로 다시 찾아줘"처럼 눌러서 보내면 실제로 실행되는 문장만 온다. 리뷰·주차·예약처럼 말 한마디로 실행할 수 없는 조건은 칩으로 오지 않는다. 추천 칩(`recommendations[].query`)도 사용자 목소리로 보장된다.
 
 ### 3-3. 장소 카드
 
@@ -140,7 +148,7 @@
 | 평점·리뷰 수 | `rating`, `reviewCount` | 구글만. 평점 분포 막대 ✅, 일본은 평점 해석 보정 ✅ |
 | 영업 여부 | `openNow` | 구글만. `null`이면 "확인 안 됨"이지 "닫음"이 아님 |
 | 가격대 | `priceLevel` | 구글만 ✅ |
-| 사진 | `photoUrl` | 구글만. **지금은 주소에 구글 API 키가 들어 있음** → 백엔드가 사진 대리 주소로 바꿀 예정(4-3) |
+| 사진 | `photoUrl` | 구글만(가이드 보강 뒤). 백엔드 대리 주소 `/api/photo?ref=…&w=…`로 온다. 없으면 `null`. 하루 한도를 넘으면 이미지 요청이 429로 끝나므로 자리 표시로 바꾼다 |
 | 한줄 메모 | `answer.placeNotes[]` | 있는 곳만 |
 | 조건별 근거 배지 | `answer.placeEvidence[].items[]` | 출처 태그(API/리뷰/추정) ✅ |
 | 지도 링크 | `placeUrl` | **필수** (카카오맵/구글맵) |
@@ -157,7 +165,7 @@
 | 결과 마커 | `places[].lat/lng`, 번호, 카테고리 색, 20m 이내 겹치면 묶음 | ✅ |
 | 목록↔지도 선택 연동 | `places[].id` | ✅ |
 | 경로 이탈 거리 | 장소에서 경로선까지 가장 가까운 점 | ✅ |
-| 에코 단계 선이동 | `echo.anchor` (좌표) | 🆕 |
+| 에코 단계 선이동 | 두 번째 `echo`의 `anchor` (좌표) | 🆕 화면 작업. 백엔드는 준비됨 |
 
 **지도 배경 타일 주의** (2026-09-24 확인): 지금 앱의 배경 지도(CARTO `light_all`, 키 없이 호출)가 타일마다 "API KEY REQUIRED" 워터마크를 박아서 보낸다. CARTO가 키를 요구하기 시작한 것으로 보인다. 터미널용 결과 페이지(`templates/travel-planner.html`)는 OpenStreetMap 타일을 써서 해당 없다. 리디자인에서 타일 제공처를 정해야 한다(10절).
 
@@ -166,8 +174,8 @@
 | 요소 | 데이터 | 상태 |
 |---|---|---|
 | 비용 확인 | `POST /api/guide {confirm:false}` → 장소 수 × $0.025 미리보기 | ✅ |
-| 진행 표시 | 지금은 경과 시간만 있음 → 단계(리뷰 수집 n/10 → 작성 중) 표시 | 🔧 백엔드가 진행 정보를 추가할 예정 |
-| 가이드 보기 | 섹션·리뷰 근거(원문+번역)·팁·주의사항 | 🔧 지금은 새 탭의 별도 HTML. 앱 안에서 보여줄지 결정 필요(10절) |
+| 진행 표시 | 단계(리뷰 수집 n/10 → 작성 중) + 경과 시간 | 🔧 화면 작업. 백엔드는 준비됨: 가이드 스트림의 `stage.status`(4-2-1) 또는 status의 `stage`·`progress` |
+| 가이드 보기 | 섹션·리뷰 근거(원문+번역)·팁·주의사항 | 🔧 화면 작업(앱 안 화면, 10절). 백엔드는 가이드 JSON을 스트림의 `guide` 이벤트와 status의 `guide`로 준다. 예전 방식의 별도 HTML 주소(`url`)도 계속 온다 |
 
 가이드 데이터 양식은 `fixtures/guide-data.shibuya-ramen.json`의 `guide`(sections·tips·warnings)를 보면 된다. 정식 규칙은 `.claude/skills/map-search/references/guide-schema.md`에 있다.
 
@@ -180,9 +188,12 @@
 | 요청 | 하는 일 | 샘플 |
 |---|---|---|
 | `POST /api/search {message, session?}` | 한 턴 전체를 끝까지 돌린 뒤 한 번에 응답. `action`: `search`(새 검색) · `refine`(직전 결과 좁히기, API 호출 0) · `error` | `fixtures/search-response.route.json`, `fixtures/search-response.kids.json`, `fixtures/search-response.timeout-error.json` |
-| `POST /api/guide {session, confirm}` | `confirm:false`면 비용 미리보기, `true`면 작업 번호(`jobId`)를 받음 | — |
-| `GET /api/guide/status?jobId=` | `running`(경과 초) / `done`(url) / `error` | — |
+| `POST /api/guide {session, confirm}` | `confirm:false`면 비용 미리보기, `true`면 작업 번호(`jobId`)와 진행 스트림 주소(`events`)를 받음 | `fixtures/guide-events.recorded.json`의 `guidePreview`·`guideStart` |
+| `GET /api/guide/{jobId}/events` | 가이드 진행 스트림(SSE, 4-2-1) | `guideEvents` |
+| `GET /api/guide/status?jobId=` | `running`(경과 초, `stage`: collect·write·page, `progress {done,total}`) / `done`(`url`, `guide`, `places`) / `error`(`error`, 그때까지의 `guide`·`places`) | `guideStatusAfterDone` |
 | `GET /api/reviews?placeId=&session=` | 장소 리뷰 최대 5개 + 파생 신호(평점 양극화, 한국인 리뷰 경향, 키워드) | — |
+| `GET /api/photo?ref=&w=` | 장소 사진(대리 주소). `photoUrl`에 이미 이 주소가 들어 있으니 화면이 직접 만들 일은 없음. 서버가 내준 적 없는 사진은 404, 하루 한도 초과는 429 | — |
+| `POST /api/client-report {turnId, page?, checks[{id, expected, actual, ok}], errors[]}` | 화면 자가 점검 결과 보고(7절). `{ok:true}` | — |
 
 응답의 주요 구조 (`search`일 때):
 - `plan`: 이해한 검색 계획
@@ -215,12 +226,12 @@
 | type | data | 화면 반응 |
 |---|---|---|
 | `turn.accepted` | `{turnId, message}` | 말풍선 확정, 무대 켜기 |
-| `echo` | `{chips[{kind,text}], anchor}`. `kind`: place·route·distance·time·companion·category·condition. `anchor`는 지금 항상 `null` | 에코 칩, (나중에) 지도 선이동 |
+| `echo` | `{chips[{kind,text}], anchor}`. `kind`: place·route·distance·time·companion·category·condition. 처음에는 `anchor: null`로 오고, 좌표를 찾으면 같은 칩에 `anchor {lat, lng, name, source}`를 채워 한 번 더 온다(아래 규칙) | 에코 칩, 지도 선이동 |
 | `stage.status` | `{stage, status, message?, progress?{done,total}}` | 5절 연결 표로 캐릭터를 골라 상태 전환 |
 | `understood` | `{action: search\|refine\|clarify, plan?, filter?, conditions[], clarify?}` (아래 규칙) | 이해 카드 또는 되묻기 카드 |
 | `recommendations` | `{situation, recommendations[{lens,query,why,trigger,feasibility,cost}], skipReason}` | 추천 카드 (아무 때나 도착) |
-| `places` | `{response}` (지금 `response`와 같은 모양, 장소마다 붙던 `_raw`는 뺌) | 지도 마커·경로선·목록 |
-| `answer` | 지금 `meta.answer`와 같은 모양 | 답변 카드, 카드별 근거 배지 |
+| `places` | `{response}` (지금 `response`와 같은 모양, 장소마다 붙던 `_raw`는 뺌). `response.meta.validation`에 백엔드 검증 결과 | 지도 마커·경로선·목록 |
+| `answer` | 지금 `meta.answer`와 같은 모양. `suggestions`는 사용자 말투의 실행 가능한 문장 0~3개 | 답변 카드, 카드별 근거 배지, 결과 조정 칩 |
 | `budget` | 지금 `meta.budget`과 같은 모양 | 예산 배지 |
 | `error` | `{stage, message, recoverable, fallback?}`. 답변 AI가 실패하면 `fallback: "template"`, 해석 AI가 실패해 규칙으로 대신하면 `fallback: "regex"` | 해당 칸만 오류 표시, 나머지는 계속 |
 | `turn.done` | `{durationMs, awaiting?: "clarify", cancelled?: true, reason?: "superseded"\|"user", settled?: true}` | 무대 정리 |
@@ -255,9 +266,36 @@
   - `route`: 반경 검색과 좁히기에서는 `skipped`, 경로·실거리 검색에서는 `working → done`
   - 되묻기 턴에서는 `search`·`route`·`verify` 이벤트가 오지 않는다
   - 오류가 나면 그때 일하던 단계가 모두 `failed`로 바뀐다. 추천은 따로 계속 간다
-- **지도 이동**: `echo.anchor`가 아직 없으므로 `understood.plan.origin`에 좌표가 있으면 그곳으로, 아니면 `places`의 `searchParams.location`으로 옮긴다. `plan.origin`에 좌표가 붙는 경우는 "내 위치"뿐이다(해석 AI가 만든 좌표는 서버가 지운다).
+- **지도 이동**: 먼저 온 것부터 쓴다. ① 두 번째 `echo`의 `anchor` → ② `understood.plan.origin`에 좌표가 있으면 그곳("내 위치"일 때만 좌표가 붙는다. 해석 AI가 만든 좌표는 서버가 지운다) → ③ `places`의 `searchParams.location`. 뒤에 온 것이 앞의 것을 덮는다.
+- **에코 좌표(`anchor`)**: 첫 번째 지명 칩을 카카오에서 찾아 **지하철역이나 행정구역(동·구·시)일 때만** 좌표를 붙인다. 같은 이름의 가게로 지도가 튀지 않게 하려는 것이다. 그래서 "시부야", "홍대"처럼 역·행정구역 이름이 아닌 칩은 좌표가 없다. 지명 칩이 없고 `clientLocation`을 보냈으면 그 좌표("내 위치")를 쓴다.
+  - `source`: `station`(역) · `region`(행정구역) · `device`(내 위치)
+  - 걸리는 시간: 보통 0.1초 안(캐시면 즉시), 최대 1.5초. `understood`가 먼저 나가면 두 번째 `echo`는 오지 않는다.
+  - 기준점이 확정된 것은 아니다. 해석 결과(`understood`)나 검색 결과가 오면 그 좌표로 다시 옮긴다.
+- **검증 결과(`places.response.meta.validation`)**: `{valid, fixes[{field, fix}], errors[{field, message}], warnings[{field, message}] (최대 20), warningCount}`. 터미널 파이프라인의 [5] 검증과 같은 규칙이다. 빠진 `id`·`categoryCode`·기준점은 백엔드가 먼저 채우고 `fixes`에 적는다. `valid:false`면 필수 필드가 빠진 장소가 있다는 뜻이니 7절 규칙대로 처리한다.
 - **거리 제한 검색**("걸어서 5분"): 국내는 구글 길찾기가 없어 직선거리로 거른다. 이때 `places.response.meta.distanceMethod`가 `"straight-line"`이고, 거리는 `distance`(직선)에 담긴다. `travelDistance`는 실제 길 거리일 때만 온다. 화면은 직선일 때 "직선 400m"처럼 표시해 실제 걷는 거리와 구분한다.
 - **`turn.done`은 추천을 기다린다.** 추천이 가장 늦는 단계라(13~75초) 답변을 다 보여 준 뒤에도 추천이(캐릭터)가 한동안 일하는 상태로 남는다.
+
+### 4-2-1. 가이드 진행 스트림 (구현됨, 2026-09-24 밤)
+
+가이드는 유료(장소당 약 $0.025)이고 3~4분 걸린다. 비용 확인 → 시작 → 진행 스트림 순서다.
+
+1. `POST /api/guide {session, confirm:false}` → `{placesCount, estimatedCost, message}` (비용 미리보기, 호출 없음)
+2. 사용자가 확인하면 `POST /api/guide {session, confirm:true}` → `{jobId, status:"running", estimatedSeconds, events}`
+3. `GET {events}` (= `/api/guide/{jobId}/events`) → 턴과 같은 봉투 `{seq, t, type, data}`, 같은 다시 붙기 규칙(`Last-Event-ID`, 끝난 뒤 204)
+
+| type | data | 화면 반응 |
+|---|---|---|
+| `guide.accepted` | `{jobId, placesCount, estimatedSeconds}` | 기록이 등장, 예상 시간 표시 |
+| `stage.status` | `guide.collect`: `working` + `progress {done, total}` + `message`("리뷰 모으는 중 3/10")가 장소마다 온다 → `done`. 이어서 `guide.write`: `working` → `done` 또는 `failed` | 기록이 진행 문구 |
+| `enriched` | `{places[]}`: 보강된 장소(평점·리뷰 수·사진 대리 주소·영업 여부·구글 한줄 소개). **`id`로 기존 카드에 합친다** | 카드에 평점·사진 채우기 |
+| `budget` | `meta.budget`과 같은 모양(리뷰 호출 수 반영) | 예산 배지 |
+| `guide` | `{sections[], tips[], warnings[]}` (양식: `.claude/skills/map-search/references/guide-schema.md`) | 앱 안 가이드 화면 |
+| `error` | `{stage, message, recoverable}`. 작성만 실패하면 `recoverable:true`이고 장소 보강 결과는 유효하다 | 해당 칸 오류 |
+| `turn.done` | `{durationMs, url?, degraded?}`. `url`은 예전 방식의 별도 HTML 페이지 | 무대 정리 |
+
+- 실측(2026-09-24): 리뷰 수집 10곳 2.6초, 가이드 작성(sonnet) 218초, 전체 221초.
+- 한 세션에 가이드는 하나만 돈다. 도는 중에 다시 시작하면 같은 `jobId`가 온다.
+- 폴링만 쓰는 화면은 `GET /api/guide/status?jobId=`의 `stage`·`progress`로 같은 표시를 할 수 있다.
 
 ### 4-3. 백엔드가 이번 리디자인을 위해 바꿀 것 (백엔드 세션 할 일)
 
@@ -266,18 +304,18 @@
 | 항목 | 내용 | 프론트 영향 |
 |---|---|---|
 | ✅ 단계 이벤트 | 4-2 구현. 추천은 턴 시작과 동시에 병렬로 부름 | 이벤트 기반 화면 |
-| 🔶 에코 | 사전 기반 즉시 되짚기 + 지명 좌표 찾기(코드, AI 아님). 칩은 완료, 지명 좌표(`anchor`)는 아직 | 에코 칩, 지도 선이동 |
+| ✅ 에코 | 사전 기반 즉시 되짚기 + 지명 좌표 찾기(코드, AI 아님). 좌표는 역·행정구역만(4-2) | 에코 칩, 지도 선이동 |
 | ✅ 되묻기 | 위치를 모르면 "강남역" 같은 기본값을 채우지 않고 `clarify`를 보냄 | 되묻기 카드 |
 | ✅ 내 위치 | 사용자가 허락하면 `clientLocation{lat,lng}`을 기준점으로 씀 | 📍 버튼 (브라우저 위치 권한) |
 | ✅ 모델 정책 | 판단은 sonnet(답변 포함), 모든 호출에서 도구를 끔. Jev는 실측 부분 통과, 도입은 하린 결정 대기 | 확정 전까지는 느린 쪽 기준 설계. Jev를 쓰게 되면 `understand` 단계가 짧아질 수 있음 |
-| 역할카드 통합 | 앱 속 지시문 대신 `.claude/agents/*.md`를 읽어 씀 | 없음 |
-| 칩 품질 | 결과 조정 칩도 사용자 목소리의 실행 가능한 문장만 | 칩 그대로 전송 가능 |
-| 사진 대리 주소 | `photoUrl`을 구글 키 없는 대리 주소(`/api/photo?...`)로 | 이미지 주소가 바뀜 |
-| 🔶 원본 필드 제거 | 장소마다 붙어 있는 `_raw`(원본 API 데이터)를 빼고 보냄. 새 이벤트 경로(`places`)는 완료, 예전 `/api/search`는 아직 | 응답이 가벼워짐 |
-| 검증 흡수 | 응답을 보내기 전에 필수 필드를 검증·자동 수정하고, 결과를 `meta.validation`에 붙임 | 자가 점검과 짝 (7절) |
-| 점검 보고 창구 | `POST /api/client-report` (프론트 자가 점검 결과 수신) | 7절 |
-| 가이드 진행·결과 | 진행 단계(리뷰 수집 n/10 → 작성)와 가이드 JSON 결과를 따로 받는 창구 | 앱 안 가이드 화면 가능 |
-| 새 화면 배포 | 리디자인 세션이 `web/`(React)을 만들면 서버가 빌드 결과를 내보내도록 연결 | 개발 중에는 새 화면이 8787 포트로 요청을 넘김 |
+| ⏸ 역할카드 통합 | 앱 속 지시문 대신 `.claude/agents/*.md`를 읽어 씀. **보류**: 번역기 역할카드는 참고 파일 9개를 도구로 읽는 터미널용이라, 그대로 쓰면 이해 단계가 느려지고 출력 형식이 달라진다. 하린 결정 대기 | 없음 |
+| ✅ 칩 품질 | 결과 조정 칩도 사용자 목소리의 실행 가능한 문장만(지시문 + 코드 필터) | 칩 그대로 전송 가능 |
+| ✅ 사진 대리 주소 | `photoUrl`을 구글 키 없는 대리 주소(`/api/photo?...`)로. 디스크 캐시, 하루 한도 | 이미지 주소가 바뀜 |
+| ✅ 원본 필드 제거 | 장소마다 붙어 있던 `_raw`(원본 API 데이터)를 모든 응답에서 뺌(예전 `/api/search` 포함) | 응답이 가벼워짐 |
+| ✅ 검증 흡수 | 응답을 보내기 전에 필수 필드를 검증·자동 수정하고, 결과를 `meta.validation`에 붙임 | 자가 점검과 짝 (7절) |
+| ✅ 점검 보고 창구 | `POST /api/client-report` (프론트 자가 점검 결과 수신, 백엔드 `.cache/client-reports/`에 쌓임) | 7절 |
+| ✅ 가이드 진행·결과 | 진행 스트림(리뷰 수집 n/10 → 작성 → 가이드 JSON, 4-2-1)과 status 확장 | 앱 안 가이드 화면 가능 |
+| ✅ 새 화면 배포 | `web/dist`가 있으면 `/`에서 새 화면, 예전 화면은 `/legacy/` | 개발 중에는 새 화면이 8787 포트로 요청을 넘김 |
 
 **단계 이벤트는 백엔드가 정하고 먼저 구현한다** (하린 결정). 리디자인 계획서의 트랙 C는 서버를 고치지 않고, 이 계약을 받아 화면에 연결하는 일만 한다. 계약을 바꿀 필요가 생기면 요청으로 남긴다.
 
@@ -369,7 +407,7 @@
 | 오류 포착 | 브라우저 오류와 처리 안 된 약속 실패(`window.onerror`, `unhandledrejection`) | 흐름을 막지 않는 알림 + 보고 |
 | 표시 누락 | 받은 데이터 필드 중 화면에 안 그린 것 목록 (개발 모드 전용) | 개발 모드 목록 |
 
-보고는 `POST /api/client-report {turnId, checks[{id, expected, actual, ok}], errors[]}`로 보낸다. 백엔드 창구는 구현 예정이고, 그 전에는 콘솔에만 남긴다.
+보고는 `POST /api/client-report {turnId, page?, checks[{id, expected, actual, ok}], errors[]}`로 보낸다(구현됨). 헤더 `Content-Type: application/json`, 본문 256KB 이하. 점검 50개·오류 20개까지 받고 긴 값은 500자로 자른다. 실패한 점검은 백엔드 로그에도 찍힌다. 백엔드도 응답 전에 같은 필수 필드를 검증해 `meta.validation`으로 알려 준다(4-2).
 
 원칙: **수집한 데이터는 반드시 보여준다.** 데이터는 있는데 화면에 없는 것은 버그다(루트 `CLAUDE.md` 결과 통합 규칙 7).
 
@@ -383,7 +421,7 @@
 4. **장소 링크(`placeUrl`)는 모든 장소에 단다.**
 5. **경로선은 `route.decodedPoints`를 그대로 그린다.** 출발지와 도착지를 직선으로 잇거나 좌표를 직접 만들지 않는다.
 6. **캐릭터 문구와 안내 문구는 실제 기능과 맞춘다**(5절 수정 제안 참고).
-7. **API 키가 브라우저로 새지 않게 한다.** 사진은 백엔드 대리 주소만 쓴다.
+7. **API 키가 브라우저로 새지 않게 한다.** 사진은 백엔드 대리 주소만 쓴다(`photoUrl`에 이미 대리 주소가 들어 있다).
 8. **`openNow: null`은 "모름"이다.** "영업 종료"로 보이지 않게 한다.
 
 ---
@@ -436,8 +474,9 @@
 | `recommendations.sonnet.json` | 추천이 출력 7건 | 2026-09-24 실제 실행 (sonnet) |
 | `turn-events.example.json` | 단계 이벤트 재생용 예시 2흐름 | 실제 데이터 + 예시 시간 |
 | `turn-events.recorded.json` | 실제 서버에서 녹화한 단계 이벤트 흐름(되묻기→답, 경로 검색, 좁히기, 새 질문으로 취소) | 2026-09-24 실측, `t`도 실제 값 |
+| `guide-events.recorded.json` | 해외 질문 턴 → 가이드 비용 미리보기 → 시작 → 가이드 진행 스트림 → 끝난 뒤 status | 2026-09-24 밤 실측. 공개 저장소라 구글 리뷰 원문·번역문·작성자 이름은 가림 |
 
-모든 샘플에서 `_raw` 필드는 뺐다(백엔드도 앞으로 빼고 보낼 예정).
+모든 샘플에서 `_raw` 필드는 뺐다(백엔드도 이제 모든 응답에서 뺀다). 0단계 전에 녹화한 샘플(`search-response.*`, `turn-events.*`)에는 `meta.validation`이 없다.
 
 ---
 
@@ -445,7 +484,8 @@
 
 1. 화면을 만들기 전에 하린과 관계 명세부터 확정한다. 하린 전역 규칙의 웹 작업 경로를 따른다(`web-design-interview`, `wireframe-blueprints`).
 2. 목 서버로 먼저 만든다. `turn-events.recorded.json`(실측)이나 `turn-events.example.json`을 `t` 순서대로 재생하면 대기 연출까지 시험할 수 있다.
-   - 실제 서버 흐름은 `http://localhost:8787/dev/turns`(백엔드 개발용 확인 화면)에서 눈으로 보거나, `node scripts/eval/turn-smoke.mjs "질문" --base=http://localhost:8787`로 시간표를 찍어 볼 수 있다.
+   - 실제 서버 흐름은 `http://localhost:8787/dev/turns`(백엔드 개발용 확인 화면)에서 눈으로 보거나, `node scripts/eval/turn-smoke.mjs "질문" --base=http://localhost:8787`로 시간표를 찍어 볼 수 있다. 확인 화면은 해외 결과일 때 가이드 스트림까지 시험할 수 있다(유료).
+   - 예전 화면은 `http://localhost:8787/legacy/`에 있다. `web/dist`가 생기기 전까지는 `/`도 예전 화면이다.
 3. 브라우저 확인은 Aside CLI(`mcp__aside__repl`)로 한다. Playwright 계열은 쓰지 않는다.
 4. 지금 앱 실행:
 

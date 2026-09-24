@@ -1,0 +1,3111 @@
+{
+  "_note": [
+    "2026-09-24 백엔드 테스트 서버에서 녹화한 실제 흐름. t는 실측(밀리초).",
+    "1) 해외 질문 턴(내 위치=도쿄 시부야) → 2) 가이드 비용 미리보기 → 3) 가이드 시작 → 4) 가이드 스트림 → 5) 끝난 뒤 status 응답.",
+    "가이드 스트림은 턴과 같은 봉투 {seq,t,type,data}이고 끝은 turn.done {durationMs, url, degraded}다.",
+    "공개 저장소라 구글 리뷰 원문·번역문·작성자 이름은 가렸다. 모양과 길이 제한(원문 150자)은 실제와 같다.",
+    "photoUrl은 백엔드 대리 주소(/api/photo?...)다. 목(mock)으로 쓸 때는 이미지가 뜨지 않으니 자리 표시로 처리한다."
+  ],
+  "turn": {
+    "request": {
+      "message": "근처 라멘 맛집",
+      "clientLocation": {
+        "lat": 35.6595,
+        "lng": 139.7004
+      }
+    },
+    "turnId": "t_8e720a64-6d23-43df-9569-511cd4e67833",
+    "events": [
+      {
+        "seq": 1,
+        "t": 0,
+        "type": "turn.accepted",
+        "data": {
+          "turnId": "t_8e720a64-6d23-43df-9569-511cd4e67833",
+          "message": "근처 라멘 맛집"
+        }
+      },
+      {
+        "seq": 2,
+        "t": 0,
+        "type": "echo",
+        "data": {
+          "chips": [
+            {
+              "kind": "category",
+              "text": "라멘"
+            },
+            {
+              "kind": "category",
+              "text": "맛집"
+            }
+          ],
+          "anchor": null
+        }
+      },
+      {
+        "seq": 3,
+        "t": 0,
+        "type": "stage.status",
+        "data": {
+          "stage": "understand",
+          "status": "working",
+          "message": "무엇을 찾는지 살펴보는 중"
+        }
+      },
+      {
+        "seq": 4,
+        "t": 0,
+        "type": "stage.status",
+        "data": {
+          "stage": "recommend",
+          "status": "working",
+          "message": "놓친 조건이 없는지 보는 중"
+        }
+      },
+      {
+        "seq": 5,
+        "t": 3,
+        "type": "echo",
+        "data": {
+          "chips": [
+            {
+              "kind": "category",
+              "text": "라멘"
+            },
+            {
+              "kind": "category",
+              "text": "맛집"
+            }
+          ],
+          "anchor": {
+            "lat": 35.6595,
+            "lng": 139.7004,
+            "name": "내 위치",
+            "source": "device"
+          }
+        }
+      },
+      {
+        "seq": 6,
+        "t": 7227,
+        "type": "understood",
+        "data": {
+          "action": "search",
+          "plan": {
+            "query": "근처 라멘 맛집",
+            "provider": "google",
+            "strategy": "radius",
+            "origin": {
+              "name": "내 위치",
+              "lat": 35.6595,
+              "lng": 139.7004
+            },
+            "keywords": [
+              "라멘"
+            ],
+            "categoryCode": "FD6",
+            "radius": 2000,
+            "maxResults": 15,
+            "enrich": false
+          },
+          "conditions": [
+            {
+              "id": "walk-dist",
+              "kind": "distance",
+              "label": "근처 라멘집",
+              "searchable": true,
+              "threshold": 2000
+            },
+            {
+              "id": "tasty-spot",
+              "kind": "subjective",
+              "label": "맛집으로 평가되는 곳",
+              "searchable": false,
+              "reason": "맛 평판은 리뷰 해석이 필요하며 지도 API가 직접 제공하지 않음"
+            }
+          ]
+        }
+      },
+      {
+        "seq": 7,
+        "t": 7227,
+        "type": "stage.status",
+        "data": {
+          "stage": "understand",
+          "status": "done"
+        }
+      },
+      {
+        "seq": 8,
+        "t": 7227,
+        "type": "stage.status",
+        "data": {
+          "stage": "route",
+          "status": "skipped"
+        }
+      },
+      {
+        "seq": 9,
+        "t": 7227,
+        "type": "stage.status",
+        "data": {
+          "stage": "search",
+          "status": "working",
+          "message": "조건에 맞는 장소를 찾는 중"
+        }
+      },
+      {
+        "seq": 10,
+        "t": 7228,
+        "type": "places",
+        "data": {
+          "response": {
+            "query": "근처 라멘 맛집",
+            "processedQuery": "",
+            "queryType": "simple",
+            "scenarios": [],
+            "confidence": 1,
+            "provider": "google",
+            "distanceMode": null,
+            "distanceThreshold": null,
+            "travelMode": null,
+            "searchParams": {
+              "location": {
+                "name": "내 위치",
+                "lat": 35.6595,
+                "lng": 139.7004
+              },
+              "destination": null,
+              "radius": 2000,
+              "keywords": [
+                "라멘"
+              ],
+              "categoryCode": "FD6",
+              "sort": "accuracy"
+            },
+            "places": [
+              {
+                "id": "ChIJOWucdKiMGGARbppa4b4CKA8",
+                "provider": "google",
+                "displayName": "이치란 시부야점",
+                "formattedAddress": "일본 〒150-0041 Tokyo, Shibuya, Jinnan, 1-chōme−22−７ 岩本ビル B1F",
+                "roadAddress": null,
+                "location": {
+                  "latitude": 35.6611185,
+                  "longitude": 139.7009846
+                },
+                "lat": 35.6611185,
+                "lng": 139.7009846,
+                "category": "ramen_restaurant",
+                "categoryCode": "ramen_restaurant",
+                "categoryName": "ramen_restaurant > noodle_shop > chinese_noodle_restaurant > snack_bar > meal_takeaway > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+                "categoryGroupName": "ramen_restaurant",
+                "categoryPath": [
+                  "ramen_restaurant",
+                  "noodle_shop",
+                  "chinese_noodle_restaurant",
+                  "snack_bar",
+                  "meal_takeaway",
+                  "japanese_restaurant",
+                  "restaurant",
+                  "food",
+                  "point_of_interest",
+                  "establishment"
+                ],
+                "detailCategory": "establishment",
+                "phone": "",
+                "placeUrl": "https://maps.google.com/?cid=1092125928485198446&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "distance": null,
+                "openNow": true,
+                "closingTime": null,
+                "timeUntilClose": null,
+                "closingWarning": null,
+                "rating": 4.4,
+                "reviewCount": 5236,
+                "photoUrl": null,
+                "priceLevel": "PRICE_LEVEL_MODERATE",
+                "travelDistance": null,
+                "travelDuration": null,
+                "travelMode": null,
+                "tags": [],
+                "suitability": [],
+                "priceHint": null,
+                "timeMatch": null,
+                "routeSegment": null,
+                "distanceFromStart": null,
+                "areaGroup": null,
+                "dayGroup": null,
+                "tripRole": null,
+                "disclaimer": null
+              },
+              {
+                "id": "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0",
+                "provider": "google",
+                "displayName": "규몬 할랄 와규 라멘 시부야",
+                "formattedAddress": "일본 〒150-0002 Tokyo, Shibuya, 2-chōme−19−１７ 第106ビル 地下1階",
+                "roadAddress": null,
+                "location": {
+                  "latitude": 35.6597321,
+                  "longitude": 139.704161
+                },
+                "lat": 35.6597321,
+                "lng": 139.704161,
+                "category": "halal_restaurant",
+                "categoryCode": "halal_restaurant",
+                "categoryName": "halal_restaurant > ramen_restaurant > vegan_restaurant > vegetarian_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+                "categoryGroupName": "halal_restaurant",
+                "categoryPath": [
+                  "halal_restaurant",
+                  "ramen_restaurant",
+                  "vegan_restaurant",
+                  "vegetarian_restaurant",
+                  "japanese_restaurant",
+                  "restaurant",
+                  "food",
+                  "point_of_interest",
+                  "establishment"
+                ],
+                "detailCategory": "establishment",
+                "phone": "",
+                "placeUrl": "https://maps.google.com/?cid=1000741630690259981&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "distance": null,
+                "openNow": true,
+                "closingTime": null,
+                "timeUntilClose": null,
+                "closingWarning": null,
+                "rating": 4.9,
+                "reviewCount": 28690,
+                "photoUrl": null,
+                "priceLevel": "PRICE_LEVEL_MODERATE",
+                "travelDistance": null,
+                "travelDuration": null,
+                "travelMode": null,
+                "tags": [],
+                "suitability": [],
+                "priceHint": null,
+                "timeMatch": null,
+                "routeSegment": null,
+                "distanceFromStart": null,
+                "areaGroup": null,
+                "dayGroup": null,
+                "tripRole": null,
+                "disclaimer": null
+              },
+              {
+                "id": "ChIJs9SPFKSMGGAR5C5CHczY5mE",
+                "provider": "google",
+                "displayName": "오레류시오라멘",
+                "formattedAddress": "6-chōme-9-14 Jingūmae, Shibuya, Tokyo 150-0001 일본",
+                "roadAddress": null,
+                "location": {
+                  "latitude": 35.6673134,
+                  "longitude": 139.70549309999998
+                },
+                "lat": 35.6673134,
+                "lng": 139.70549309999998,
+                "category": "ramen_restaurant",
+                "categoryCode": "ramen_restaurant",
+                "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+                "categoryGroupName": "ramen_restaurant",
+                "categoryPath": [
+                  "ramen_restaurant",
+                  "japanese_restaurant",
+                  "restaurant",
+                  "food",
+                  "point_of_interest",
+                  "establishment"
+                ],
+                "detailCategory": "establishment",
+                "phone": "",
+                "placeUrl": "https://maps.google.com/?cid=7054564237498265316&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "distance": null,
+                "openNow": true,
+                "closingTime": null,
+                "timeUntilClose": null,
+                "closingWarning": null,
+                "rating": 4.4,
+                "reviewCount": 2520,
+                "photoUrl": null,
+                "priceLevel": "PRICE_LEVEL_MODERATE",
+                "travelDistance": null,
+                "travelDuration": null,
+                "travelMode": null,
+                "tags": [],
+                "suitability": [],
+                "priceHint": null,
+                "timeMatch": null,
+                "routeSegment": null,
+                "distanceFromStart": null,
+                "areaGroup": null,
+                "dayGroup": null,
+                "tripRole": null,
+                "disclaimer": null
+              },
+              {
+                "id": "ChIJi3JfrqmMGGARUQkbp_JJCq8",
+                "provider": "google",
+                "displayName": "카무쿠라 라멘 시부야점",
+                "formattedAddress": "29-4 Udagawachō, Shibuya, Tokyo 150-0042 일본",
+                "roadAddress": null,
+                "location": {
+                  "latitude": 35.660679,
+                  "longitude": 139.6984104
+                },
+                "lat": 35.660679,
+                "lng": 139.6984104,
+                "category": "ramen_restaurant",
+                "categoryCode": "ramen_restaurant",
+                "categoryName": "ramen_restaurant > chinese_noodle_restaurant > family_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+                "categoryGroupName": "ramen_restaurant",
+                "categoryPath": [
+                  "ramen_restaurant",
+                  "chinese_noodle_restaurant",
+                  "family_restaurant",
+                  "japanese_restaurant",
+                  "restaurant",
+                  "food",
+                  "point_of_interest",
+                  "establishment"
+                ],
+                "detailCategory": "establishment",
+                "phone": "",
+                "placeUrl": "https://maps.google.com/?cid=12612975012938975569&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "distance": null,
+                "openNow": true,
+                "closingTime": null,
+                "timeUntilClose": null,
+                "closingWarning": null,
+                "rating": 4.1,
+                "reviewCount": 2141,
+                "photoUrl": null,
+                "priceLevel": "PRICE_LEVEL_MODERATE",
+                "travelDistance": null,
+                "travelDuration": null,
+                "travelMode": null,
+                "tags": [],
+                "suitability": [],
+                "priceHint": null,
+                "timeMatch": null,
+                "routeSegment": null,
+                "distanceFromStart": null,
+                "areaGroup": null,
+                "dayGroup": null,
+                "tripRole": null,
+                "disclaimer": null
+              },
+              {
+                "id": "ChIJP4931SCNGGAR4LpssLlAXxU",
+                "provider": "google",
+                "displayName": "큐슈 장가라 라멘 하라주쿠점",
+                "formattedAddress": "일본 〒150-0001 Tokyo, Shibuya, Jingūmae, 1-chōme−13−２１ １Ｆ",
+                "roadAddress": null,
+                "location": {
+                  "latitude": 35.6696379,
+                  "longitude": 139.7033883
+                },
+                "lat": 35.6696379,
+                "lng": 139.7033883,
+                "category": "ramen_restaurant",
+                "categoryCode": "ramen_restaurant",
+                "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+                "categoryGroupName": "ramen_restaurant",
+                "categoryPath": [
+                  "ramen_restaurant",
+                  "japanese_restaurant",
+                  "restaurant",
+                  "food",
+                  "point_of_interest",
+                  "establishment"
+                ],
+                "detailCategory": "establishment",
+                "phone": "",
+                "placeUrl": "https://maps.google.com/?cid=1540020763857042144&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "distance": null,
+                "openNow": true,
+                "closingTime": null,
+                "timeUntilClose": null,
+                "closingWarning": null,
+                "rating": 4.5,
+                "reviewCount": 2197,
+                "photoUrl": null,
+                "priceLevel": "PRICE_LEVEL_MODERATE",
+                "travelDistance": null,
+                "travelDuration": null,
+                "travelMode": null,
+                "tags": [],
+                "suitability": [],
+                "priceHint": null,
+                "timeMatch": null,
+                "routeSegment": null,
+                "distanceFromStart": null,
+                "areaGroup": null,
+                "dayGroup": null,
+                "tripRole": null,
+                "disclaimer": null
+              },
+              {
+                "id": "ChIJFTIak3uNGGAR2k8xjuDNCuI",
+                "provider": "google",
+                "displayName": "케이카 라멘 시부야센터거리점",
+                "formattedAddress": "27-1 Udagawachō, Shibuya, Tokyo 150-0042 일본",
+                "roadAddress": null,
+                "location": {
+                  "latitude": 35.660205100000006,
+                  "longitude": 139.69871229999998
+                },
+                "lat": 35.660205100000006,
+                "lng": 139.69871229999998,
+                "category": "ramen_restaurant",
+                "categoryCode": "ramen_restaurant",
+                "categoryName": "ramen_restaurant > snack_bar > meal_takeaway > store > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+                "categoryGroupName": "ramen_restaurant",
+                "categoryPath": [
+                  "ramen_restaurant",
+                  "snack_bar",
+                  "meal_takeaway",
+                  "store",
+                  "japanese_restaurant",
+                  "restaurant",
+                  "food",
+                  "point_of_interest",
+                  "establishment"
+                ],
+                "detailCategory": "establishment",
+                "phone": "",
+                "placeUrl": "https://maps.google.com/?cid=16288057366680784858&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "distance": null,
+                "openNow": true,
+                "closingTime": null,
+                "timeUntilClose": null,
+                "closingWarning": null,
+                "rating": 4.4,
+                "reviewCount": 2261,
+                "photoUrl": null,
+                "priceLevel": "PRICE_LEVEL_MODERATE",
+                "travelDistance": null,
+                "travelDuration": null,
+                "travelMode": null,
+                "tags": [],
+                "suitability": [],
+                "priceHint": null,
+                "timeMatch": null,
+                "routeSegment": null,
+                "distanceFromStart": null,
+                "areaGroup": null,
+                "dayGroup": null,
+                "tripRole": null,
+                "disclaimer": null
+              },
+              {
+                "id": "ChIJkzlXv-yLGGAR9ryZDR_o4A4",
+                "provider": "google",
+                "displayName": "시부야 카짱라멘",
+                "formattedAddress": "일본 〒150-0031 Tokyo, Shibuya, Sakuragaokachō, 3−４ 渋谷サクラステージSAKURAサイド 1階104",
+                "roadAddress": null,
+                "location": {
+                  "latitude": 35.6561968,
+                  "longitude": 139.70236169999998
+                },
+                "lat": 35.6561968,
+                "lng": 139.70236169999998,
+                "category": "ramen_restaurant",
+                "categoryCode": "ramen_restaurant",
+                "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+                "categoryGroupName": "ramen_restaurant",
+                "categoryPath": [
+                  "ramen_restaurant",
+                  "japanese_restaurant",
+                  "restaurant",
+                  "food",
+                  "point_of_interest",
+                  "establishment"
+                ],
+                "detailCategory": "establishment",
+                "phone": "",
+                "placeUrl": "https://maps.google.com/?cid=1072111931383987446&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "distance": null,
+                "openNow": true,
+                "closingTime": null,
+                "timeUntilClose": null,
+                "closingWarning": null,
+                "rating": 4,
+                "reviewCount": 453,
+                "photoUrl": null,
+                "priceLevel": "PRICE_LEVEL_MODERATE",
+                "travelDistance": null,
+                "travelDuration": null,
+                "travelMode": null,
+                "tags": [],
+                "suitability": [],
+                "priceHint": null,
+                "timeMatch": null,
+                "routeSegment": null,
+                "distanceFromStart": null,
+                "areaGroup": null,
+                "dayGroup": null,
+                "tripRole": null,
+                "disclaimer": null
+              },
+              {
+                "id": "ChIJPxXKJFyLGGARzeKOI4NWutw",
+                "provider": "google",
+                "displayName": "라멘 나기",
+                "formattedAddress": "일본 〒150-0011 Tokyo, Shibuya, Higashi, 1-chōme−3−１ カミニート 1F",
+                "roadAddress": null,
+                "location": {
+                  "latitude": 35.6575,
+                  "longitude": 139.7080556
+                },
+                "lat": 35.6575,
+                "lng": 139.7080556,
+                "category": "ramen_restaurant",
+                "categoryCode": "ramen_restaurant",
+                "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+                "categoryGroupName": "ramen_restaurant",
+                "categoryPath": [
+                  "ramen_restaurant",
+                  "japanese_restaurant",
+                  "restaurant",
+                  "food",
+                  "point_of_interest",
+                  "establishment"
+                ],
+                "detailCategory": "establishment",
+                "phone": "",
+                "placeUrl": "https://maps.google.com/?cid=15905120155249599181&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "distance": null,
+                "openNow": true,
+                "closingTime": null,
+                "timeUntilClose": null,
+                "closingWarning": null,
+                "rating": 3.9,
+                "reviewCount": 883,
+                "photoUrl": null,
+                "priceLevel": "PRICE_LEVEL_MODERATE",
+                "travelDistance": null,
+                "travelDuration": null,
+                "travelMode": null,
+                "tags": [],
+                "suitability": [],
+                "priceHint": null,
+                "timeMatch": null,
+                "routeSegment": null,
+                "distanceFromStart": null,
+                "areaGroup": null,
+                "dayGroup": null,
+                "tripRole": null,
+                "disclaimer": null
+              },
+              {
+                "id": "ChIJeSyveTuNGGARuizu2pQH1yc",
+                "provider": "google",
+                "displayName": "와규 할랄 라멘 시부야",
+                "formattedAddress": "일본 〒150-0041 Tokyo, Shibuya, Jinnan, 1-chōme−20−８ Park Way Terrace Shibuya, 10階",
+                "roadAddress": null,
+                "location": {
+                  "latitude": 35.6618266,
+                  "longitude": 139.69996469999998
+                },
+                "lat": 35.6618266,
+                "lng": 139.69996469999998,
+                "category": "halal_restaurant",
+                "categoryCode": "halal_restaurant",
+                "categoryName": "halal_restaurant > ramen_restaurant > vegan_restaurant > vegetarian_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+                "categoryGroupName": "halal_restaurant",
+                "categoryPath": [
+                  "halal_restaurant",
+                  "ramen_restaurant",
+                  "vegan_restaurant",
+                  "vegetarian_restaurant",
+                  "japanese_restaurant",
+                  "restaurant",
+                  "food",
+                  "point_of_interest",
+                  "establishment"
+                ],
+                "detailCategory": "establishment",
+                "phone": "",
+                "placeUrl": "https://maps.google.com/?cid=2870771623381576890&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "distance": null,
+                "openNow": true,
+                "closingTime": null,
+                "timeUntilClose": null,
+                "closingWarning": null,
+                "rating": 4.8,
+                "reviewCount": 5872,
+                "photoUrl": null,
+                "priceLevel": "PRICE_LEVEL_MODERATE",
+                "travelDistance": null,
+                "travelDuration": null,
+                "travelMode": null,
+                "tags": [],
+                "suitability": [],
+                "priceHint": null,
+                "timeMatch": null,
+                "routeSegment": null,
+                "distanceFromStart": null,
+                "areaGroup": null,
+                "dayGroup": null,
+                "tripRole": null,
+                "disclaimer": null
+              },
+              {
+                "id": "ChIJxV6MxFWLGGARVKoJg-YJ74E",
+                "provider": "google",
+                "displayName": "오레류 시오라멘 시부야총본점",
+                "formattedAddress": "1-chōme-22-8 Dōgenzaka, Shibuya, Tokyo 150-0043 일본",
+                "roadAddress": null,
+                "location": {
+                  "latitude": 35.6561261,
+                  "longitude": 139.6954878
+                },
+                "lat": 35.6561261,
+                "lng": 139.6954878,
+                "category": "ramen_restaurant",
+                "categoryCode": "ramen_restaurant",
+                "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+                "categoryGroupName": "ramen_restaurant",
+                "categoryPath": [
+                  "ramen_restaurant",
+                  "japanese_restaurant",
+                  "restaurant",
+                  "food",
+                  "point_of_interest",
+                  "establishment"
+                ],
+                "detailCategory": "establishment",
+                "phone": "",
+                "placeUrl": "https://maps.google.com/?cid=9362713035972127316&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "distance": null,
+                "openNow": true,
+                "closingTime": null,
+                "timeUntilClose": null,
+                "closingWarning": null,
+                "rating": 4.3,
+                "reviewCount": 1491,
+                "photoUrl": null,
+                "priceLevel": "PRICE_LEVEL_MODERATE",
+                "travelDistance": null,
+                "travelDuration": null,
+                "travelMode": null,
+                "tags": [],
+                "suitability": [],
+                "priceHint": null,
+                "timeMatch": null,
+                "routeSegment": null,
+                "distanceFromStart": null,
+                "areaGroup": null,
+                "dayGroup": null,
+                "tripRole": null,
+                "disclaimer": null
+              },
+              {
+                "id": "ChIJAVg40qiMGGAR00b43Lz4j8s",
+                "provider": "google",
+                "displayName": "오레류시오라면",
+                "formattedAddress": "1-chōme-15-7 Jinnan, Shibuya, Tokyo 150-0041 일본",
+                "roadAddress": null,
+                "location": {
+                  "latitude": 35.6636032,
+                  "longitude": 139.69934709999998
+                },
+                "lat": 35.6636032,
+                "lng": 139.69934709999998,
+                "category": "ramen_restaurant",
+                "categoryCode": "ramen_restaurant",
+                "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+                "categoryGroupName": "ramen_restaurant",
+                "categoryPath": [
+                  "ramen_restaurant",
+                  "japanese_restaurant",
+                  "restaurant",
+                  "food",
+                  "point_of_interest",
+                  "establishment"
+                ],
+                "detailCategory": "establishment",
+                "phone": "",
+                "placeUrl": "https://maps.google.com/?cid=14668216001413793491&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "distance": null,
+                "openNow": true,
+                "closingTime": null,
+                "timeUntilClose": null,
+                "closingWarning": null,
+                "rating": 4.1,
+                "reviewCount": 625,
+                "photoUrl": null,
+                "priceLevel": "PRICE_LEVEL_MODERATE",
+                "travelDistance": null,
+                "travelDuration": null,
+                "travelMode": null,
+                "tags": [],
+                "suitability": [],
+                "priceHint": null,
+                "timeMatch": null,
+                "routeSegment": null,
+                "distanceFromStart": null,
+                "areaGroup": null,
+                "dayGroup": null,
+                "tripRole": null,
+                "disclaimer": null
+              },
+              {
+                "id": "ChIJc604gKmMGGARwT-LIYubreM",
+                "provider": "google",
+                "displayName": "오레류시오라멘",
+                "formattedAddress": "2-chōme-23-1 Dōgenzaka, Shibuya, Tokyo 150-0043 일본",
+                "roadAddress": null,
+                "location": {
+                  "latitude": 35.6602654,
+                  "longitude": 139.6963649
+                },
+                "lat": 35.6602654,
+                "lng": 139.6963649,
+                "category": "ramen_restaurant",
+                "categoryCode": "ramen_restaurant",
+                "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+                "categoryGroupName": "ramen_restaurant",
+                "categoryPath": [
+                  "ramen_restaurant",
+                  "japanese_restaurant",
+                  "restaurant",
+                  "food",
+                  "point_of_interest",
+                  "establishment"
+                ],
+                "detailCategory": "establishment",
+                "phone": "",
+                "placeUrl": "https://maps.google.com/?cid=16405940039446118337&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "distance": null,
+                "openNow": true,
+                "closingTime": null,
+                "timeUntilClose": null,
+                "closingWarning": null,
+                "rating": 4.3,
+                "reviewCount": 798,
+                "photoUrl": null,
+                "priceLevel": "PRICE_LEVEL_MODERATE",
+                "travelDistance": null,
+                "travelDuration": null,
+                "travelMode": null,
+                "tags": [],
+                "suitability": [],
+                "priceHint": null,
+                "timeMatch": null,
+                "routeSegment": null,
+                "distanceFromStart": null,
+                "areaGroup": null,
+                "dayGroup": null,
+                "tripRole": null,
+                "disclaimer": null
+              },
+              {
+                "id": "ChIJAQBsRlaLGGARSeks6oq_SSs",
+                "provider": "google",
+                "displayName": "라멘 하야시",
+                "formattedAddress": "1-chōme-14-9 Dōgenzaka, Shibuya, Tokyo 150-0043 일본",
+                "roadAddress": null,
+                "location": {
+                  "latitude": 35.6573251,
+                  "longitude": 139.6979826
+                },
+                "lat": 35.6573251,
+                "lng": 139.6979826,
+                "category": "ramen_restaurant",
+                "categoryCode": "ramen_restaurant",
+                "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+                "categoryGroupName": "ramen_restaurant",
+                "categoryPath": [
+                  "ramen_restaurant",
+                  "japanese_restaurant",
+                  "restaurant",
+                  "food",
+                  "point_of_interest",
+                  "establishment"
+                ],
+                "detailCategory": "establishment",
+                "phone": "",
+                "placeUrl": "https://maps.google.com/?cid=3119234820285983049&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "distance": null,
+                "openNow": false,
+                "closingTime": null,
+                "timeUntilClose": null,
+                "closingWarning": null,
+                "rating": 4.1,
+                "reviewCount": 1389,
+                "photoUrl": null,
+                "priceLevel": "PRICE_LEVEL_MODERATE",
+                "travelDistance": null,
+                "travelDuration": null,
+                "travelMode": null,
+                "tags": [],
+                "suitability": [],
+                "priceHint": null,
+                "timeMatch": null,
+                "routeSegment": null,
+                "distanceFromStart": null,
+                "areaGroup": null,
+                "dayGroup": null,
+                "tripRole": null,
+                "disclaimer": null
+              },
+              {
+                "id": "ChIJba17TbqMGGARFtDV6hkZbcs",
+                "provider": "google",
+                "displayName": "아후리 하라주쿠점",
+                "formattedAddress": "일본 〒151-0051 Tokyo, Shibuya, Sendagaya, 3-chōme−63−１ グランデフォレスタ原宿 1F",
+                "roadAddress": null,
+                "location": {
+                  "latitude": 35.6730053,
+                  "longitude": 139.7038019
+                },
+                "lat": 35.6730053,
+                "lng": 139.7038019,
+                "category": "ramen_restaurant",
+                "categoryCode": "ramen_restaurant",
+                "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+                "categoryGroupName": "ramen_restaurant",
+                "categoryPath": [
+                  "ramen_restaurant",
+                  "japanese_restaurant",
+                  "restaurant",
+                  "food",
+                  "point_of_interest",
+                  "establishment"
+                ],
+                "detailCategory": "establishment",
+                "phone": "",
+                "placeUrl": "https://maps.google.com/?cid=14658399961265590294&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "distance": null,
+                "openNow": true,
+                "closingTime": null,
+                "timeUntilClose": null,
+                "closingWarning": null,
+                "rating": 4.5,
+                "reviewCount": 6211,
+                "photoUrl": null,
+                "priceLevel": "PRICE_LEVEL_MODERATE",
+                "travelDistance": null,
+                "travelDuration": null,
+                "travelMode": null,
+                "tags": [],
+                "suitability": [],
+                "priceHint": null,
+                "timeMatch": null,
+                "routeSegment": null,
+                "distanceFromStart": null,
+                "areaGroup": null,
+                "dayGroup": null,
+                "tripRole": null,
+                "disclaimer": null
+              },
+              {
+                "id": "ChIJxxpkWPiNGGARuXhBTAGKfzA",
+                "provider": "google",
+                "displayName": "Oreryū Shio Ramen Omotesandō",
+                "formattedAddress": "일본 〒150-0001 Tokyo, Shibuya, Jingūmae, 6-chōme−2−８ 表参道ビル 1階",
+                "roadAddress": null,
+                "location": {
+                  "latitude": 35.6677579,
+                  "longitude": 139.7061711
+                },
+                "lat": 35.6677579,
+                "lng": 139.7061711,
+                "category": "ramen_restaurant",
+                "categoryCode": "ramen_restaurant",
+                "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+                "categoryGroupName": "ramen_restaurant",
+                "categoryPath": [
+                  "ramen_restaurant",
+                  "japanese_restaurant",
+                  "restaurant",
+                  "food",
+                  "point_of_interest",
+                  "establishment"
+                ],
+                "detailCategory": "establishment",
+                "phone": "",
+                "placeUrl": "https://maps.google.com/?cid=3494663574041753785&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "distance": null,
+                "openNow": true,
+                "closingTime": null,
+                "timeUntilClose": null,
+                "closingWarning": null,
+                "rating": 4.5,
+                "reviewCount": 629,
+                "photoUrl": null,
+                "priceLevel": "PRICE_LEVEL_MODERATE",
+                "travelDistance": null,
+                "travelDuration": null,
+                "travelMode": null,
+                "tags": [],
+                "suitability": [],
+                "priceHint": null,
+                "timeMatch": null,
+                "routeSegment": null,
+                "distanceFromStart": null,
+                "areaGroup": null,
+                "dayGroup": null,
+                "tripRole": null,
+                "disclaimer": null
+              }
+            ],
+            "totalCount": 15,
+            "summary": "",
+            "contextNote": null,
+            "limitations": [],
+            "followUpQuestions": [],
+            "timeCondition": null,
+            "meta": {
+              "apiCalls": 0,
+              "cacheHits": 1,
+              "strategyUsed": "radius",
+              "duplicatesRemoved": 0,
+              "enrichmentStatus": "none",
+              "validation": {
+                "valid": true,
+                "fixes": [],
+                "errors": [],
+                "warnings": [],
+                "warningCount": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "seq": 11,
+        "t": 7228,
+        "type": "stage.status",
+        "data": {
+          "stage": "search",
+          "status": "done",
+          "message": "15곳을 찾았어요"
+        }
+      },
+      {
+        "seq": 12,
+        "t": 7228,
+        "type": "stage.status",
+        "data": {
+          "stage": "verify",
+          "status": "working",
+          "message": "조건을 확인하는 중"
+        }
+      },
+      {
+        "seq": 13,
+        "t": 52846,
+        "type": "answer",
+        "data": {
+          "summary": "반경 2000m 내에서 라멘집 15곳을 찾았고, 이 중 10곳은 검색 결과 상으로 모두 반경 조건을 만족합니다(거리 값 자체는 제공되지 않았지만 검색 설계상 2000m 이내입니다). '맛집으로 평가되는 곳'인지는 지도 API가 리뷰 텍스트를 제공하지 않아 직접 확인할 수 없고, 대신 구글 평점으로 간접 추정하면 규몬 할랄 와규 라멘(4.9), 와규 할랄 라멘(4.8), 큐슈 장가라 라멘 하라주쿠점(4.5) 등이 특히 높은 평점을 받고 있습니다.",
+          "conditions": [
+            {
+              "label": "근처 라멘집",
+              "status": "met",
+              "note": "반경 2000m 검색으로 조회된 결과이므로 모두 조건을 충족합니다.",
+              "id": "walk-dist"
+            },
+            {
+              "label": "맛집으로 평가되는 곳",
+              "status": "unknown",
+              "note": "리뷰 텍스트가 제공되지 않아 직접 확인은 불가능하며, 평점으로만 간접 추정했습니다.",
+              "id": "tasty-spot"
+            }
+          ],
+          "placeNotes": [
+            {
+              "placeId": "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0",
+              "note": "카테고리가 할랄 레스토랑으로 분류돼 일반 라멘 전문점과 성격이 다를 수 있음"
+            },
+            {
+              "placeId": "ChIJeSyveTuNGGARuizu2pQH1yc",
+              "note": "카테고리가 할랄 레스토랑으로 분류돼 일반 라멘 전문점과 성격이 다를 수 있음"
+            },
+            {
+              "placeId": "ChIJOWucdKiMGGARbppa4b4CKA8",
+              "note": "체인 라멘 전문점, 일본 기준으로도 평점이 우수한 편"
+            }
+          ],
+          "placeEvidence": [
+            {
+              "placeId": "ChIJOWucdKiMGGARbppa4b4CKA8",
+              "items": [
+                {
+                  "conditionId": "walk-dist",
+                  "kind": "distance",
+                  "status": "unknown",
+                  "evidence": "거리 정보 없음",
+                  "source": "api"
+                },
+                {
+                  "conditionId": "tasty-spot",
+                  "status": "likely",
+                  "evidence": "평점 4.4, 일본 기준 매우 우수",
+                  "source": "inference",
+                  "kind": "subjective"
+                }
+              ]
+            },
+            {
+              "placeId": "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0",
+              "items": [
+                {
+                  "conditionId": "walk-dist",
+                  "kind": "distance",
+                  "status": "unknown",
+                  "evidence": "거리 정보 없음",
+                  "source": "api"
+                },
+                {
+                  "conditionId": "tasty-spot",
+                  "status": "likely",
+                  "evidence": "평점 4.9로 목록 내 최고",
+                  "source": "inference",
+                  "kind": "subjective"
+                }
+              ]
+            },
+            {
+              "placeId": "ChIJs9SPFKSMGGAR5C5CHczY5mE",
+              "items": [
+                {
+                  "conditionId": "walk-dist",
+                  "kind": "distance",
+                  "status": "unknown",
+                  "evidence": "거리 정보 없음",
+                  "source": "api"
+                },
+                {
+                  "conditionId": "tasty-spot",
+                  "status": "likely",
+                  "evidence": "평점 4.4, 일본 기준 매우 우수",
+                  "source": "inference",
+                  "kind": "subjective"
+                }
+              ]
+            },
+            {
+              "placeId": "ChIJi3JfrqmMGGARUQkbp_JJCq8",
+              "items": [
+                {
+                  "conditionId": "walk-dist",
+                  "kind": "distance",
+                  "status": "unknown",
+                  "evidence": "거리 정보 없음",
+                  "source": "api"
+                },
+                {
+                  "conditionId": "tasty-spot",
+                  "status": "likely",
+                  "evidence": "평점 4.1, 준수한 수준",
+                  "source": "inference",
+                  "kind": "subjective"
+                }
+              ]
+            },
+            {
+              "placeId": "ChIJP4931SCNGGAR4LpssLlAXxU",
+              "items": [
+                {
+                  "conditionId": "walk-dist",
+                  "kind": "distance",
+                  "status": "unknown",
+                  "evidence": "거리 정보 없음",
+                  "source": "api"
+                },
+                {
+                  "conditionId": "tasty-spot",
+                  "status": "likely",
+                  "evidence": "평점 4.5로 상위권",
+                  "source": "inference",
+                  "kind": "subjective"
+                }
+              ]
+            },
+            {
+              "placeId": "ChIJFTIak3uNGGAR2k8xjuDNCuI",
+              "items": [
+                {
+                  "conditionId": "walk-dist",
+                  "kind": "distance",
+                  "status": "unknown",
+                  "evidence": "거리 정보 없음",
+                  "source": "api"
+                },
+                {
+                  "conditionId": "tasty-spot",
+                  "status": "likely",
+                  "evidence": "평점 4.4, 일본 기준 매우 우수",
+                  "source": "inference",
+                  "kind": "subjective"
+                }
+              ]
+            },
+            {
+              "placeId": "ChIJkzlXv-yLGGAR9ryZDR_o4A4",
+              "items": [
+                {
+                  "conditionId": "walk-dist",
+                  "kind": "distance",
+                  "status": "unknown",
+                  "evidence": "거리 정보 없음",
+                  "source": "api"
+                },
+                {
+                  "conditionId": "tasty-spot",
+                  "status": "unknown",
+                  "evidence": "평점 4.0, 근거 부족",
+                  "source": "inference",
+                  "kind": "subjective"
+                }
+              ]
+            },
+            {
+              "placeId": "ChIJPxXKJFyLGGARzeKOI4NWutw",
+              "items": [
+                {
+                  "conditionId": "walk-dist",
+                  "kind": "distance",
+                  "status": "unknown",
+                  "evidence": "거리 정보 없음",
+                  "source": "api"
+                },
+                {
+                  "conditionId": "tasty-spot",
+                  "status": "unknown",
+                  "evidence": "평점 3.9로 목록 내 최저",
+                  "source": "inference",
+                  "kind": "subjective"
+                }
+              ]
+            },
+            {
+              "placeId": "ChIJeSyveTuNGGARuizu2pQH1yc",
+              "items": [
+                {
+                  "conditionId": "walk-dist",
+                  "kind": "distance",
+                  "status": "unknown",
+                  "evidence": "거리 정보 없음",
+                  "source": "api"
+                },
+                {
+                  "conditionId": "tasty-spot",
+                  "status": "likely",
+                  "evidence": "평점 4.8로 상위권",
+                  "source": "inference",
+                  "kind": "subjective"
+                }
+              ]
+            },
+            {
+              "placeId": "ChIJxV6MxFWLGGARVKoJg-YJ74E",
+              "items": [
+                {
+                  "conditionId": "walk-dist",
+                  "kind": "distance",
+                  "status": "unknown",
+                  "evidence": "거리 정보 없음",
+                  "source": "api"
+                },
+                {
+                  "conditionId": "tasty-spot",
+                  "status": "likely",
+                  "evidence": "평점 4.3, 준수한 수준",
+                  "source": "inference",
+                  "kind": "subjective"
+                }
+              ]
+            }
+          ],
+          "limitations": [
+            "지도 API가 리뷰 원문을 제공하지 않아 '맛집' 여부는 평점으로만 간접 추정했습니다.",
+            "영업시간, 정기휴무(定休日), 현금 결제 가능 여부는 확인할 수 없습니다.",
+            "실제 도보/직선거리 값이 응답에 포함되지 않아 개별 거리는 알 수 없고, 반경 2000m 검색 설계로만 조건 충족을 판단했습니다."
+          ],
+          "suggestions": [
+            "라멘 전문점만 보여줘",
+            "500m 이내로 좁혀줘",
+            "반경 3km로 넓혀서 다시 찾아줘"
+          ],
+          "mode": "llm"
+        }
+      },
+      {
+        "seq": 14,
+        "t": 52846,
+        "type": "stage.status",
+        "data": {
+          "stage": "verify",
+          "status": "done"
+        }
+      },
+      {
+        "seq": 15,
+        "t": 52846,
+        "type": "budget",
+        "data": {
+          "date": "2026-09-24",
+          "textSearchCalls": 1,
+          "textSearchCap": 30,
+          "detailsCalls": 10,
+          "detailsCap": 60,
+          "photoCalls": 1,
+          "photoCap": 100
+        }
+      },
+      {
+        "seq": 16,
+        "t": 64737,
+        "type": "recommendations",
+        "data": {
+          "situation": "근처에서 라멘 맛집을 찾음 — 동행·목적·이동수단은 모름",
+          "recommendations": [
+            {
+              "lens": "real-distance",
+              "query": "여기서 걸어서 10분 안 라멘집",
+              "why": "근처라고 하면 실제 걷는 거리로 찾는 게 더 정확해요",
+              "trigger": "근처",
+              "feasibility": "searchable",
+              "cost": "free"
+            },
+            {
+              "lens": "hidden-condition",
+              "query": "웨이팅 없는 근처 라멘 맛집",
+              "why": "맛집이면 대기가 길 수 있어서 미리 알아두면 편해요",
+              "trigger": "맛집",
+              "feasibility": "verify-onsite",
+              "cost": "free"
+            }
+          ],
+          "skipReason": null
+        }
+      },
+      {
+        "seq": 17,
+        "t": 64737,
+        "type": "stage.status",
+        "data": {
+          "stage": "recommend",
+          "status": "done"
+        }
+      },
+      {
+        "seq": 18,
+        "t": 64737,
+        "type": "turn.done",
+        "data": {
+          "durationMs": 64737
+        }
+      }
+    ]
+  },
+  "guidePreview": {
+    "confirm": false,
+    "placesCount": 10,
+    "estimatedCost": 0.25,
+    "message": "10곳 × 리뷰 수집 = 약 $0.25"
+  },
+  "guideStart": {
+    "confirm": true,
+    "jobId": "g_5c6faacd-f407-4f73-872c-a9fe6c218c67",
+    "status": "running",
+    "estimatedSeconds": 240,
+    "events": "/api/guide/g_5c6faacd-f407-4f73-872c-a9fe6c218c67/events"
+  },
+  "guideEvents": [
+    {
+      "seq": 1,
+      "t": 0,
+      "type": "guide.accepted",
+      "data": {
+        "jobId": "g_5c6faacd-f407-4f73-872c-a9fe6c218c67",
+        "placesCount": 10,
+        "estimatedSeconds": 240
+      }
+    },
+    {
+      "seq": 2,
+      "t": 0,
+      "type": "stage.status",
+      "data": {
+        "stage": "guide.collect",
+        "status": "working",
+        "message": "리뷰 모으는 중 0/10",
+        "progress": {
+          "done": 0,
+          "total": 10
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "t": 1,
+      "type": "stage.status",
+      "data": {
+        "stage": "guide.collect",
+        "status": "working",
+        "message": "리뷰 모으는 중 1/10",
+        "progress": {
+          "done": 1,
+          "total": 10
+        }
+      }
+    },
+    {
+      "seq": 4,
+      "t": 2,
+      "type": "stage.status",
+      "data": {
+        "stage": "guide.collect",
+        "status": "working",
+        "message": "리뷰 모으는 중 2/10",
+        "progress": {
+          "done": 2,
+          "total": 10
+        }
+      }
+    },
+    {
+      "seq": 5,
+      "t": 2,
+      "type": "stage.status",
+      "data": {
+        "stage": "guide.collect",
+        "status": "working",
+        "message": "리뷰 모으는 중 3/10",
+        "progress": {
+          "done": 3,
+          "total": 10
+        }
+      }
+    },
+    {
+      "seq": 6,
+      "t": 2,
+      "type": "stage.status",
+      "data": {
+        "stage": "guide.collect",
+        "status": "working",
+        "message": "리뷰 모으는 중 4/10",
+        "progress": {
+          "done": 4,
+          "total": 10
+        }
+      }
+    },
+    {
+      "seq": 7,
+      "t": 3,
+      "type": "stage.status",
+      "data": {
+        "stage": "guide.collect",
+        "status": "working",
+        "message": "리뷰 모으는 중 5/10",
+        "progress": {
+          "done": 5,
+          "total": 10
+        }
+      }
+    },
+    {
+      "seq": 8,
+      "t": 3,
+      "type": "stage.status",
+      "data": {
+        "stage": "guide.collect",
+        "status": "working",
+        "message": "리뷰 모으는 중 6/10",
+        "progress": {
+          "done": 6,
+          "total": 10
+        }
+      }
+    },
+    {
+      "seq": 9,
+      "t": 3,
+      "type": "stage.status",
+      "data": {
+        "stage": "guide.collect",
+        "status": "working",
+        "message": "리뷰 모으는 중 7/10",
+        "progress": {
+          "done": 7,
+          "total": 10
+        }
+      }
+    },
+    {
+      "seq": 10,
+      "t": 3,
+      "type": "stage.status",
+      "data": {
+        "stage": "guide.collect",
+        "status": "working",
+        "message": "리뷰 모으는 중 8/10",
+        "progress": {
+          "done": 8,
+          "total": 10
+        }
+      }
+    },
+    {
+      "seq": 11,
+      "t": 4,
+      "type": "stage.status",
+      "data": {
+        "stage": "guide.collect",
+        "status": "working",
+        "message": "리뷰 모으는 중 9/10",
+        "progress": {
+          "done": 9,
+          "total": 10
+        }
+      }
+    },
+    {
+      "seq": 12,
+      "t": 4,
+      "type": "stage.status",
+      "data": {
+        "stage": "guide.collect",
+        "status": "working",
+        "message": "리뷰 모으는 중 10/10",
+        "progress": {
+          "done": 10,
+          "total": 10
+        }
+      }
+    },
+    {
+      "seq": 13,
+      "t": 4,
+      "type": "stage.status",
+      "data": {
+        "stage": "guide.collect",
+        "status": "done",
+        "message": "10곳 리뷰를 모았어요",
+        "progress": {
+          "done": 10,
+          "total": 10
+        }
+      }
+    },
+    {
+      "seq": 14,
+      "t": 4,
+      "type": "enriched",
+      "data": {
+        "places": [
+          {
+            "id": "ChIJOWucdKiMGGARbppa4b4CKA8",
+            "provider": "google",
+            "displayName": "이치란 시부야점",
+            "formattedAddress": "일본 〒150-0041 Tokyo, Shibuya, Jinnan, 1-chōme−22−７ 岩本ビル B1F",
+            "roadAddress": null,
+            "location": {
+              "latitude": 35.6611185,
+              "longitude": 139.7009846
+            },
+            "lat": 35.6611185,
+            "lng": 139.7009846,
+            "category": "ramen_restaurant",
+            "categoryCode": "ramen_restaurant",
+            "categoryName": "ramen_restaurant > noodle_shop > chinese_noodle_restaurant > snack_bar > meal_takeaway > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+            "categoryGroupName": "ramen_restaurant",
+            "categoryPath": [
+              "ramen_restaurant",
+              "noodle_shop",
+              "chinese_noodle_restaurant",
+              "snack_bar",
+              "meal_takeaway",
+              "japanese_restaurant",
+              "restaurant",
+              "food",
+              "point_of_interest",
+              "establishment"
+            ],
+            "detailCategory": "establishment",
+            "phone": "",
+            "placeUrl": "https://maps.google.com/?cid=1092125928485198446&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            "distance": null,
+            "openNow": true,
+            "closingTime": null,
+            "timeUntilClose": null,
+            "closingWarning": null,
+            "rating": 4.4,
+            "reviewCount": 5236,
+            "photoUrl": "/api/photo?ref=Aa-ngMZDpUsZeoJRezvyt2tyT2xmFSDdY_s4e3_dfV4ih9GDL_dS355Bdejrwa1CuBsp9xibLq48LMI2qteONlkLdxBIzpSTUMExLts_xsPNLIiaarb5Z9d7WRZQ2XV2O3qx2O3eoyV9VXGq3yOep3D2-euhdmgAdqT2wCbWNsmpOOd1UZ8ySNYxSgAG9EjMQMkYLv2G2SEjeOvToL7r-4qtXsz_Jfe6feuI1SKik4I5NHzNmwKz63J3jTB8vfPfIIUtYORpfw006cDJxZ7th1MJuWflvB9zaJ8m928jHtg6kw39n6r4PlwDkiBTpHBGEy2LIzXKKNu2ctdjQaHsil1BrI01I-SURDU4mWEnovooTwokRr87nB91v7JpqJZLLWTAVpivYCTi5i5kqGmWRZuIOGThLG4&w=400",
+            "priceLevel": "PRICE_LEVEL_MODERATE",
+            "travelDistance": null,
+            "travelDuration": null,
+            "travelMode": null,
+            "tags": [],
+            "suitability": [],
+            "priceHint": null,
+            "timeMatch": null,
+            "routeSegment": null,
+            "distanceFromStart": null,
+            "areaGroup": null,
+            "dayGroup": null,
+            "tripRole": null,
+            "disclaimer": null,
+            "editorialSummary": "돼지 사골 국물로 만든 돈코쓰 라멘을 전문으로 하는 편안한 분위기의 레스토랑입니다."
+          },
+          {
+            "id": "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0",
+            "provider": "google",
+            "displayName": "규몬 할랄 와규 라멘 시부야",
+            "formattedAddress": "일본 〒150-0002 Tokyo, Shibuya, 2-chōme−19−１７ 第106ビル 地下1階",
+            "roadAddress": null,
+            "location": {
+              "latitude": 35.6597321,
+              "longitude": 139.704161
+            },
+            "lat": 35.6597321,
+            "lng": 139.704161,
+            "category": "halal_restaurant",
+            "categoryCode": "halal_restaurant",
+            "categoryName": "halal_restaurant > ramen_restaurant > vegan_restaurant > vegetarian_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+            "categoryGroupName": "halal_restaurant",
+            "categoryPath": [
+              "halal_restaurant",
+              "ramen_restaurant",
+              "vegan_restaurant",
+              "vegetarian_restaurant",
+              "japanese_restaurant",
+              "restaurant",
+              "food",
+              "point_of_interest",
+              "establishment"
+            ],
+            "detailCategory": "establishment",
+            "phone": "",
+            "placeUrl": "https://maps.google.com/?cid=1000741630690259981&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            "distance": null,
+            "openNow": true,
+            "closingTime": null,
+            "timeUntilClose": null,
+            "closingWarning": null,
+            "rating": 4.9,
+            "reviewCount": 28711,
+            "photoUrl": "/api/photo?ref=Aa-ngMb81wMU8i6GSJpJO9VgoZVJmnOeL7i-dR45DLeEqBB7CMfdVckBqdtq4o34jRTZc5EC5ymL14LiWzAQwxPsIzWVVLi8UTAlsBB29tul4MzxPOW9r6LpeWjo3tvQUSyLlDe7I_NsMa-h6ZyhqoAytkbw3Tdcv2eCOmVN8sJcGmlReoX2p5-IFbTJ3YMBSt6_olDepDAv8jBnFWNscfaVhZZw6V3AeUoKAg4a_Diy0WUK1mUplXIBMuzLzXjxgV_Z5TVT4w8QzNcjiXaADVRoOElei4JeYhlV6QaK-LgRj4KEDRwheN6fOu9uJ8hK_nM5zAfY6HUr7JjnhwjLEkptbVZGJ8ENkBa7pQI7VkdbDNH3EpTmamY8V7PF0oF-jghJDnJQmxR39Lpfg2dlS7JspZ-wkRGOVkEx_P1U32AKu_HhYQ&w=400",
+            "priceLevel": "PRICE_LEVEL_MODERATE",
+            "travelDistance": null,
+            "travelDuration": null,
+            "travelMode": null,
+            "tags": [],
+            "suitability": [],
+            "priceHint": null,
+            "timeMatch": null,
+            "routeSegment": null,
+            "distanceFromStart": null,
+            "areaGroup": null,
+            "dayGroup": null,
+            "tripRole": null,
+            "disclaimer": null
+          },
+          {
+            "id": "ChIJs9SPFKSMGGAR5C5CHczY5mE",
+            "provider": "google",
+            "displayName": "오레류시오라멘",
+            "formattedAddress": "6-chōme-9-14 Jingūmae, Shibuya, Tokyo 150-0001 일본",
+            "roadAddress": null,
+            "location": {
+              "latitude": 35.6673134,
+              "longitude": 139.70549309999998
+            },
+            "lat": 35.6673134,
+            "lng": 139.70549309999998,
+            "category": "ramen_restaurant",
+            "categoryCode": "ramen_restaurant",
+            "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+            "categoryGroupName": "ramen_restaurant",
+            "categoryPath": [
+              "ramen_restaurant",
+              "japanese_restaurant",
+              "restaurant",
+              "food",
+              "point_of_interest",
+              "establishment"
+            ],
+            "detailCategory": "establishment",
+            "phone": "",
+            "placeUrl": "https://maps.google.com/?cid=7054564237498265316&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            "distance": null,
+            "openNow": true,
+            "closingTime": null,
+            "timeUntilClose": null,
+            "closingWarning": null,
+            "rating": 4.4,
+            "reviewCount": 2520,
+            "photoUrl": "/api/photo?ref=Aa-ngMbQ5QDiELcXB0c3oCs9ykmKUm1KaMeP_lTeWkr5P3-YhS3s2NetCCtst4lqrTBqU6YguxHpvOB2v3WhEV0BUq2FvOz-t2mVHi0aC7MHU-LOUqycLInv-026RZgQ6ohFCWJZUBA6Br1dtGSrJOaVUerN9cZ7T5-f7_QZWJQRbIXNR3RaGQa1nhA01Gs1l9R_5xRGS2yRyIU8fMv4XdtLq-FT0ilTmBPgfWGEvt4Yb9thuF98miW71fiby9mf4_RPaOuZxOBukBkcFNhrjExOfwnPiHdMXwwroDus--QAqGVh41T0PEqb_ezuhCskPQ79tvHAPr9D1mqqMhe2fMhR7c1cMXqcHFJcbUQL2bMk3wtweoMUHvOVjnlgMID3HFPu9cqVQrjD40JaOKjhL92bfJu9xw8sSdwJDpLLPgF-qrWzOEO-xXWTcCc1GDjULA&w=400",
+            "priceLevel": "PRICE_LEVEL_MODERATE",
+            "travelDistance": null,
+            "travelDuration": null,
+            "travelMode": null,
+            "tags": [],
+            "suitability": [],
+            "priceHint": null,
+            "timeMatch": null,
+            "routeSegment": null,
+            "distanceFromStart": null,
+            "areaGroup": null,
+            "dayGroup": null,
+            "tripRole": null,
+            "disclaimer": null
+          },
+          {
+            "id": "ChIJi3JfrqmMGGARUQkbp_JJCq8",
+            "provider": "google",
+            "displayName": "카무쿠라 라멘 시부야점",
+            "formattedAddress": "29-4 Udagawachō, Shibuya, Tokyo 150-0042 일본",
+            "roadAddress": null,
+            "location": {
+              "latitude": 35.660679,
+              "longitude": 139.6984104
+            },
+            "lat": 35.660679,
+            "lng": 139.6984104,
+            "category": "ramen_restaurant",
+            "categoryCode": "ramen_restaurant",
+            "categoryName": "ramen_restaurant > chinese_noodle_restaurant > family_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+            "categoryGroupName": "ramen_restaurant",
+            "categoryPath": [
+              "ramen_restaurant",
+              "chinese_noodle_restaurant",
+              "family_restaurant",
+              "japanese_restaurant",
+              "restaurant",
+              "food",
+              "point_of_interest",
+              "establishment"
+            ],
+            "detailCategory": "establishment",
+            "phone": "",
+            "placeUrl": "https://maps.google.com/?cid=12612975012938975569&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            "distance": null,
+            "openNow": true,
+            "closingTime": null,
+            "timeUntilClose": null,
+            "closingWarning": null,
+            "rating": 4.1,
+            "reviewCount": 2142,
+            "photoUrl": "/api/photo?ref=Aa-ngMb2hNpV1_hTP9D_fkTqBLPctujClkagoizEKJhiMS5UzO7WqCfOPTRY6rA7PZCAKe5jPqEc8Ts7INsNrJh2LuPwZbs9TovI845YplUPGxmlZrerhzOENvOUeD4e1e3ilyjOOYnqtufqn6Velgr1PiUC0iwc07uGpqPtuGI25ngDmP3Za_MW072KoTj1N9NjEeHRVBTrc-54sdT7uCyMwFhyDG_HbvLStjZxSczA09_8vN6evxFOzP4qC2x-aq7FGEVFS8xCGju5yFr1zrDlgxR6u3ccIeh7z824Gl2aBgyknOW2EaPehnptFbRGcOJz9HOGZv5jxbJZC1jHVe7iOVpKSBFjdMfEkqwlf-wTcm3_oGLUQ8_YxT9XFATN1TcdBHHIoTwC3vKqUcAkfLQK4W4rBk4&w=400",
+            "priceLevel": "PRICE_LEVEL_MODERATE",
+            "travelDistance": null,
+            "travelDuration": null,
+            "travelMode": null,
+            "tags": [],
+            "suitability": [],
+            "priceHint": null,
+            "timeMatch": null,
+            "routeSegment": null,
+            "distanceFromStart": null,
+            "areaGroup": null,
+            "dayGroup": null,
+            "tripRole": null,
+            "disclaimer": null
+          },
+          {
+            "id": "ChIJP4931SCNGGAR4LpssLlAXxU",
+            "provider": "google",
+            "displayName": "큐슈 장가라 라멘 하라주쿠점",
+            "formattedAddress": "일본 〒150-0001 Tokyo, Shibuya, Jingūmae, 1-chōme−13−２１ １Ｆ",
+            "roadAddress": null,
+            "location": {
+              "latitude": 35.6696379,
+              "longitude": 139.7033883
+            },
+            "lat": 35.6696379,
+            "lng": 139.7033883,
+            "category": "ramen_restaurant",
+            "categoryCode": "ramen_restaurant",
+            "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+            "categoryGroupName": "ramen_restaurant",
+            "categoryPath": [
+              "ramen_restaurant",
+              "japanese_restaurant",
+              "restaurant",
+              "food",
+              "point_of_interest",
+              "establishment"
+            ],
+            "detailCategory": "establishment",
+            "phone": "",
+            "placeUrl": "https://maps.google.com/?cid=1540020763857042144&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            "distance": null,
+            "openNow": true,
+            "closingTime": null,
+            "timeUntilClose": null,
+            "closingWarning": null,
+            "rating": 4.5,
+            "reviewCount": 2200,
+            "photoUrl": "/api/photo?ref=Aa-ngMY-Y-ffXgFiRf2FGAjx7sKW8dDzpqs-Al5HtZclBTQvvLai60OaCJxoKZr1hjJeLjgWMW4mviYNM_oUZpxrCCngH7y_fR1l0OIAVOOcN34n6-CcFzWhEHcuq9cnF1_ze0V3AlMu8Cjt7zZ7FeLYbbxefR1ka4faDx9FpZqNFYwPOZQ9-fcdLL-YjExizZSUs1SwmkcPP9QAgh3KF18eXanbss-FQ6nC8nHogbCwBWr-miAWdkFQ984PHjgIMT616f2fV4-7MR6Il7icHxTVpYHQ5-UjxVtVasCSW9TnMzDgR-X64q-o-b41awR2F7L708CXliX53yPrwSg0b9N1Eyfe8u0xHc51dING42Tx-_9I_6VTcB6Eh01pJjnk_8M3t41jZ5I0NRUhNNgoqKzByh5GckF_bqQ&w=400",
+            "priceLevel": "PRICE_LEVEL_MODERATE",
+            "travelDistance": null,
+            "travelDuration": null,
+            "travelMode": null,
+            "tags": [],
+            "suitability": [],
+            "priceHint": null,
+            "timeMatch": null,
+            "routeSegment": null,
+            "distanceFromStart": null,
+            "areaGroup": null,
+            "dayGroup": null,
+            "tripRole": null,
+            "disclaimer": null
+          },
+          {
+            "id": "ChIJFTIak3uNGGAR2k8xjuDNCuI",
+            "provider": "google",
+            "displayName": "케이카 라멘 시부야센터거리점",
+            "formattedAddress": "27-1 Udagawachō, Shibuya, Tokyo 150-0042 일본",
+            "roadAddress": null,
+            "location": {
+              "latitude": 35.660205100000006,
+              "longitude": 139.69871229999998
+            },
+            "lat": 35.660205100000006,
+            "lng": 139.69871229999998,
+            "category": "ramen_restaurant",
+            "categoryCode": "ramen_restaurant",
+            "categoryName": "ramen_restaurant > snack_bar > meal_takeaway > store > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+            "categoryGroupName": "ramen_restaurant",
+            "categoryPath": [
+              "ramen_restaurant",
+              "snack_bar",
+              "meal_takeaway",
+              "store",
+              "japanese_restaurant",
+              "restaurant",
+              "food",
+              "point_of_interest",
+              "establishment"
+            ],
+            "detailCategory": "establishment",
+            "phone": "",
+            "placeUrl": "https://maps.google.com/?cid=16288057366680784858&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            "distance": null,
+            "openNow": true,
+            "closingTime": null,
+            "timeUntilClose": null,
+            "closingWarning": null,
+            "rating": 4.4,
+            "reviewCount": 2262,
+            "photoUrl": "/api/photo?ref=Aa-ngMatJGmlO3yMN5cD2n_FfoekUKsId7POPPyI181vsINN_s4jMo0I3QNY4pMk4bcf0N60kQD1jqhTGGh-rgt0R-REgg9TKg3hFWCK1RzQcUiJVmc9cPBA3a-DBZi74l_X_XFw7G0ON_430UFsXZNJPX5xgs8AUT4VpLnBhuMCuJ9g5xo4yNRnufaYB4TLbT5lXssWrOsprIrX0mXzJK6HjcNr47dEX0Wa_BsTtvc6DR2N_bwPbq5JnzS1f1k4ju0lx3b-LBv4PGQhoKn1cmSE05s9aQk8HNnYVvpth1f28xwonskq3kDRElL-RrdPpA53Y2bFp85FJ7cRDXI2pCmzk6-LwJxj6hCLlr8hND8uIznRS0ys9GhdmEfyKtOz3qrF16eZtTgLakmnzOdi1_hVVOGTVHAYAoCKei5FnU1EAR7Y0FnJ&w=400",
+            "priceLevel": "PRICE_LEVEL_MODERATE",
+            "travelDistance": null,
+            "travelDuration": null,
+            "travelMode": null,
+            "tags": [],
+            "suitability": [],
+            "priceHint": null,
+            "timeMatch": null,
+            "routeSegment": null,
+            "distanceFromStart": null,
+            "areaGroup": null,
+            "dayGroup": null,
+            "tripRole": null,
+            "disclaimer": null
+          },
+          {
+            "id": "ChIJkzlXv-yLGGAR9ryZDR_o4A4",
+            "provider": "google",
+            "displayName": "시부야 카짱라멘",
+            "formattedAddress": "일본 〒150-0031 Tokyo, Shibuya, Sakuragaokachō, 3−４ 渋谷サクラステージSAKURAサイド 1階104",
+            "roadAddress": null,
+            "location": {
+              "latitude": 35.6561968,
+              "longitude": 139.70236169999998
+            },
+            "lat": 35.6561968,
+            "lng": 139.70236169999998,
+            "category": "ramen_restaurant",
+            "categoryCode": "ramen_restaurant",
+            "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+            "categoryGroupName": "ramen_restaurant",
+            "categoryPath": [
+              "ramen_restaurant",
+              "japanese_restaurant",
+              "restaurant",
+              "food",
+              "point_of_interest",
+              "establishment"
+            ],
+            "detailCategory": "establishment",
+            "phone": "",
+            "placeUrl": "https://maps.google.com/?cid=1072111931383987446&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            "distance": null,
+            "openNow": true,
+            "closingTime": null,
+            "timeUntilClose": null,
+            "closingWarning": null,
+            "rating": 4,
+            "reviewCount": 453,
+            "photoUrl": "/api/photo?ref=Aa-ngMZ5rvJaZAJCxBba29shGLxbXe_ZPzBBnqZiuBg84cBIkzee0dV5rTZpqdGD2FCyy9aKBayNIEFOUqStfsa1ErQPSx_AEuu4QblXlVtM0W7X9-wQ-Rcv3vPiqYbpVRwoCajzUxYILdnkp4aliYsQ4zV1dBwRMonbFUfl21fi4iVOP5dKMn_Wnrr1sY3wp9-klaqlgq5N2-PS6drXaOrq0m5o_2PNwS3fledN2RpPWmQ5mbFCONb8GsWvR-_GFjdbPa_TxLbyylCFc3QJpBpbbmfpmle_T63FRcXyx6IoGjFqF9x4_aRFTbDXT4yLBobUiaITjIQhBkMq-d3rWJfJ2pQGEVXXj7Zwtfiu0eZqcPHCjXHGMr6vtk-FYHtZ_unP5NolXu_E2FYkE33UZ7c8_ZXHfUVXvY_6D0IL-907afLATMQqoLWjLoE_Uminpj5z&w=400",
+            "priceLevel": "PRICE_LEVEL_MODERATE",
+            "travelDistance": null,
+            "travelDuration": null,
+            "travelMode": null,
+            "tags": [],
+            "suitability": [],
+            "priceHint": null,
+            "timeMatch": null,
+            "routeSegment": null,
+            "distanceFromStart": null,
+            "areaGroup": null,
+            "dayGroup": null,
+            "tripRole": null,
+            "disclaimer": null
+          },
+          {
+            "id": "ChIJPxXKJFyLGGARzeKOI4NWutw",
+            "provider": "google",
+            "displayName": "라멘 나기",
+            "formattedAddress": "일본 〒150-0011 Tokyo, Shibuya, Higashi, 1-chōme−3−１ カミニート 1F",
+            "roadAddress": null,
+            "location": {
+              "latitude": 35.6575,
+              "longitude": 139.7080556
+            },
+            "lat": 35.6575,
+            "lng": 139.7080556,
+            "category": "ramen_restaurant",
+            "categoryCode": "ramen_restaurant",
+            "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+            "categoryGroupName": "ramen_restaurant",
+            "categoryPath": [
+              "ramen_restaurant",
+              "japanese_restaurant",
+              "restaurant",
+              "food",
+              "point_of_interest",
+              "establishment"
+            ],
+            "detailCategory": "establishment",
+            "phone": "",
+            "placeUrl": "https://maps.google.com/?cid=15905120155249599181&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            "distance": null,
+            "openNow": true,
+            "closingTime": null,
+            "timeUntilClose": null,
+            "closingWarning": null,
+            "rating": 3.9,
+            "reviewCount": 883,
+            "photoUrl": "/api/photo?ref=Aa-ngMbth7bMdNNcLo63XpIH6W87nUPz5_HmVjLqszwhPXdUwDn1Xy3OlDPrX_jKb9bTsJG1IEVOt6vvSQVzDgDGSPQlUBhl4gIjMi4szD1Y3Xs6-NlqFIfIAt5Wz2PiFAbaU-rnqujkRIUhQd9Kqz3VAfhSx4MdS8jaEU7NvYccKsg797rxUrGTnb0eyXJDhVKJGdIkHAU8ep3QBa9Oavp9-siDuNXXT3oZj_p3M0xi76cRLFheQYlQ1Dvcq4_acrAfaTLLy_M2vVtywJ8PMCzO2vd4jSz9z6DNF2ZC_neyjOYrYCCEjhCPmuriQrJxzypzlgz8pXR8R-oH9TVn0R08FPscT_mNFkz_cqkxg7fceyHP1yy4F_xnzgHh-QND0HajheLqiZCnXihHgaraV0zKJQOJb2uZjpLpu7iSpWJK88ncdnWJ&w=400",
+            "priceLevel": "PRICE_LEVEL_MODERATE",
+            "travelDistance": null,
+            "travelDuration": null,
+            "travelMode": null,
+            "tags": [],
+            "suitability": [],
+            "priceHint": null,
+            "timeMatch": null,
+            "routeSegment": null,
+            "distanceFromStart": null,
+            "areaGroup": null,
+            "dayGroup": null,
+            "tripRole": null,
+            "disclaimer": null,
+            "editorialSummary": "Paneled, no-frills space for Hakata pork-bone ramen & unusual flavor twists like black squid ink."
+          },
+          {
+            "id": "ChIJeSyveTuNGGARuizu2pQH1yc",
+            "provider": "google",
+            "displayName": "와규 할랄 라멘 시부야",
+            "formattedAddress": "일본 〒150-0041 Tokyo, Shibuya, Jinnan, 1-chōme−20−８ Park Way Terrace Shibuya, 10階",
+            "roadAddress": null,
+            "location": {
+              "latitude": 35.6618266,
+              "longitude": 139.69996469999998
+            },
+            "lat": 35.6618266,
+            "lng": 139.69996469999998,
+            "category": "halal_restaurant",
+            "categoryCode": "halal_restaurant",
+            "categoryName": "halal_restaurant > ramen_restaurant > vegan_restaurant > vegetarian_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+            "categoryGroupName": "halal_restaurant",
+            "categoryPath": [
+              "halal_restaurant",
+              "ramen_restaurant",
+              "vegan_restaurant",
+              "vegetarian_restaurant",
+              "japanese_restaurant",
+              "restaurant",
+              "food",
+              "point_of_interest",
+              "establishment"
+            ],
+            "detailCategory": "establishment",
+            "phone": "",
+            "placeUrl": "https://maps.google.com/?cid=2870771623381576890&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            "distance": null,
+            "openNow": true,
+            "closingTime": null,
+            "timeUntilClose": null,
+            "closingWarning": null,
+            "rating": 4.8,
+            "reviewCount": 5878,
+            "photoUrl": "/api/photo?ref=Aa-ngMZFO412257bd0xrERAalbR9gnxz_HYun7WVJzlsGm_91EharpC4umsmXS78NzJ_UXXwoHKmNpd5XqBVDO4_hgDMwrl3QnZeUL58c50xh9EZ0qxXLCOEF8I3QqChlLnG_1pjfTsoNHr_Qy4Ea3TfS5J2DYc788eexfNNi80PZF3As7rGui-p9-q2rOhh3TRgD4Pu-vTMKlfnCTrlghNE-zqfcZ1CBNGrHZLWjvR6WwaQ430Z51A5X_vKOQq5_-MasW2tb9cfVqlz-aivA-dRFI63OwTUptnOgimZGVOfG5zmX1jRiJDN1yxle_xPbhlU-44slsG1ronUEZFvN05WqoXA9w4C4CKhxmueewgzSjtnNP1ApPyUZo6lXIlOWaQKrollBEolckcCioscgQeLDFjEKH6Qtarf05fCvNGFaLQXfw&w=400",
+            "priceLevel": "PRICE_LEVEL_MODERATE",
+            "travelDistance": null,
+            "travelDuration": null,
+            "travelMode": null,
+            "tags": [],
+            "suitability": [],
+            "priceHint": null,
+            "timeMatch": null,
+            "routeSegment": null,
+            "distanceFromStart": null,
+            "areaGroup": null,
+            "dayGroup": null,
+            "tripRole": null,
+            "disclaimer": null
+          },
+          {
+            "id": "ChIJxV6MxFWLGGARVKoJg-YJ74E",
+            "provider": "google",
+            "displayName": "오레류 시오라멘 시부야총본점",
+            "formattedAddress": "1-chōme-22-8 Dōgenzaka, Shibuya, Tokyo 150-0043 일본",
+            "roadAddress": null,
+            "location": {
+              "latitude": 35.6561261,
+              "longitude": 139.6954878
+            },
+            "lat": 35.6561261,
+            "lng": 139.6954878,
+            "category": "ramen_restaurant",
+            "categoryCode": "ramen_restaurant",
+            "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+            "categoryGroupName": "ramen_restaurant",
+            "categoryPath": [
+              "ramen_restaurant",
+              "japanese_restaurant",
+              "restaurant",
+              "food",
+              "point_of_interest",
+              "establishment"
+            ],
+            "detailCategory": "establishment",
+            "phone": "",
+            "placeUrl": "https://maps.google.com/?cid=9362713035972127316&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            "distance": null,
+            "openNow": true,
+            "closingTime": null,
+            "timeUntilClose": null,
+            "closingWarning": null,
+            "rating": 4.3,
+            "reviewCount": 1493,
+            "photoUrl": "/api/photo?ref=Aa-ngMa-xxakMu9-DWyxSy-bpGA_xe8w1rOZxZHbGOWnEybKo1DujdkTOJ4dGb8uc7j6Fcdjsj7iRe9ApXc4Majdq94fVZBbZsAEvjv3knCe6J4eeos7q8hNkui1NWJsf256j9a73e8lAyRA6TxttHFnIt0JEqFldEnYLCRElD7yVJHogDBbsbHDaQ6KUhgXBv83zqSB8iXWEyegGBH9ZonOuUv89Xa2zc_jUEFYWxb38gp0HH9KO8pZ9G6JfNxIyx5dVFtMVv02PsazrG7DPUh74FePYgt-yfutYLJRe-z01kWcq9aaBzXwTISpVYSwTRyhAEnqsogNiv12bmIv8B_oRDD3GlAy732dyVxxCrHcnoqiQk8hVmFvzdNN6eEAhGFv0bxujgqiRH8-ZUct6ANbajjEFFRH-OqSfbRLjbjV7v1-Jg&w=400",
+            "priceLevel": "PRICE_LEVEL_MODERATE",
+            "travelDistance": null,
+            "travelDuration": null,
+            "travelMode": null,
+            "tags": [],
+            "suitability": [],
+            "priceHint": null,
+            "timeMatch": null,
+            "routeSegment": null,
+            "distanceFromStart": null,
+            "areaGroup": null,
+            "dayGroup": null,
+            "tripRole": null,
+            "disclaimer": null
+          }
+        ]
+      }
+    },
+    {
+      "seq": 15,
+      "t": 4,
+      "type": "budget",
+      "data": {
+        "date": "2026-09-24",
+        "textSearchCalls": 1,
+        "textSearchCap": 30,
+        "detailsCalls": 10,
+        "detailsCap": 60,
+        "photoCalls": 1,
+        "photoCap": 100
+      }
+    },
+    {
+      "seq": 16,
+      "t": 4,
+      "type": "stage.status",
+      "data": {
+        "stage": "guide.write",
+        "status": "working",
+        "message": "가이드를 적는 중"
+      }
+    },
+    {
+      "seq": 17,
+      "t": 200951,
+      "type": "guide",
+      "data": {
+        "sections": [
+          {
+            "id": "waiting-free-ramen",
+            "icon": "⏱️",
+            "title": "웨이팅 적은 라멘집",
+            "description": "대기 없이 빠르게 먹을 수 있는 라멘집",
+            "reason": "근처 라멘 맛집을 찾을 때 가장 큰 변수는 대기시간인데, 카무쿠라·시부야 카짱라멘·와규 할랄 라멘 시부야는 리뷰에서 회전이 빠르거나 사람이 몰리지 않는다는 언급이 반복됩니다. 큐슈 장가라도 긴자 본점보다 웨이팅이 짧다는 후기가 있어 함께 묶었습니다.",
+            "placeIds": [
+              "ChIJi3JfrqmMGGARUQkbp_JJCq8",
+              "ChIJkzlXv-yLGGAR9ryZDR_o4A4",
+              "ChIJeSyveTuNGGARuizu2pQH1yc",
+              "ChIJP4931SCNGGAR4LpssLlAXxU"
+            ],
+            "evidence": [
+              {
+                "placeId": "ChIJi3JfrqmMGGARUQkbp_JJCq8",
+                "placeName": "카무쿠라 라멘 시부야점",
+                "text": "(구글 리뷰 원문 1 — 녹화본에서는 가림)",
+                "translatedText": "(번역문 — 녹화본에서는 가림)",
+                "author": "리뷰어 1",
+                "rating": 5
+              },
+              {
+                "placeId": "ChIJkzlXv-yLGGAR9ryZDR_o4A4",
+                "placeName": "시부야 카짱라멘",
+                "text": "(구글 리뷰 원문 2 — 녹화본에서는 가림)",
+                "translatedText": "(번역문 — 녹화본에서는 가림)",
+                "author": "리뷰어 2",
+                "rating": 5
+              },
+              {
+                "placeId": "ChIJeSyveTuNGGARuizu2pQH1yc",
+                "placeName": "와규 할랄 라멘 시부야",
+                "text": "(구글 리뷰 원문 3 — 녹화본에서는 가림)",
+                "translatedText": "(번역문 — 녹화본에서는 가림)",
+                "author": "리뷰어 3",
+                "rating": 5
+              }
+            ]
+          },
+          {
+            "id": "rich-tonkotsu-broth",
+            "icon": "🍜",
+            "title": "진한 돈코츠 국물",
+            "description": "깊고 진한 국물이 매력적인 정통 라멘",
+            "reason": "케이카, 큐슈 장가라, 라멘 나기, 규몬은 모두 돈코츠 계열의 진하고 깊은 국물을 강조하는 리뷰가 많아 '라멘 맛집' 검색 의도에 부합하는 정통파 그룹으로 묶었습니다. 명란·가라아게 같은 토핑 완성도를 언급한 후기도 다수입니다.",
+            "placeIds": [
+              "ChIJFTIak3uNGGAR2k8xjuDNCuI",
+              "ChIJP4931SCNGGAR4LpssLlAXxU",
+              "ChIJPxXKJFyLGGARzeKOI4NWutw",
+              "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0"
+            ],
+            "evidence": [
+              {
+                "placeId": "ChIJFTIak3uNGGAR2k8xjuDNCuI",
+                "placeName": "케이카 라멘 시부야센터거리점",
+                "text": "(구글 리뷰 원문 4 — 녹화본에서는 가림)",
+                "translatedText": "(번역문 — 녹화본에서는 가림)",
+                "author": "리뷰어 4",
+                "rating": 5
+              },
+              {
+                "placeId": "ChIJP4931SCNGGAR4LpssLlAXxU",
+                "placeName": "큐슈 장가라 라멘 하라주쿠점",
+                "text": "(구글 리뷰 원문 5 — 녹화본에서는 가림)",
+                "translatedText": "(번역문 — 녹화본에서는 가림)",
+                "author": "리뷰어 5",
+                "rating": 5
+              },
+              {
+                "placeId": "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0",
+                "placeName": "규몬 할랄 와규 라멘 시부야",
+                "text": "(구글 리뷰 원문 6 — 녹화본에서는 가림)",
+                "translatedText": "(번역문 — 녹화본에서는 가림)",
+                "author": "리뷰어 6",
+                "rating": 5
+              }
+            ]
+          },
+          {
+            "id": "spicy-custom-ramen",
+            "icon": "🌶️",
+            "title": "맵기 조절 라멘",
+            "description": "단계별 맵기 커스텀이 가능한 라멘집",
+            "reason": "이치란, 와규 할랄 라멘 시부야, 오레류시오라멘, 케이카는 모두 맵기 단계를 직접 선택할 수 있는 커스텀 메뉴가 특징으로 언급됩니다. 매운맛에 민감한 한국인 여행자가 '근처 라멘 맛집'을 고를 때 참고하기 좋은 그룹입니다.",
+            "placeIds": [
+              "ChIJOWucdKiMGGARbppa4b4CKA8",
+              "ChIJeSyveTuNGGARuizu2pQH1yc",
+              "ChIJs9SPFKSMGGAR5C5CHczY5mE",
+              "ChIJFTIak3uNGGAR2k8xjuDNCuI"
+            ],
+            "evidence": [
+              {
+                "placeId": "ChIJOWucdKiMGGARbppa4b4CKA8",
+                "placeName": "이치란 시부야점",
+                "text": "(구글 리뷰 원문 7 — 녹화본에서는 가림)",
+                "translatedText": "(번역문 — 녹화본에서는 가림)",
+                "author": "리뷰어 7",
+                "rating": 5
+              },
+              {
+                "placeId": "ChIJeSyveTuNGGARuizu2pQH1yc",
+                "placeName": "와규 할랄 라멘 시부야",
+                "text": "(구글 리뷰 원문 8 — 녹화본에서는 가림)",
+                "translatedText": "(번역문 — 녹화본에서는 가림)",
+                "author": "리뷰어 8",
+                "rating": 5
+              },
+              {
+                "placeId": "ChIJs9SPFKSMGGAR5C5CHczY5mE",
+                "placeName": "오레류시오라멘",
+                "text": "(구글 리뷰 원문 9 — 녹화본에서는 가림)",
+                "translatedText": "(번역문 — 녹화본에서는 가림)",
+                "author": "리뷰어 9",
+                "rating": 5
+              }
+            ]
+          },
+          {
+            "id": "friendly-service",
+            "icon": "😊",
+            "title": "친절한 직원 서비스",
+            "description": "외국인 관광객도 편하게 즐길 수 있는 서비스",
+            "reason": "규몬, 케이카, 오레류 시오라멘 시부야총본점, 와규 할랄 라멘 시부야는 직원의 친절함과 외국인 응대(결제 도움, 안내 등)를 구체적으로 칭찬한 리뷰가 많았습니다. 처음 방문하는 여행자가 안심하고 갈 수 있는 매장을 모았습니다.",
+            "placeIds": [
+              "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0",
+              "ChIJFTIak3uNGGAR2k8xjuDNCuI",
+              "ChIJxV6MxFWLGGARVKoJg-YJ74E",
+              "ChIJeSyveTuNGGARuizu2pQH1yc"
+            ],
+            "evidence": [
+              {
+                "placeId": "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0",
+                "placeName": "규몬 할랄 와규 라멘 시부야",
+                "text": "(구글 리뷰 원문 10 — 녹화본에서는 가림)",
+                "translatedText": "(번역문 — 녹화본에서는 가림)",
+                "author": "리뷰어 10",
+                "rating": 5
+              },
+              {
+                "placeId": "ChIJxV6MxFWLGGARVKoJg-YJ74E",
+                "placeName": "오레류 시오라멘 시부야총본점",
+                "text": "(구글 리뷰 원문 11 — 녹화본에서는 가림)",
+                "translatedText": "(번역문 — 녹화본에서는 가림)",
+                "author": "리뷰어 11",
+                "rating": 5
+              },
+              {
+                "placeId": "ChIJeSyveTuNGGARuizu2pQH1yc",
+                "placeName": "와규 할랄 라멘 시부야",
+                "text": "(구글 리뷰 원문 12 — 녹화본에서는 가림)",
+                "translatedText": "(번역문 — 녹화본에서는 가림)",
+                "author": "리뷰어 12",
+                "rating": 5
+              }
+            ]
+          },
+          {
+            "id": "clean-shio-broth",
+            "icon": "🥢",
+            "title": "깔끔한 시오 국물",
+            "description": "짜지 않고 깔끔한 시오·소금 베이스 라멘",
+            "reason": "오레류시오라멘(2개 지점)과 카무쿠라는 리뷰에서 공통적으로 짜지 않고 깔끔한 국물을 강조하고 있어, 진한 돈코츠보다 담백한 라멘을 찾는 검색 의도에 맞춰 별도로 분류했습니다.",
+            "placeIds": [
+              "ChIJs9SPFKSMGGAR5C5CHczY5mE",
+              "ChIJi3JfrqmMGGARUQkbp_JJCq8",
+              "ChIJxV6MxFWLGGARVKoJg-YJ74E"
+            ],
+            "evidence": [
+              {
+                "placeId": "ChIJs9SPFKSMGGAR5C5CHczY5mE",
+                "placeName": "오레류시오라멘",
+                "text": "(구글 리뷰 원문 13 — 녹화본에서는 가림)",
+                "translatedText": "(번역문 — 녹화본에서는 가림)",
+                "author": "리뷰어 13",
+                "rating": 5
+              },
+              {
+                "placeId": "ChIJi3JfrqmMGGARUQkbp_JJCq8",
+                "placeName": "카무쿠라 라멘 시부야점",
+                "text": "(구글 리뷰 원문 14 — 녹화본에서는 가림)",
+                "translatedText": "(번역문 — 녹화본에서는 가림)",
+                "author": "리뷰어 14",
+                "rating": 5
+              },
+              {
+                "placeId": "ChIJxV6MxFWLGGARVKoJg-YJ74E",
+                "placeName": "오레류 시오라멘 시부야총본점",
+                "text": "(구글 리뷰 원문 15 — 녹화본에서는 가림)",
+                "translatedText": "(번역문 — 녹화본에서는 가림)",
+                "author": "리뷰어 15",
+                "rating": 5
+              }
+            ]
+          },
+          {
+            "id": "halal-certified-ramen",
+            "icon": "🕌",
+            "title": "할랄 인증 와규 라멘",
+            "description": "무슬림 여행자도 안심하고 먹을 수 있는 라멘",
+            "reason": "규몬 할랄 와규 라멘 시부야와 와규 할랄 라멘 시부야는 매장명 자체에 할랄 인증이 명시되어 있고, 평점도 4.8~4.9로 매우 높아 무슬림 여행자를 포함한 검색자에게 유용한 옵션입니다.",
+            "placeIds": [
+              "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0",
+              "ChIJeSyveTuNGGARuizu2pQH1yc"
+            ],
+            "evidence": [
+              {
+                "placeId": "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0",
+                "placeName": "규몬 할랄 와규 라멘 시부야",
+                "text": "(구글 리뷰 원문 16 — 녹화본에서는 가림)",
+                "translatedText": "(번역문 — 녹화본에서는 가림)",
+                "author": "리뷰어 16",
+                "rating": 5
+              },
+              {
+                "placeId": "ChIJeSyveTuNGGARuizu2pQH1yc",
+                "placeName": "와규 할랄 라멘 시부야",
+                "text": "(구글 리뷰 원문 17 — 녹화본에서는 가림)",
+                "translatedText": "(번역문 — 녹화본에서는 가림)",
+                "author": "리뷰어 8",
+                "rating": 5
+              }
+            ]
+          }
+        ],
+        "tips": [
+          "이치란처럼 24시간 운영하는 매장은 식사시간대(12~13시, 19~20시)를 피하면 웨이팅 없이 빠르게 즐길 수 있어요.",
+          "대부분 券売機(식권 자판기) 선주문 방식이니 입구에서 메뉴판과 자판기를 먼저 확인한 뒤 줄을 서세요.",
+          "맵기 단계를 선택하는 매장이 많은데, 한국인 입맛엔 3~5단계가 무난하다는 후기가 많으니 참고하세요.",
+          "시부야역은 출구(東口·西口 등)에 따라 도보 거리가 크게 달라지므로 지도 앱으로 정확한 경로를 확인 후 이동하세요.",
+          "이치란·오레류시오라멘 등 인기 매장은 피크시간 대기가 길 수 있으니 애매한 시간대(15~17시)에 방문하면 여유롭게 먹을 수 있어요."
+        ],
+        "warnings": [
+          {
+            "placeId": "ChIJOWucdKiMGGARbppa4b4CKA8",
+            "placeName": "이치란 시부야점",
+            "text": "24시간 영업이지만 식사시간대에는 대기줄이 길 수 있으니 애매한 시간대 방문을 권장합니다"
+          },
+          {
+            "placeId": "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0",
+            "placeName": "규몬 할랄 와규 라멘 시부야",
+            "text": "세트 메뉴 가격이 1인당 약 7,000엔대로 다소 높은 편이니 예산을 확인하세요"
+          },
+          {
+            "placeId": "ChIJs9SPFKSMGGAR5C5CHczY5mE",
+            "placeName": "오레류시오라멘",
+            "text": "일부 리뷰에서 리뷰 작성 요청 경험이 언급되니 평점만 보지 말고 리뷰 내용도 함께 참고하세요"
+          }
+        ]
+      }
+    },
+    {
+      "seq": 18,
+      "t": 200951,
+      "type": "stage.status",
+      "data": {
+        "stage": "guide.write",
+        "status": "done"
+      }
+    },
+    {
+      "seq": 19,
+      "t": 201807,
+      "type": "turn.done",
+      "data": {
+        "durationMs": 201807,
+        "url": "/guides/근처-라멘-맛집-1790254669992.html",
+        "degraded": false
+      }
+    }
+  ],
+  "guideStatusAfterDone": {
+    "jobId": "g_5c6faacd-f407-4f73-872c-a9fe6c218c67",
+    "status": "done",
+    "url": "/guides/근처-라멘-맛집-1790254669992.html",
+    "degraded": false,
+    "placesCount": 10,
+    "guide": {
+      "sections": [
+        {
+          "id": "waiting-free-ramen",
+          "icon": "⏱️",
+          "title": "웨이팅 적은 라멘집",
+          "description": "대기 없이 빠르게 먹을 수 있는 라멘집",
+          "reason": "근처 라멘 맛집을 찾을 때 가장 큰 변수는 대기시간인데, 카무쿠라·시부야 카짱라멘·와규 할랄 라멘 시부야는 리뷰에서 회전이 빠르거나 사람이 몰리지 않는다는 언급이 반복됩니다. 큐슈 장가라도 긴자 본점보다 웨이팅이 짧다는 후기가 있어 함께 묶었습니다.",
+          "placeIds": [
+            "ChIJi3JfrqmMGGARUQkbp_JJCq8",
+            "ChIJkzlXv-yLGGAR9ryZDR_o4A4",
+            "ChIJeSyveTuNGGARuizu2pQH1yc",
+            "ChIJP4931SCNGGAR4LpssLlAXxU"
+          ],
+          "evidence": [
+            {
+              "placeId": "ChIJi3JfrqmMGGARUQkbp_JJCq8",
+              "placeName": "카무쿠라 라멘 시부야점",
+              "text": "(구글 리뷰 원문 18 — 녹화본에서는 가림)",
+              "translatedText": "(번역문 — 녹화본에서는 가림)",
+              "author": "리뷰어 1",
+              "rating": 5
+            },
+            {
+              "placeId": "ChIJkzlXv-yLGGAR9ryZDR_o4A4",
+              "placeName": "시부야 카짱라멘",
+              "text": "(구글 리뷰 원문 19 — 녹화본에서는 가림)",
+              "translatedText": "(번역문 — 녹화본에서는 가림)",
+              "author": "리뷰어 2",
+              "rating": 5
+            },
+            {
+              "placeId": "ChIJeSyveTuNGGARuizu2pQH1yc",
+              "placeName": "와규 할랄 라멘 시부야",
+              "text": "(구글 리뷰 원문 20 — 녹화본에서는 가림)",
+              "translatedText": "(번역문 — 녹화본에서는 가림)",
+              "author": "리뷰어 3",
+              "rating": 5
+            }
+          ]
+        },
+        {
+          "id": "rich-tonkotsu-broth",
+          "icon": "🍜",
+          "title": "진한 돈코츠 국물",
+          "description": "깊고 진한 국물이 매력적인 정통 라멘",
+          "reason": "케이카, 큐슈 장가라, 라멘 나기, 규몬은 모두 돈코츠 계열의 진하고 깊은 국물을 강조하는 리뷰가 많아 '라멘 맛집' 검색 의도에 부합하는 정통파 그룹으로 묶었습니다. 명란·가라아게 같은 토핑 완성도를 언급한 후기도 다수입니다.",
+          "placeIds": [
+            "ChIJFTIak3uNGGAR2k8xjuDNCuI",
+            "ChIJP4931SCNGGAR4LpssLlAXxU",
+            "ChIJPxXKJFyLGGARzeKOI4NWutw",
+            "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0"
+          ],
+          "evidence": [
+            {
+              "placeId": "ChIJFTIak3uNGGAR2k8xjuDNCuI",
+              "placeName": "케이카 라멘 시부야센터거리점",
+              "text": "(구글 리뷰 원문 21 — 녹화본에서는 가림)",
+              "translatedText": "(번역문 — 녹화본에서는 가림)",
+              "author": "리뷰어 4",
+              "rating": 5
+            },
+            {
+              "placeId": "ChIJP4931SCNGGAR4LpssLlAXxU",
+              "placeName": "큐슈 장가라 라멘 하라주쿠점",
+              "text": "(구글 리뷰 원문 22 — 녹화본에서는 가림)",
+              "translatedText": "(번역문 — 녹화본에서는 가림)",
+              "author": "리뷰어 5",
+              "rating": 5
+            },
+            {
+              "placeId": "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0",
+              "placeName": "규몬 할랄 와규 라멘 시부야",
+              "text": "(구글 리뷰 원문 23 — 녹화본에서는 가림)",
+              "translatedText": "(번역문 — 녹화본에서는 가림)",
+              "author": "리뷰어 6",
+              "rating": 5
+            }
+          ]
+        },
+        {
+          "id": "spicy-custom-ramen",
+          "icon": "🌶️",
+          "title": "맵기 조절 라멘",
+          "description": "단계별 맵기 커스텀이 가능한 라멘집",
+          "reason": "이치란, 와규 할랄 라멘 시부야, 오레류시오라멘, 케이카는 모두 맵기 단계를 직접 선택할 수 있는 커스텀 메뉴가 특징으로 언급됩니다. 매운맛에 민감한 한국인 여행자가 '근처 라멘 맛집'을 고를 때 참고하기 좋은 그룹입니다.",
+          "placeIds": [
+            "ChIJOWucdKiMGGARbppa4b4CKA8",
+            "ChIJeSyveTuNGGARuizu2pQH1yc",
+            "ChIJs9SPFKSMGGAR5C5CHczY5mE",
+            "ChIJFTIak3uNGGAR2k8xjuDNCuI"
+          ],
+          "evidence": [
+            {
+              "placeId": "ChIJOWucdKiMGGARbppa4b4CKA8",
+              "placeName": "이치란 시부야점",
+              "text": "(구글 리뷰 원문 24 — 녹화본에서는 가림)",
+              "translatedText": "(번역문 — 녹화본에서는 가림)",
+              "author": "리뷰어 7",
+              "rating": 5
+            },
+            {
+              "placeId": "ChIJeSyveTuNGGARuizu2pQH1yc",
+              "placeName": "와규 할랄 라멘 시부야",
+              "text": "(구글 리뷰 원문 25 — 녹화본에서는 가림)",
+              "translatedText": "(번역문 — 녹화본에서는 가림)",
+              "author": "리뷰어 8",
+              "rating": 5
+            },
+            {
+              "placeId": "ChIJs9SPFKSMGGAR5C5CHczY5mE",
+              "placeName": "오레류시오라멘",
+              "text": "(구글 리뷰 원문 26 — 녹화본에서는 가림)",
+              "translatedText": "(번역문 — 녹화본에서는 가림)",
+              "author": "리뷰어 9",
+              "rating": 5
+            }
+          ]
+        },
+        {
+          "id": "friendly-service",
+          "icon": "😊",
+          "title": "친절한 직원 서비스",
+          "description": "외국인 관광객도 편하게 즐길 수 있는 서비스",
+          "reason": "규몬, 케이카, 오레류 시오라멘 시부야총본점, 와규 할랄 라멘 시부야는 직원의 친절함과 외국인 응대(결제 도움, 안내 등)를 구체적으로 칭찬한 리뷰가 많았습니다. 처음 방문하는 여행자가 안심하고 갈 수 있는 매장을 모았습니다.",
+          "placeIds": [
+            "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0",
+            "ChIJFTIak3uNGGAR2k8xjuDNCuI",
+            "ChIJxV6MxFWLGGARVKoJg-YJ74E",
+            "ChIJeSyveTuNGGARuizu2pQH1yc"
+          ],
+          "evidence": [
+            {
+              "placeId": "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0",
+              "placeName": "규몬 할랄 와규 라멘 시부야",
+              "text": "(구글 리뷰 원문 27 — 녹화본에서는 가림)",
+              "translatedText": "(번역문 — 녹화본에서는 가림)",
+              "author": "리뷰어 10",
+              "rating": 5
+            },
+            {
+              "placeId": "ChIJxV6MxFWLGGARVKoJg-YJ74E",
+              "placeName": "오레류 시오라멘 시부야총본점",
+              "text": "(구글 리뷰 원문 28 — 녹화본에서는 가림)",
+              "translatedText": "(번역문 — 녹화본에서는 가림)",
+              "author": "리뷰어 11",
+              "rating": 5
+            },
+            {
+              "placeId": "ChIJeSyveTuNGGARuizu2pQH1yc",
+              "placeName": "와규 할랄 라멘 시부야",
+              "text": "(구글 리뷰 원문 29 — 녹화본에서는 가림)",
+              "translatedText": "(번역문 — 녹화본에서는 가림)",
+              "author": "리뷰어 12",
+              "rating": 5
+            }
+          ]
+        },
+        {
+          "id": "clean-shio-broth",
+          "icon": "🥢",
+          "title": "깔끔한 시오 국물",
+          "description": "짜지 않고 깔끔한 시오·소금 베이스 라멘",
+          "reason": "오레류시오라멘(2개 지점)과 카무쿠라는 리뷰에서 공통적으로 짜지 않고 깔끔한 국물을 강조하고 있어, 진한 돈코츠보다 담백한 라멘을 찾는 검색 의도에 맞춰 별도로 분류했습니다.",
+          "placeIds": [
+            "ChIJs9SPFKSMGGAR5C5CHczY5mE",
+            "ChIJi3JfrqmMGGARUQkbp_JJCq8",
+            "ChIJxV6MxFWLGGARVKoJg-YJ74E"
+          ],
+          "evidence": [
+            {
+              "placeId": "ChIJs9SPFKSMGGAR5C5CHczY5mE",
+              "placeName": "오레류시오라멘",
+              "text": "(구글 리뷰 원문 30 — 녹화본에서는 가림)",
+              "translatedText": "(번역문 — 녹화본에서는 가림)",
+              "author": "리뷰어 13",
+              "rating": 5
+            },
+            {
+              "placeId": "ChIJi3JfrqmMGGARUQkbp_JJCq8",
+              "placeName": "카무쿠라 라멘 시부야점",
+              "text": "(구글 리뷰 원문 31 — 녹화본에서는 가림)",
+              "translatedText": "(번역문 — 녹화본에서는 가림)",
+              "author": "리뷰어 14",
+              "rating": 5
+            },
+            {
+              "placeId": "ChIJxV6MxFWLGGARVKoJg-YJ74E",
+              "placeName": "오레류 시오라멘 시부야총본점",
+              "text": "(구글 리뷰 원문 32 — 녹화본에서는 가림)",
+              "translatedText": "(번역문 — 녹화본에서는 가림)",
+              "author": "리뷰어 15",
+              "rating": 5
+            }
+          ]
+        },
+        {
+          "id": "halal-certified-ramen",
+          "icon": "🕌",
+          "title": "할랄 인증 와규 라멘",
+          "description": "무슬림 여행자도 안심하고 먹을 수 있는 라멘",
+          "reason": "규몬 할랄 와규 라멘 시부야와 와규 할랄 라멘 시부야는 매장명 자체에 할랄 인증이 명시되어 있고, 평점도 4.8~4.9로 매우 높아 무슬림 여행자를 포함한 검색자에게 유용한 옵션입니다.",
+          "placeIds": [
+            "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0",
+            "ChIJeSyveTuNGGARuizu2pQH1yc"
+          ],
+          "evidence": [
+            {
+              "placeId": "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0",
+              "placeName": "규몬 할랄 와규 라멘 시부야",
+              "text": "(구글 리뷰 원문 33 — 녹화본에서는 가림)",
+              "translatedText": "(번역문 — 녹화본에서는 가림)",
+              "author": "리뷰어 16",
+              "rating": 5
+            },
+            {
+              "placeId": "ChIJeSyveTuNGGARuizu2pQH1yc",
+              "placeName": "와규 할랄 라멘 시부야",
+              "text": "(구글 리뷰 원문 34 — 녹화본에서는 가림)",
+              "translatedText": "(번역문 — 녹화본에서는 가림)",
+              "author": "리뷰어 8",
+              "rating": 5
+            }
+          ]
+        }
+      ],
+      "tips": [
+        "이치란처럼 24시간 운영하는 매장은 식사시간대(12~13시, 19~20시)를 피하면 웨이팅 없이 빠르게 즐길 수 있어요.",
+        "대부분 券売機(식권 자판기) 선주문 방식이니 입구에서 메뉴판과 자판기를 먼저 확인한 뒤 줄을 서세요.",
+        "맵기 단계를 선택하는 매장이 많은데, 한국인 입맛엔 3~5단계가 무난하다는 후기가 많으니 참고하세요.",
+        "시부야역은 출구(東口·西口 등)에 따라 도보 거리가 크게 달라지므로 지도 앱으로 정확한 경로를 확인 후 이동하세요.",
+        "이치란·오레류시오라멘 등 인기 매장은 피크시간 대기가 길 수 있으니 애매한 시간대(15~17시)에 방문하면 여유롭게 먹을 수 있어요."
+      ],
+      "warnings": [
+        {
+          "placeId": "ChIJOWucdKiMGGARbppa4b4CKA8",
+          "placeName": "이치란 시부야점",
+          "text": "24시간 영업이지만 식사시간대에는 대기줄이 길 수 있으니 애매한 시간대 방문을 권장합니다"
+        },
+        {
+          "placeId": "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0",
+          "placeName": "규몬 할랄 와규 라멘 시부야",
+          "text": "세트 메뉴 가격이 1인당 약 7,000엔대로 다소 높은 편이니 예산을 확인하세요"
+        },
+        {
+          "placeId": "ChIJs9SPFKSMGGAR5C5CHczY5mE",
+          "placeName": "오레류시오라멘",
+          "text": "일부 리뷰에서 리뷰 작성 요청 경험이 언급되니 평점만 보지 말고 리뷰 내용도 함께 참고하세요"
+        }
+      ]
+    },
+    "places": [
+      {
+        "id": "ChIJOWucdKiMGGARbppa4b4CKA8",
+        "provider": "google",
+        "displayName": "이치란 시부야점",
+        "formattedAddress": "일본 〒150-0041 Tokyo, Shibuya, Jinnan, 1-chōme−22−７ 岩本ビル B1F",
+        "roadAddress": null,
+        "location": {
+          "latitude": 35.6611185,
+          "longitude": 139.7009846
+        },
+        "lat": 35.6611185,
+        "lng": 139.7009846,
+        "category": "ramen_restaurant",
+        "categoryCode": "ramen_restaurant",
+        "categoryName": "ramen_restaurant > noodle_shop > chinese_noodle_restaurant > snack_bar > meal_takeaway > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+        "categoryGroupName": "ramen_restaurant",
+        "categoryPath": [
+          "ramen_restaurant",
+          "noodle_shop",
+          "chinese_noodle_restaurant",
+          "snack_bar",
+          "meal_takeaway",
+          "japanese_restaurant",
+          "restaurant",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "detailCategory": "establishment",
+        "phone": "",
+        "placeUrl": "https://maps.google.com/?cid=1092125928485198446&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+        "distance": null,
+        "openNow": true,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": 4.4,
+        "reviewCount": 5236,
+        "photoUrl": "/api/photo?ref=Aa-ngMZDpUsZeoJRezvyt2tyT2xmFSDdY_s4e3_dfV4ih9GDL_dS355Bdejrwa1CuBsp9xibLq48LMI2qteONlkLdxBIzpSTUMExLts_xsPNLIiaarb5Z9d7WRZQ2XV2O3qx2O3eoyV9VXGq3yOep3D2-euhdmgAdqT2wCbWNsmpOOd1UZ8ySNYxSgAG9EjMQMkYLv2G2SEjeOvToL7r-4qtXsz_Jfe6feuI1SKik4I5NHzNmwKz63J3jTB8vfPfIIUtYORpfw006cDJxZ7th1MJuWflvB9zaJ8m928jHtg6kw39n6r4PlwDkiBTpHBGEy2LIzXKKNu2ctdjQaHsil1BrI01I-SURDU4mWEnovooTwokRr87nB91v7JpqJZLLWTAVpivYCTi5i5kqGmWRZuIOGThLG4&w=400",
+        "priceLevel": "PRICE_LEVEL_MODERATE",
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null,
+        "editorialSummary": "돼지 사골 국물로 만든 돈코쓰 라멘을 전문으로 하는 편안한 분위기의 레스토랑입니다."
+      },
+      {
+        "id": "ChIJ_-R_mUGLGGARDfQ8ATZZ4w0",
+        "provider": "google",
+        "displayName": "규몬 할랄 와규 라멘 시부야",
+        "formattedAddress": "일본 〒150-0002 Tokyo, Shibuya, 2-chōme−19−１７ 第106ビル 地下1階",
+        "roadAddress": null,
+        "location": {
+          "latitude": 35.6597321,
+          "longitude": 139.704161
+        },
+        "lat": 35.6597321,
+        "lng": 139.704161,
+        "category": "halal_restaurant",
+        "categoryCode": "halal_restaurant",
+        "categoryName": "halal_restaurant > ramen_restaurant > vegan_restaurant > vegetarian_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+        "categoryGroupName": "halal_restaurant",
+        "categoryPath": [
+          "halal_restaurant",
+          "ramen_restaurant",
+          "vegan_restaurant",
+          "vegetarian_restaurant",
+          "japanese_restaurant",
+          "restaurant",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "detailCategory": "establishment",
+        "phone": "",
+        "placeUrl": "https://maps.google.com/?cid=1000741630690259981&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+        "distance": null,
+        "openNow": true,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": 4.9,
+        "reviewCount": 28711,
+        "photoUrl": "/api/photo?ref=Aa-ngMb81wMU8i6GSJpJO9VgoZVJmnOeL7i-dR45DLeEqBB7CMfdVckBqdtq4o34jRTZc5EC5ymL14LiWzAQwxPsIzWVVLi8UTAlsBB29tul4MzxPOW9r6LpeWjo3tvQUSyLlDe7I_NsMa-h6ZyhqoAytkbw3Tdcv2eCOmVN8sJcGmlReoX2p5-IFbTJ3YMBSt6_olDepDAv8jBnFWNscfaVhZZw6V3AeUoKAg4a_Diy0WUK1mUplXIBMuzLzXjxgV_Z5TVT4w8QzNcjiXaADVRoOElei4JeYhlV6QaK-LgRj4KEDRwheN6fOu9uJ8hK_nM5zAfY6HUr7JjnhwjLEkptbVZGJ8ENkBa7pQI7VkdbDNH3EpTmamY8V7PF0oF-jghJDnJQmxR39Lpfg2dlS7JspZ-wkRGOVkEx_P1U32AKu_HhYQ&w=400",
+        "priceLevel": "PRICE_LEVEL_MODERATE",
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "ChIJs9SPFKSMGGAR5C5CHczY5mE",
+        "provider": "google",
+        "displayName": "오레류시오라멘",
+        "formattedAddress": "6-chōme-9-14 Jingūmae, Shibuya, Tokyo 150-0001 일본",
+        "roadAddress": null,
+        "location": {
+          "latitude": 35.6673134,
+          "longitude": 139.70549309999998
+        },
+        "lat": 35.6673134,
+        "lng": 139.70549309999998,
+        "category": "ramen_restaurant",
+        "categoryCode": "ramen_restaurant",
+        "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+        "categoryGroupName": "ramen_restaurant",
+        "categoryPath": [
+          "ramen_restaurant",
+          "japanese_restaurant",
+          "restaurant",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "detailCategory": "establishment",
+        "phone": "",
+        "placeUrl": "https://maps.google.com/?cid=7054564237498265316&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+        "distance": null,
+        "openNow": true,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": 4.4,
+        "reviewCount": 2520,
+        "photoUrl": "/api/photo?ref=Aa-ngMbQ5QDiELcXB0c3oCs9ykmKUm1KaMeP_lTeWkr5P3-YhS3s2NetCCtst4lqrTBqU6YguxHpvOB2v3WhEV0BUq2FvOz-t2mVHi0aC7MHU-LOUqycLInv-026RZgQ6ohFCWJZUBA6Br1dtGSrJOaVUerN9cZ7T5-f7_QZWJQRbIXNR3RaGQa1nhA01Gs1l9R_5xRGS2yRyIU8fMv4XdtLq-FT0ilTmBPgfWGEvt4Yb9thuF98miW71fiby9mf4_RPaOuZxOBukBkcFNhrjExOfwnPiHdMXwwroDus--QAqGVh41T0PEqb_ezuhCskPQ79tvHAPr9D1mqqMhe2fMhR7c1cMXqcHFJcbUQL2bMk3wtweoMUHvOVjnlgMID3HFPu9cqVQrjD40JaOKjhL92bfJu9xw8sSdwJDpLLPgF-qrWzOEO-xXWTcCc1GDjULA&w=400",
+        "priceLevel": "PRICE_LEVEL_MODERATE",
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "ChIJi3JfrqmMGGARUQkbp_JJCq8",
+        "provider": "google",
+        "displayName": "카무쿠라 라멘 시부야점",
+        "formattedAddress": "29-4 Udagawachō, Shibuya, Tokyo 150-0042 일본",
+        "roadAddress": null,
+        "location": {
+          "latitude": 35.660679,
+          "longitude": 139.6984104
+        },
+        "lat": 35.660679,
+        "lng": 139.6984104,
+        "category": "ramen_restaurant",
+        "categoryCode": "ramen_restaurant",
+        "categoryName": "ramen_restaurant > chinese_noodle_restaurant > family_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+        "categoryGroupName": "ramen_restaurant",
+        "categoryPath": [
+          "ramen_restaurant",
+          "chinese_noodle_restaurant",
+          "family_restaurant",
+          "japanese_restaurant",
+          "restaurant",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "detailCategory": "establishment",
+        "phone": "",
+        "placeUrl": "https://maps.google.com/?cid=12612975012938975569&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+        "distance": null,
+        "openNow": true,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": 4.1,
+        "reviewCount": 2142,
+        "photoUrl": "/api/photo?ref=Aa-ngMb2hNpV1_hTP9D_fkTqBLPctujClkagoizEKJhiMS5UzO7WqCfOPTRY6rA7PZCAKe5jPqEc8Ts7INsNrJh2LuPwZbs9TovI845YplUPGxmlZrerhzOENvOUeD4e1e3ilyjOOYnqtufqn6Velgr1PiUC0iwc07uGpqPtuGI25ngDmP3Za_MW072KoTj1N9NjEeHRVBTrc-54sdT7uCyMwFhyDG_HbvLStjZxSczA09_8vN6evxFOzP4qC2x-aq7FGEVFS8xCGju5yFr1zrDlgxR6u3ccIeh7z824Gl2aBgyknOW2EaPehnptFbRGcOJz9HOGZv5jxbJZC1jHVe7iOVpKSBFjdMfEkqwlf-wTcm3_oGLUQ8_YxT9XFATN1TcdBHHIoTwC3vKqUcAkfLQK4W4rBk4&w=400",
+        "priceLevel": "PRICE_LEVEL_MODERATE",
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "ChIJP4931SCNGGAR4LpssLlAXxU",
+        "provider": "google",
+        "displayName": "큐슈 장가라 라멘 하라주쿠점",
+        "formattedAddress": "일본 〒150-0001 Tokyo, Shibuya, Jingūmae, 1-chōme−13−２１ １Ｆ",
+        "roadAddress": null,
+        "location": {
+          "latitude": 35.6696379,
+          "longitude": 139.7033883
+        },
+        "lat": 35.6696379,
+        "lng": 139.7033883,
+        "category": "ramen_restaurant",
+        "categoryCode": "ramen_restaurant",
+        "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+        "categoryGroupName": "ramen_restaurant",
+        "categoryPath": [
+          "ramen_restaurant",
+          "japanese_restaurant",
+          "restaurant",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "detailCategory": "establishment",
+        "phone": "",
+        "placeUrl": "https://maps.google.com/?cid=1540020763857042144&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+        "distance": null,
+        "openNow": true,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": 4.5,
+        "reviewCount": 2200,
+        "photoUrl": "/api/photo?ref=Aa-ngMY-Y-ffXgFiRf2FGAjx7sKW8dDzpqs-Al5HtZclBTQvvLai60OaCJxoKZr1hjJeLjgWMW4mviYNM_oUZpxrCCngH7y_fR1l0OIAVOOcN34n6-CcFzWhEHcuq9cnF1_ze0V3AlMu8Cjt7zZ7FeLYbbxefR1ka4faDx9FpZqNFYwPOZQ9-fcdLL-YjExizZSUs1SwmkcPP9QAgh3KF18eXanbss-FQ6nC8nHogbCwBWr-miAWdkFQ984PHjgIMT616f2fV4-7MR6Il7icHxTVpYHQ5-UjxVtVasCSW9TnMzDgR-X64q-o-b41awR2F7L708CXliX53yPrwSg0b9N1Eyfe8u0xHc51dING42Tx-_9I_6VTcB6Eh01pJjnk_8M3t41jZ5I0NRUhNNgoqKzByh5GckF_bqQ&w=400",
+        "priceLevel": "PRICE_LEVEL_MODERATE",
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "ChIJFTIak3uNGGAR2k8xjuDNCuI",
+        "provider": "google",
+        "displayName": "케이카 라멘 시부야센터거리점",
+        "formattedAddress": "27-1 Udagawachō, Shibuya, Tokyo 150-0042 일본",
+        "roadAddress": null,
+        "location": {
+          "latitude": 35.660205100000006,
+          "longitude": 139.69871229999998
+        },
+        "lat": 35.660205100000006,
+        "lng": 139.69871229999998,
+        "category": "ramen_restaurant",
+        "categoryCode": "ramen_restaurant",
+        "categoryName": "ramen_restaurant > snack_bar > meal_takeaway > store > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+        "categoryGroupName": "ramen_restaurant",
+        "categoryPath": [
+          "ramen_restaurant",
+          "snack_bar",
+          "meal_takeaway",
+          "store",
+          "japanese_restaurant",
+          "restaurant",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "detailCategory": "establishment",
+        "phone": "",
+        "placeUrl": "https://maps.google.com/?cid=16288057366680784858&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+        "distance": null,
+        "openNow": true,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": 4.4,
+        "reviewCount": 2262,
+        "photoUrl": "/api/photo?ref=Aa-ngMatJGmlO3yMN5cD2n_FfoekUKsId7POPPyI181vsINN_s4jMo0I3QNY4pMk4bcf0N60kQD1jqhTGGh-rgt0R-REgg9TKg3hFWCK1RzQcUiJVmc9cPBA3a-DBZi74l_X_XFw7G0ON_430UFsXZNJPX5xgs8AUT4VpLnBhuMCuJ9g5xo4yNRnufaYB4TLbT5lXssWrOsprIrX0mXzJK6HjcNr47dEX0Wa_BsTtvc6DR2N_bwPbq5JnzS1f1k4ju0lx3b-LBv4PGQhoKn1cmSE05s9aQk8HNnYVvpth1f28xwonskq3kDRElL-RrdPpA53Y2bFp85FJ7cRDXI2pCmzk6-LwJxj6hCLlr8hND8uIznRS0ys9GhdmEfyKtOz3qrF16eZtTgLakmnzOdi1_hVVOGTVHAYAoCKei5FnU1EAR7Y0FnJ&w=400",
+        "priceLevel": "PRICE_LEVEL_MODERATE",
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "ChIJkzlXv-yLGGAR9ryZDR_o4A4",
+        "provider": "google",
+        "displayName": "시부야 카짱라멘",
+        "formattedAddress": "일본 〒150-0031 Tokyo, Shibuya, Sakuragaokachō, 3−４ 渋谷サクラステージSAKURAサイド 1階104",
+        "roadAddress": null,
+        "location": {
+          "latitude": 35.6561968,
+          "longitude": 139.70236169999998
+        },
+        "lat": 35.6561968,
+        "lng": 139.70236169999998,
+        "category": "ramen_restaurant",
+        "categoryCode": "ramen_restaurant",
+        "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+        "categoryGroupName": "ramen_restaurant",
+        "categoryPath": [
+          "ramen_restaurant",
+          "japanese_restaurant",
+          "restaurant",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "detailCategory": "establishment",
+        "phone": "",
+        "placeUrl": "https://maps.google.com/?cid=1072111931383987446&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+        "distance": null,
+        "openNow": true,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": 4,
+        "reviewCount": 453,
+        "photoUrl": "/api/photo?ref=Aa-ngMZ5rvJaZAJCxBba29shGLxbXe_ZPzBBnqZiuBg84cBIkzee0dV5rTZpqdGD2FCyy9aKBayNIEFOUqStfsa1ErQPSx_AEuu4QblXlVtM0W7X9-wQ-Rcv3vPiqYbpVRwoCajzUxYILdnkp4aliYsQ4zV1dBwRMonbFUfl21fi4iVOP5dKMn_Wnrr1sY3wp9-klaqlgq5N2-PS6drXaOrq0m5o_2PNwS3fledN2RpPWmQ5mbFCONb8GsWvR-_GFjdbPa_TxLbyylCFc3QJpBpbbmfpmle_T63FRcXyx6IoGjFqF9x4_aRFTbDXT4yLBobUiaITjIQhBkMq-d3rWJfJ2pQGEVXXj7Zwtfiu0eZqcPHCjXHGMr6vtk-FYHtZ_unP5NolXu_E2FYkE33UZ7c8_ZXHfUVXvY_6D0IL-907afLATMQqoLWjLoE_Uminpj5z&w=400",
+        "priceLevel": "PRICE_LEVEL_MODERATE",
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "ChIJPxXKJFyLGGARzeKOI4NWutw",
+        "provider": "google",
+        "displayName": "라멘 나기",
+        "formattedAddress": "일본 〒150-0011 Tokyo, Shibuya, Higashi, 1-chōme−3−１ カミニート 1F",
+        "roadAddress": null,
+        "location": {
+          "latitude": 35.6575,
+          "longitude": 139.7080556
+        },
+        "lat": 35.6575,
+        "lng": 139.7080556,
+        "category": "ramen_restaurant",
+        "categoryCode": "ramen_restaurant",
+        "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+        "categoryGroupName": "ramen_restaurant",
+        "categoryPath": [
+          "ramen_restaurant",
+          "japanese_restaurant",
+          "restaurant",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "detailCategory": "establishment",
+        "phone": "",
+        "placeUrl": "https://maps.google.com/?cid=15905120155249599181&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+        "distance": null,
+        "openNow": true,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": 3.9,
+        "reviewCount": 883,
+        "photoUrl": "/api/photo?ref=Aa-ngMbth7bMdNNcLo63XpIH6W87nUPz5_HmVjLqszwhPXdUwDn1Xy3OlDPrX_jKb9bTsJG1IEVOt6vvSQVzDgDGSPQlUBhl4gIjMi4szD1Y3Xs6-NlqFIfIAt5Wz2PiFAbaU-rnqujkRIUhQd9Kqz3VAfhSx4MdS8jaEU7NvYccKsg797rxUrGTnb0eyXJDhVKJGdIkHAU8ep3QBa9Oavp9-siDuNXXT3oZj_p3M0xi76cRLFheQYlQ1Dvcq4_acrAfaTLLy_M2vVtywJ8PMCzO2vd4jSz9z6DNF2ZC_neyjOYrYCCEjhCPmuriQrJxzypzlgz8pXR8R-oH9TVn0R08FPscT_mNFkz_cqkxg7fceyHP1yy4F_xnzgHh-QND0HajheLqiZCnXihHgaraV0zKJQOJb2uZjpLpu7iSpWJK88ncdnWJ&w=400",
+        "priceLevel": "PRICE_LEVEL_MODERATE",
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null,
+        "editorialSummary": "Paneled, no-frills space for Hakata pork-bone ramen & unusual flavor twists like black squid ink."
+      },
+      {
+        "id": "ChIJeSyveTuNGGARuizu2pQH1yc",
+        "provider": "google",
+        "displayName": "와규 할랄 라멘 시부야",
+        "formattedAddress": "일본 〒150-0041 Tokyo, Shibuya, Jinnan, 1-chōme−20−８ Park Way Terrace Shibuya, 10階",
+        "roadAddress": null,
+        "location": {
+          "latitude": 35.6618266,
+          "longitude": 139.69996469999998
+        },
+        "lat": 35.6618266,
+        "lng": 139.69996469999998,
+        "category": "halal_restaurant",
+        "categoryCode": "halal_restaurant",
+        "categoryName": "halal_restaurant > ramen_restaurant > vegan_restaurant > vegetarian_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+        "categoryGroupName": "halal_restaurant",
+        "categoryPath": [
+          "halal_restaurant",
+          "ramen_restaurant",
+          "vegan_restaurant",
+          "vegetarian_restaurant",
+          "japanese_restaurant",
+          "restaurant",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "detailCategory": "establishment",
+        "phone": "",
+        "placeUrl": "https://maps.google.com/?cid=2870771623381576890&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+        "distance": null,
+        "openNow": true,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": 4.8,
+        "reviewCount": 5878,
+        "photoUrl": "/api/photo?ref=Aa-ngMZFO412257bd0xrERAalbR9gnxz_HYun7WVJzlsGm_91EharpC4umsmXS78NzJ_UXXwoHKmNpd5XqBVDO4_hgDMwrl3QnZeUL58c50xh9EZ0qxXLCOEF8I3QqChlLnG_1pjfTsoNHr_Qy4Ea3TfS5J2DYc788eexfNNi80PZF3As7rGui-p9-q2rOhh3TRgD4Pu-vTMKlfnCTrlghNE-zqfcZ1CBNGrHZLWjvR6WwaQ430Z51A5X_vKOQq5_-MasW2tb9cfVqlz-aivA-dRFI63OwTUptnOgimZGVOfG5zmX1jRiJDN1yxle_xPbhlU-44slsG1ronUEZFvN05WqoXA9w4C4CKhxmueewgzSjtnNP1ApPyUZo6lXIlOWaQKrollBEolckcCioscgQeLDFjEKH6Qtarf05fCvNGFaLQXfw&w=400",
+        "priceLevel": "PRICE_LEVEL_MODERATE",
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "ChIJxV6MxFWLGGARVKoJg-YJ74E",
+        "provider": "google",
+        "displayName": "오레류 시오라멘 시부야총본점",
+        "formattedAddress": "1-chōme-22-8 Dōgenzaka, Shibuya, Tokyo 150-0043 일본",
+        "roadAddress": null,
+        "location": {
+          "latitude": 35.6561261,
+          "longitude": 139.6954878
+        },
+        "lat": 35.6561261,
+        "lng": 139.6954878,
+        "category": "ramen_restaurant",
+        "categoryCode": "ramen_restaurant",
+        "categoryName": "ramen_restaurant > japanese_restaurant > restaurant > food > point_of_interest > establishment",
+        "categoryGroupName": "ramen_restaurant",
+        "categoryPath": [
+          "ramen_restaurant",
+          "japanese_restaurant",
+          "restaurant",
+          "food",
+          "point_of_interest",
+          "establishment"
+        ],
+        "detailCategory": "establishment",
+        "phone": "",
+        "placeUrl": "https://maps.google.com/?cid=9362713035972127316&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+        "distance": null,
+        "openNow": true,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": 4.3,
+        "reviewCount": 1493,
+        "photoUrl": "/api/photo?ref=Aa-ngMa-xxakMu9-DWyxSy-bpGA_xe8w1rOZxZHbGOWnEybKo1DujdkTOJ4dGb8uc7j6Fcdjsj7iRe9ApXc4Majdq94fVZBbZsAEvjv3knCe6J4eeos7q8hNkui1NWJsf256j9a73e8lAyRA6TxttHFnIt0JEqFldEnYLCRElD7yVJHogDBbsbHDaQ6KUhgXBv83zqSB8iXWEyegGBH9ZonOuUv89Xa2zc_jUEFYWxb38gp0HH9KO8pZ9G6JfNxIyx5dVFtMVv02PsazrG7DPUh74FePYgt-yfutYLJRe-z01kWcq9aaBzXwTISpVYSwTRyhAEnqsogNiv12bmIv8B_oRDD3GlAy732dyVxxCrHcnoqiQk8hVmFvzdNN6eEAhGFv0bxujgqiRH8-ZUct6ANbajjEFFRH-OqSfbRLjbjV7v1-Jg&w=400",
+        "priceLevel": "PRICE_LEVEL_MODERATE",
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      }
+    ],
+    "meta": {
+      "budget": {
+        "date": "2026-09-24",
+        "textSearchCalls": 1,
+        "textSearchCap": 30,
+        "detailsCalls": 10,
+        "detailsCap": 60,
+        "photoCalls": 1,
+        "photoCap": 100
+      }
+    }
+  }
+}
