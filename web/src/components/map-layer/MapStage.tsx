@@ -101,9 +101,17 @@ export function MapStage({ children, focus, fitPoints, onMapClick, padding, dark
 
   // 테마 전환 자가 감지: OS 설정(prefers-color-scheme)과 html의 data-theme/class 속성 변화를
   // 둘 다 지켜보다가, 둘 중 하나라도 바뀌면 색만 다시 입힌다(스타일을 다시 안 불러온다).
+  //
+  // 검증 중 재현한 버그: loadAppleMapStyle()이 지도가 뜨기 전에 미리 스타일 JSON을 fetch해
+  // 색을 입히는데(위 82행), 그 시점의 data-theme가 아직 안 붙어 있으면(예: 문서가 만들어진
+  // 직후 data-theme를 뒤늦게 붙이는 자리 — __preview.html의 테마 강제, 또는 OS 설정이 막
+  // 바뀐 직후) prefers-color-scheme만 보고 잘못된 색을 굳혀 버린다. 그 뒤로는 "바뀔 때"만
+  // 다시 입혔지, mapInstance가 막 준비된 시점에 "지금 값 기준으로 한 번 확인"을 안 했다.
+  // 그래서 처음 뜰 때만 어긋난 채로 남았다 — mapInstance가 생기자마자 한 번 확인해서 고친다.
   useEffect(() => {
     if (!mapInstance) return
     const reapply = () => applyPatchesToMap(mapInstance, readMapStyleTokens())
+    reapply()
     const mql = window.matchMedia('(prefers-color-scheme: dark)')
     mql.addEventListener('change', reapply)
     const observer = new MutationObserver(reapply)

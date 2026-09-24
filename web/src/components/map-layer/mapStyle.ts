@@ -115,6 +115,13 @@ const PATCHES: LayerPatch[] = [
     paint: (t) => ({ 'fill-color': t.aeroway }),
   },
   {
+    // 검증 중 재현: fill만 고치면 활주로·유도로의 line 층(원본 스타일은 흰 선으로 그림)이
+    // 그대로 남아 공항 위에 굵은 흰 막대로 보인다(김포·서울공항). area와 같은 aeroway 색으로
+    // 맞추고, 원본보다 가늘게(1px) 그려 막대처럼 도드라지지 않게 한다.
+    match: (l) => l.type === 'line' && l['source-layer'] === 'aeroway',
+    paint: (t) => ({ 'line-color': t.aeroway, 'line-width': 1 }),
+  },
+  {
     // 건물은 fill만(테두리를 채움색과 같게 만들어 line-opacity 0과 같은 효과), 줌 16 이상에서만.
     match: (l) => l.id === 'building' || l['source-layer'] === 'building',
     paint: (t) => ({ 'fill-color': t.building, 'fill-outline-color': t.building }),

@@ -7,9 +7,9 @@
 // (예: bottom-[calc(var(--space-float-inset)+64px)])다. 이 두 가지를 이 스크립트가 잡는다.
 //
 // 대상: check-tokens.mjs와 같은 범위(src/components/**, src/screens/**의 .tsx/.ts), .stories.tsx 제외.
-// scripts/checks/js-literal-exceptions.json에 적은 "파일:줄" 문자열은 건너뛴다(정말 상수인 값,
-// 예: 애니메이션 라이브러리 자체 기본값을 그대로 문서화하려고 남긴 숫자 등 — 새로 추가할 땐 이유를
-// 옆에 주석으로 남긴다).
+// 정말 상수인 값(디자인 duration이 아니라 폴링 주기 같은 것)은 그 줄 끝이나 바로 위 줄에
+// `js-literals-ignore: <이유>` 주석을 남기면 건너뛴다 — 파일 줄 번호로 적는 예외 목록은 위쪽
+// 코드가 조금만 바뀌어도 줄이 밀려 엉뚱한 곳을 가리키게 되므로(실제 겪은 문제) 쓰지 않는다.
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -46,14 +46,11 @@ function lineOf(text, index) {
   return text.slice(0, index).split('\n').length
 }
 
-async function loadExceptions() {
-  try {
-    const raw = await readFile(path.join(__dirname, 'js-literal-exceptions.json'), 'utf8')
-    const json = JSON.parse(raw)
-    return new Set(json.exceptions ?? [])
-  } catch {
-    return new Set()
-  }
+/** 줄 번호 대신 코드 자체에 적은 마커로 찾는다 — 파일이 편집돼도 안 어긋난다. */
+function isIgnoredByComment(lines, lineNumber) {
+  const thisLine = lines[lineNumber - 1] ?? ''
+  const prevLine = lines[lineNumber - 2] ?? ''
+  return /js-literals-ignore/.test(thisLine) || /js-literals-ignore/.test(prevLine)
 }
 
 function findDurationLiterals(text) {
@@ -93,7 +90,6 @@ function findMixedCalcBrackets(text) {
 }
 
 async function main() {
-  const exceptions = await loadExceptions()
   let files = []
   for (const rel of SCAN_ROOTS) files = files.concat(await walk(path.join(WEB_ROOT, rel)))
 
@@ -104,12 +100,13 @@ async function main() {
     if (rel.endsWith('.stories.tsx')) continue
 
     const text = await readFile(abs, 'utf8')
+    const lines = text.split('\n')
     const findings = [...findDurationLiterals(text), ...findMixedCalcBrackets(text)]
 
     for (const f of findings) {
       const line = lineOf(text, f.index)
-      if (exceptions.has(`${rel}:${line}`)) {
-        console.log(`[check:js-literals] 건너뜀(예외 목록): ${rel}:${line}`)
+      if (isIgnoredByComment(lines, line)) {
+        console.log(`[check:js-literals] 건너뜀(js-literals-ignore 주석): ${rel}:${line}`)
         continue
       }
       console.error(`  실패 ${rel}:${line}  ${f.kind}  →  ${f.snippet}`)

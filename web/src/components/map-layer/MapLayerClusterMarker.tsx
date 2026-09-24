@@ -29,21 +29,22 @@ export function MapLayerClusterMarker({ lat, lng, count, stale = false, onOpen }
         style={{ minWidth: 'var(--size-hit-min)', minHeight: 'var(--size-hit-min)' }}
         aria-label={`같은 자리에 ${count}곳 · 눌러서 펼치기`}
       >
-        <span
-          className="relative grid place-items-center"
-          style={{ width: 'var(--size-marker-cluster-size)', height: 'var(--size-marker-cluster-size)', opacity: stale ? 0.45 : undefined }}
-        >
-          {/* 겹친 동전처럼 뒤로 두 장 더 있는 느낌 — 실제 값이 아니라 장식이라 Tailwind 스케일만 쓴다. */}
+        {/* 검증 지적(2026-09-25) 7번 — 번호만 있는 원(장소 마커, MapLayerPlaceMarker)과 모양이
+            같아 "N번 장소"로 잘못 읽혔다. 장소 마커는 항상 동그라미 하나뿐이니, 묶음은 아예
+            다른 모양(가로로 긴 알약 + "N곳" 글자)과 다른 채움(검정/흰색 반전, 카테고리색 없음)으로
+            바꿔 한눈에 "묶음"임을 알 수 있게 한다. 뒤에 살짝 보이는 알약 한 장으로 "여러 개
+            겹쳐 있다"는 느낌만 남긴다. */}
+        <span className="relative inline-grid place-items-center" style={{ opacity: stale ? 0.45 : undefined }}>
           <span
             aria-hidden
-            className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-full border border-[var(--color-separator)] bg-[var(--color-background-tertiary)] opacity-60"
+            className="absolute inset-0 translate-x-1 translate-y-1 rounded-full border-2 opacity-70"
+            style={{ borderColor: 'var(--color-label-primary)', backgroundColor: 'var(--color-background-tertiary)' }}
           />
           <span
-            aria-hidden
-            className="absolute inset-0 translate-x-0.5 translate-y-0.5 rounded-full border border-[var(--color-separator)] bg-[var(--color-background-tertiary)] opacity-80"
-          />
-          <span className="relative grid h-full w-full place-items-center rounded-full border-2 border-[var(--color-label-primary)] bg-[var(--color-background-tertiary)] text-xs font-bold text-[var(--color-label-primary)] shadow-[var(--shadow-elevation2)]">
-            {count}
+            className="relative whitespace-nowrap rounded-full border-2 px-2.5 py-1 text-caption1 font-bold shadow-[var(--shadow-elevation2)]"
+            style={{ borderColor: 'var(--color-label-primary)', backgroundColor: 'var(--color-label-primary)', color: 'var(--color-background-tertiary)' }}
+          >
+            {count}곳
           </span>
         </span>
       </button>

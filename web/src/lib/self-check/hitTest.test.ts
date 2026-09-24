@@ -92,4 +92,22 @@ describe('runHitTestCheck', () => {
     expect(runHitTestCheck({ root: carousel })).toEqual([])
     expect(spy).not.toHaveBeenCalled()
   })
+
+  // 수정 발주 3단계 검증에서 재현: 좁은 화면에서 시트가 열리면 카드 뭉치를 max-md:invisible로
+  // 잠깐 숨기는데(visibility:hidden), elementFromPoint가 그 버튼을 못 찾는 걸 "가려짐" 실패로
+  // 잘못 잡아 시트를 열 때마다 알림이 떴다. 의도적으로 숨은 요소는 검사하지 않는다.
+  it('visibility:hidden으로 일부러 숨긴 요소는 실패로 잡지 않는다', () => {
+    document.body.innerHTML = `<div id="deck"><button aria-label="찜하기">♥</button></div>`
+    const deck = document.querySelector('#deck') as HTMLElement
+    const btn = document.querySelector('button')!
+    vi.spyOn(deck, 'getBoundingClientRect').mockReturnValue(fakeRect(0, 0, 300, 100))
+    vi.spyOn(btn, 'getBoundingClientRect').mockReturnValue(fakeRect(10, 10, 40, 40))
+    vi.spyOn(window, 'getComputedStyle').mockImplementation(
+      (el) => ({ visibility: el === deck ? 'hidden' : 'visible', display: 'block', opacity: '1', overflowX: 'visible', overflowY: 'visible' }) as CSSStyleDeclaration,
+    )
+    const spy = vi.spyOn(document, 'elementFromPoint')
+
+    expect(runHitTestCheck()).toEqual([])
+    expect(spy).not.toHaveBeenCalled()
+  })
 })

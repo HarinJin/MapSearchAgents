@@ -38,6 +38,24 @@ function isClippedByScrollableAncestor(el: HTMLElement, cx: number, cy: number):
   return false
 }
 
+/**
+ * 지금은 일부러 안 보이게 해 둔 요소(좁은 화면에서 시트가 열리면 카드 뭉치를
+ * visibility:hidden으로 잠깐 숨기는 경우 등)는 실패가 아니다 — elementFromPoint는
+ * visibility:hidden·aria-hidden 요소를 원래 건너뛰므로, "가려짐"이 아니라 "이 요소가
+ * 지금은 의도적으로 숨어 있다"는 뜻이다(검증 지적 2026-09-25 6번 — 시트 열림 상태에서
+ * 진짜 문제처럼 알림이 떴다).
+ */
+function isIntentionallyHidden(el: HTMLElement): boolean {
+  let node: HTMLElement | null = el
+  while (node) {
+    const style = getComputedStyle(node)
+    if (style.visibility === 'hidden' || style.display === 'none' || parseFloat(style.opacity) === 0) return true
+    if (node.getAttribute('aria-hidden') === 'true') return true
+    node = node.parentElement
+  }
+  return false
+}
+
 export interface HitTestOptions {
   /** 검사 대상 선택자. 기본은 버튼·링크·role=button. */
   selector?: string
@@ -58,6 +76,7 @@ export function runHitTestCheck(options: HitTestOptions = {}): HitTestFailure[] 
   elements.forEach((el) => {
     const rect = el.getBoundingClientRect()
     if (rect.width === 0 || rect.height === 0) return
+    if (isIntentionallyHidden(el)) return
     const cx = rect.left + rect.width / 2
     const cy = rect.top + rect.height / 2
     if (cx < 0 || cy < 0 || cx > window.innerWidth || cy > window.innerHeight) return

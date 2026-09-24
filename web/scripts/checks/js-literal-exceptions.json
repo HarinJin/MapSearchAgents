@@ -1,8 +1,0 @@
-{
-  "exceptions": [
-    "web/src/screens/mapScreen.helpers.ts:148"
-  ],
-  "notes": {
-    "web/src/screens/mapScreen.helpers.ts:148": "useElapsedSeconds의 1초 폴링 틱(시계 갱신 주기) — 디자인 motion duration이 아니라 setInterval의 갱신 빈도라 tokens.ts의 움직임 길이 토큰과 맞지 않는다. 그대로 둔다."
-  }
-}

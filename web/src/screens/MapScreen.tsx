@@ -87,6 +87,7 @@ import {
   computeAgentBubble,
   computeChosenDeviation,
   computeMapPadding,
+  computeNarrowListMaxHeight,
   RENDERED_PLACE_FIELDS,
   toRouteSummaryDeviation,
   useBreakpoint,
@@ -272,6 +273,13 @@ export function MapScreen() {
     [breakpoint, listCollapsed, listRect, deckSlotRect, dockSlotRect],
   )
 
+  // 좁은 화면 시트 안 목록의 최대 높이(검증 지적 2026-09-25 1번) — dockSlotRect.height는
+  // 시트가 열렸는지와 무관하게 항상 같은 값이라(명령창 자기 크기), 순환 계산 없이 안전하다.
+  const narrowListMaxHeightPx = computeNarrowListMaxHeight(
+    typeof window === 'undefined' ? 800 : window.innerHeight,
+    dockSlotRect?.height ?? 0,
+  )
+
   // 맨 위 카드가 바뀌면 그 마커가 "카드 밖 보이는 영역"에 있는지 확인하고, 가려져 있을
   // 때만 easeTo로 옮긴다(이미 보이면 안 움직인다 — 수정 발주 2단계).
   useEffect(() => {
@@ -300,6 +308,60 @@ export function MapScreen() {
     if (place?.lat != null && place?.lng != null) setManualFocus({ lat: place.lat, lng: place.lng, zoom: 16 })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [results.chosen])
+
+  // 결과 전체 보기(fitBounds) 뒤 보정(수정 발주 3단계 5번) — 경로 전체를 같이 맞추다 보면
+  // (route-search처럼 경로가 길수록) 결과 마커 일부가 우연히 카드 뭉치 뒤에 남을 수 있다.
+  // fitBounds가 끝난 뒤 실제로 가려진 마커가 있으면 한 단계씩 줌아웃해서(같은 중심을 유지한
+  // 채) 다시 확인한다 — 처음엔 지도를 옆으로 미는(panBy) 방식도 시도했지만, 마커마다 가리는
+  // 방향이 달라 평균 벡터가 오히려 화면 밖으로 밀어내는 경우가 생겨(검증 중 실제로 재현:
+  // 좁은 화면에서 안 가려졌던 마커까지 화면 밖으로 나가 버림) 더 안전한 줌아웃으로 바꿨다.
+  // 같은 중심에서 줌만 줄이면 이미 보이던 것이 화면 밖으로 나가는 일은 없다. 최대 2단계,
+  // 그래도 남으면 포기한다(자가 점검에 기록).
+  useEffect(() => {
+    if (!mapInstance || !fitPoints || fitPoints.length === 0) return
+    let cancelled = false
+
+    const countOccluded = () => {
+      const container = mapInstance.getContainer()
+      const containerRect = container.getBoundingClientRect()
+      const markerEls = Array.from(container.querySelectorAll<HTMLElement>('.maplibregl-marker'))
+      let n = 0
+      for (const el of markerEls) {
+        const r = el.getBoundingClientRect()
+        const cx = r.left + r.width / 2
+        const cy = r.top + r.height / 2
+        if (cx < containerRect.left || cx > containerRect.right || cy < containerRect.top || cy > containerRect.bottom) continue
+        const hit = document.elementFromPoint(cx, cy)
+        if (!hit || el.contains(hit)) continue
+        if (hit.closest('[data-slot]')) n++
+      }
+      return n
+    }
+
+    const attempt = (round: number) => {
+      if (cancelled) return
+      const count = countOccluded()
+      if (count === 0) return // 다 보인다 — 끝
+      if (round > 4) {
+        void runSelfCheckReport({
+          turnId: turn.turnId ?? 'no-turn',
+          page: window.location.pathname,
+          checks: [],
+          errors: [`결과 전체 보기 뒤에도 마커 ${count}개가 가려진 채로 남았어요(경로가 길어 카드 뒤로 겹침)`],
+          devMode: import.meta.env.DEV,
+        })
+        return
+      }
+      mapInstance.zoomOut({ duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) })
+      window.setTimeout(() => attempt(round + 1), readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) + 200)
+    }
+
+    const timer = window.setTimeout(() => attempt(1), readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) + 300)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [mapInstance, fitPoints, turn.turnId])
 
   // ---------------------------------------------------------------------
   // 알림
@@ -897,7 +959,13 @@ export function MapScreen() {
         ref={listPanelRef}
         data-slot="list"
         className="pointer-events-auto h-full"
-        style={{ opacity: isStaleResults ? 0.55 : 1, transition: 'opacity 0.2s ease' }}
+        style={{
+          opacity: isStaleResults ? 0.55 : 1,
+          transition: 'opacity 0.2s ease',
+          ...(isNarrow
+            ? { maxHeight: `calc(${narrowListMaxHeightPx}px - env(safe-area-inset-bottom))`, overflowY: 'auto' as const }
+            : {}),
+        }}
       >
         <ResultsListPanel
           totalCount={displayResponse?.places.length ?? 0}
@@ -923,6 +991,9 @@ export function MapScreen() {
               />
             ) : undefined
           }
+          // 좁은 화면: 바깥(data-slot="list") max-height에 꽉 채워, 안의 ScrollArea(머리줄
+          // 고정 + 줄만 스크롤)가 넓은/중간 화면과 같은 방식으로 동작하게 한다.
+          className={isNarrow ? 'h-full' : undefined}
         />
       </div>
     )

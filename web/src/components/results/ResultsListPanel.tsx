@@ -4,6 +4,7 @@
 
 import { ScrollArea } from '@/components/foundation/scroll-area'
 import { Button } from '@/components/foundation/button'
+import { HIT_AREA_BEFORE } from '@/components/foundation/hit-area'
 import { ResultsSortToggle } from './ResultsSortToggle'
 import { ResultsLikeZone, type ResultsLikeZonePlace } from './ResultsLikeZone'
 import { ResultsListRow, type ResultsListRowStatus } from './ResultsListRow'
@@ -68,7 +69,7 @@ export function ResultsListPanel({
         <div className="flex items-center gap-2">
           <b className="shrink-0 whitespace-nowrap text-body text-label-primary">결과 {totalCount}곳</b>
           {!collapsed ? <ResultsSortToggle value={sort} onChange={onSortChange} showRating={showRatingSort} /> : null}
-          <Button variant="link" size="sm" className="ml-auto shrink-0" onClick={onToggleCollapse}>
+          <Button variant="link" size="sm" className={cn('relative ml-auto shrink-0', HIT_AREA_BEFORE)} onClick={onToggleCollapse}>
             {collapsed ? '펼치기' : '접기'}
           </Button>
         </div>

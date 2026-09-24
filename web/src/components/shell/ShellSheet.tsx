@@ -62,7 +62,10 @@ export function ShellSheet({ dock, list, open, hasResults, listCollapsed, classN
             listCollapsed && 'md:row-span-1',
           )}
         >
-          <div className="max-h-[46vh] min-h-0 md:h-full md:max-h-none">{list}</div>
+          {/* 검증 지적(2026-09-25) 1번 — 고정 46vh 대신 MapScreen이 명령창 실측 높이로 계산한
+              max-height를 list 콘텐츠 자신(data-slot="list")이 이미 들고 있다. 여기서 또
+              고정값을 씌우면 둘 중 작은 쪽이 이겨 계산이 무력화되니 이 칸은 그냥 통과시킨다. */}
+          <div className="min-h-0 md:h-full">{list}</div>
         </div>
       )}
     </div>

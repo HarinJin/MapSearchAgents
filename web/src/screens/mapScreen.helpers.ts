@@ -140,11 +140,26 @@ export function computeMapPadding(input: MapPaddingInput): MapPaddingResult {
   return { top: 72, right: controlsWidth + 24, bottom: bottom + 16, left: left + 16 }
 }
 
+/**
+ * 좁은 화면 시트 안 목록의 최대 높이(px) — 명령창 아래 남은 높이로 가두고 안에서 스크롤
+ * (검증 지적 2026-09-25 1번 — 예전엔 CSS grid의 1fr이 auto-height 부모 안에서는 "내용만큼
+ * 자란다"는 뜻이라 실제로는 안 가둬져서 목록이 화면(844) 밖까지(y 446~1329) 늘어났다).
+ *
+ * dockHeight는 명령창(SearchDock) 자체의 실측 높이 — 시트가 열렸는지와 무관하게 항상 같다
+ * (열림 여부에 따라 바뀌는 건 명령창의 화면상 "위치"이지 "높이"가 아니다). topReserve는
+ * 위쪽 이해줄+안전영역이 쓰는 몫으로, computeMapPadding의 narrow top(72)과 같은 값을 쓴다 —
+ * 둘 다 "위쪽 떠 있는 것들이 차지하는 몫"이라는 같은 근거이기 때문이다.
+ */
+export function computeNarrowListMaxHeight(viewportHeight: number, dockHeight: number, topReserve = 72, bottomMargin = 10): number {
+  return Math.max(80, viewportHeight - topReserve - bottomMargin - dockHeight)
+}
+
 /** 경과 시간(초). startedAtMs가 null이면 0 — GuideProgress의 "N초 경과"에 쓴다. */
 export function useElapsedSeconds(startedAtMs: number | null): number {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     if (!startedAtMs) return
+    // js-literals-ignore: 1초 폴링 틱(시계 갱신 주기) — 디자인 motion duration이 아니다.
     const id = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(id)
   }, [startedAtMs])

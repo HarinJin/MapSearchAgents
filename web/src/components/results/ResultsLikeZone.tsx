@@ -6,6 +6,7 @@
 import * as React from 'react'
 import { ChevronDown, ChevronUp, Heart } from 'lucide-react'
 import { Button } from '@/components/foundation/button'
+import { HIT_AREA_BEFORE } from '@/components/foundation/hit-area'
 import { cn } from '@/lib/utils'
 import { tokens } from '@/tokens/tokens'
 
@@ -50,7 +51,7 @@ export function ResultsLikeZone({ places, onChoose, className }: ResultsLikeZone
         type="button"
         onClick={() => setExpanded((v) => !v)}
         disabled={places.length === 0}
-        className="flex items-center gap-2 text-left disabled:cursor-default"
+        className={cn('relative flex items-center gap-2 text-left disabled:cursor-default', HIT_AREA_BEFORE)}
       >
         <Heart className="size-4 shrink-0 text-label-primary" aria-hidden="true" fill={places.length > 0 ? 'currentColor' : 'none'} />
         <span className="shrink-0 whitespace-nowrap text-footnote font-semibold text-label-primary">찜 {places.length}</span>

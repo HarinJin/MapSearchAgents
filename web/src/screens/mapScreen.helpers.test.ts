@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { computeMapPadding } from './mapScreen.helpers'
+import { computeMapPadding, computeNarrowListMaxHeight } from './mapScreen.helpers'
 
 const VIEWPORT_HEIGHT = 900
 
@@ -64,5 +64,18 @@ describe('computeMapPadding — 좁은 화면', () => {
     expect(padding.bottom).toBe(VIEWPORT_HEIGHT - 500 + 12)
     expect(padding.left).toBe(16)
     expect(padding.right).toBe(16)
+  })
+})
+
+describe('computeNarrowListMaxHeight — 좁은 화면 시트 안 목록 높이', () => {
+  it('명령창이 커지면(추천 카드 줄 등) 목록 몫이 그만큼 줄어든다', () => {
+    const short = computeNarrowListMaxHeight(844, 200)
+    const tall = computeNarrowListMaxHeight(844, 320)
+    expect(short).toBe(844 - 72 - 10 - 200)
+    expect(tall).toBe(short - 120)
+  })
+
+  it('화면 밖까지(음수) 계산되지 않도록 최소값(80)으로 가둔다', () => {
+    expect(computeNarrowListMaxHeight(600, 900)).toBe(80)
   })
 })

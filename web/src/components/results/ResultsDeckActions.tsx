@@ -38,7 +38,10 @@ export function ResultsDeckActions({ remaining, likedCount, onPass, onLike, onOp
         <X className="size-5" aria-hidden="true" />
       </button>
 
-      <span className="min-w-14 text-center text-footnote text-label-secondary">{remaining > 0 ? `남은 ${remaining}` : '끝'}</span>
+      {/* 검증 지적(2026-09-25) 10번 — 유리 알약이 지도 위에 뜨는데(배경이 지도 픽셀마다
+          달라짐) label-secondary(회색)는 밝은 지도 구간에서 대비가 흔들릴 수 있다. 상태를
+          알려주는 핵심 글자라 label-primary로 올려 여유를 둔다. */}
+      <span className="min-w-14 text-center text-footnote text-label-primary">{remaining > 0 ? `남은 ${remaining}` : '끝'}</span>
 
       <button
         type="button"

@@ -39,7 +39,11 @@ export function ResultsSortToggle({ value, onChange, showRating = true, classNam
             aria-checked={active}
             onClick={() => onChange(option.key)}
             className={cn(
-              'relative shrink-0 whitespace-nowrap rounded-chip px-2.5 py-1 text-caption1 transition-colors before:absolute before:-inset-1.5 before:content-[""]',
+              // 44px 미만(검증 지적 2026-09-25 8번) — 옆 옵션과 맞닿아 있어 HIT_AREA_BEFORE(정사각
+              // 44px, 가운데 정렬)를 그대로 쓰면 옆 세그먼트 위까지 눌림 영역이 겹친다. 세로로만
+              // 넓혀 위아래는 44px를 채우되 좌우는 버튼 자기 폭 그대로 둔다.
+              'relative shrink-0 whitespace-nowrap rounded-chip px-2.5 py-1 text-caption1 transition-colors',
+              "before:absolute before:inset-x-0 before:-top-3 before:-bottom-3 before:content-['']",
               active ? 'bg-background-tertiary text-label-primary shadow-elevation1' : 'text-label-secondary',
             )}
           >
