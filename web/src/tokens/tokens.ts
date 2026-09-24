@@ -101,13 +101,42 @@ export const color = {
 
   // 카테고리 색. app/public/app.css의 --cat-* 값을 그대로 계승(파생 = 새로 정하지 않고 기존 값 이어받음).
   // 다크 값은 app.css에 없어서 명도를 올려 새로 판단(파생).
+  // 채움(마커·아이콘 배경)은 이 값 그대로 쓴다. 글자(배지 라벨 등)로 쓸 때는 아래 *Text 값을 쓴다
+  // (검수 결과 AA 미달 — 하린 확인 필요 목록 참조).
   category: {
-    restaurant: { value: '#EF4444', dark: '#F87171', source: '파생', note: '음식점(FD6). app.css --cat-fd6 계승, 다크는 명도 상향' },
-    cafe: { value: '#10B981', dark: '#34D399', source: '파생', note: '카페(CE7). app.css --cat-ce7 계승' },
-    attraction: { value: '#0EA5E9', dark: '#38BDF8', source: '파생', note: '관광명소(AT4). app.css --cat-at4 계승' },
-    culture: { value: '#8B5CF6', dark: '#A78BFA', source: '파생', note: '문화시설(CT1). app.css --cat-ct1 계승' },
-    lodging: { value: '#F59E0B', dark: '#FBBF24', source: '파생', note: '숙박(AD5). app.css --cat-ad5 계승' },
-    default: { value: '#94A3B8', dark: '#CBD5E1', source: '파생', note: '기타/미분류. app.css --cat-default 계승' },
+    restaurant: { value: '#EF4444', dark: '#F87171', source: '파생', note: '음식점(FD6). app.css --cat-fd6 계승, 다크는 명도 상향. 채움 전용(글자로 쓰지 않는다)' },
+    cafe: { value: '#10B981', dark: '#34D399', source: '파생', note: '카페(CE7). app.css --cat-ce7 계승. 채움 전용' },
+    attraction: { value: '#0EA5E9', dark: '#38BDF8', source: '파생', note: '관광명소(AT4). app.css --cat-at4 계승. 채움 전용' },
+    culture: { value: '#8B5CF6', dark: '#A78BFA', source: '파생', note: '문화시설(CT1). app.css --cat-ct1 계승. 채움 전용' },
+    lodging: { value: '#F59E0B', dark: '#FBBF24', source: '파생', note: '숙박(AD5). app.css --cat-ad5 계승. 채움 전용' },
+    default: { value: '#94A3B8', dark: '#CBD5E1', source: '파생', note: '기타/미분류. app.css --cat-default 계승. 채움 전용' },
+    // 글자용(카테고리 라벨 텍스트) — 흰/검정 배경 기준 WCAG AA(4.5:1) 이상으로 어둡게/밝게 새로 판단(파생).
+    // 위 채움색을 글자로 쓰면 흰 배경에서 2.15~3.76:1로 미달한다(검수 지적, 2026-09-25).
+    restaurantText: { value: '#C81E1E', dark: '#F87171', source: '파생', note: '카테고리 글자색(음식점). 흰 배경 5.74:1(WCAG 공식 계산). 다크는 채움과 동일(검정 배경 7.59:1로 이미 충분)' },
+    cafeText: { value: '#047857', dark: '#34D399', source: '파생', note: '카테고리 글자색(카페). 흰 배경 5.48:1. 다크는 채움과 동일(검정 배경 10.92:1)' },
+    attractionText: { value: '#0369A1', dark: '#38BDF8', source: '파생', note: '카테고리 글자색(관광명소). 흰 배경 5.93:1. 다크는 채움과 동일(검정 배경 9.80:1)' },
+    cultureText: { value: '#7C3AED', dark: '#A78BFA', source: '파생', note: '카테고리 글자색(문화시설). 흰 배경 5.70:1. 다크는 채움과 동일(검정 배경 7.72:1)' },
+    lodgingText: { value: '#A15C07', dark: '#FBBF24', source: '파생', note: '카테고리 글자색(숙박). 흰 배경 5.19:1. 다크는 채움과 동일(검정 배경 12.58:1)' },
+    defaultText: { value: '#475569', dark: '#CBD5E1', source: '파생', note: '카테고리 글자색(기타). 흰 배경 7.58:1. 다크는 채움과 동일(검정 배경 14.14:1)' },
+  },
+
+  // 글자로 쓸 때만 쓰는 강조·보조 색(검수 지적, 2026-09-25 — WCAG AA 4.5:1 미달 수정).
+  // 채움(버튼 배경 등)은 HIG 원래 값(system.blue, label.secondary)을 그대로 쓴다. 이 값은
+  // 유리판 위의 실제 글자(링크·캡션·보조 설명)에만 쓴다. 계산은 WCAG relative luminance 공식,
+  // 배경은 라이트 흰(#FFFFFF)·다크 검정(#000000) 기준(파생, 여유 있게 4.5 이상 확보).
+  text: {
+    link: {
+      value: '#0066CC',
+      dark: '#409CFF',
+      source: '파생',
+      note: '텍스트 강조색(버튼 variant="text"·링크). system.blue(#007AFF)는 흰 배경 4.02:1로 글자로 쓰기엔 부족해 어둡게 조정. 흰 배경 5.57:1, 검정 배경 7.42:1',
+    },
+    secondary: {
+      value: '#636366',
+      dark: '#AEAEB2',
+      source: '파생',
+      note: 'label.secondary(rgba(60,60,67,.6))는 흰 배경 3.44:1로 AA 미달이라, 실제 글자(캡션·보조 설명)에는 불투명한 이 값을 쓴다. 흰 배경 5.99:1, 검정 배경 9.50:1',
+    },
   },
 
   // 조건 배지 4상태. 라이트는 app.css .condition-badge 규칙 계승(파생). 다크는 app.css에 없어 새로 설계(파생).
@@ -139,13 +168,37 @@ export const color = {
   },
 
   // 지도 스타일 색(OpenFreeMap positron을 애플 지도처럼 차분하게 덮어쓸 때 쓸 값). 전부 새로 판단(파생) — 판단 필요 목록 참조.
+  // 2026-09-25 검수 반려 반영: 라이트 땅색이 세피아(#F2EFE9)로 보인다는 지적 → 중립 회색으로,
+  // 큰길은 라이트=흰색/다크=짙은 회색으로, 공항 활주로 색(aeroway) 신설.
   mapStyle: {
     water: { value: '#AAD3DF', dark: '#0E1E2B', source: '파생', note: '물(강·바다). 애플 지도 느낌으로 차분하게 새로 판단' },
     park: { value: '#C8E6C0', dark: '#16241A', source: '파생', note: '공원·녹지' },
-    land: { value: '#F2EFE9', dark: '#17181A', source: '파생', note: '땅(기본 지면)' },
+    land: {
+      value: '#F2F2F7',
+      dark: '#17181A',
+      source: '파생',
+      note: '땅(기본 지면). 검수 반려로 세피아(#F2EFE9)에서 중립 회색으로 변경(color.background.secondary와 같은 계열 판단)',
+    },
     road: { value: '#FFFFFF', dark: '#2C2E33', source: '파생', note: '일반 도로' },
-    roadMajor: { value: '#E4DCC8', dark: '#2E2B22', source: '파생', note: '큰길(간선도로). 애플 지도의 주황보다 차분하게 낮춤' },
-    building: { value: '#E3E0D8', dark: '#1F2023', source: '파생', note: '건물' },
+    roadMajor: {
+      value: '#FFFFFF',
+      dark: '#3A3A3C',
+      source: '파생',
+      note: '큰길(간선도로) 안쪽 선. 검수 지시대로 라이트=흰색, 다크=#3a3a3c급으로 변경(이전 값 #E4DCC8/#2E2B22는 반려)',
+    },
+    roadMajorCasing: {
+      value: 'rgba(60, 60, 67, 0.29)',
+      dark: 'rgba(84, 84, 88, 0.6)',
+      source: '파생',
+      note: '큰길 테두리(casing). color.separator 값을 그대로 옮김(검수 지시 "테두리는 separator 계열")',
+    },
+    building: { value: '#E3E0D8', dark: '#1F2023', source: '파생', note: '건물(fill만, 테두리 없음, 줌 16 이상에서만 — MapStage.tsx 참조)' },
+    aeroway: {
+      value: '#E8E8ED',
+      dark: '#161719',
+      source: '파생',
+      note: '공항 활주로. 검수 지시대로 땅(mapStyle.land)보다 약 4% 어둡게 계산(라이트 F2F2F7→E8E8ED, 다크 17181A→161719)',
+    },
     label: { value: '#3C3C43', dark: '#EBEBF5', source: '파생', note: '지도 라벨 글자. color.label.secondary와 톤 맞춤' },
     labelHalo: { value: '#FFFFFF', dark: '#000000', source: '파생', note: '지도 라벨 테두리(가독성용 halo)' },
   },
@@ -429,6 +482,20 @@ export const character = {
     value: '#1C1C1E',
     source: '파생',
     note: '눈(SVG) 채움색. eye-rig.js 원본의 고정값 #141414를 계승하되 색.label.primary 라이트값과 맞춤. 다크 모드에서도 뒤집히지 않아야 흰 머리 그림 위에서 보인다(2026-09-25 AgentCharacter 스토리 확인 중 발견)',
+  },
+  // web/public/agents/*.png 머리 그림 안의 실제 그린 부분(투명 여백 제외, 알파>50% 기준)이
+  // 캐릭터 박스 대비 64~78%뿐이라 "132 틀에 머리가 85px로 보인다"는 검수 지적이 나왔다.
+  // 원본 PNG는 자르지 않고(web/assets-src 보존, 연결공 cast.ts도 안 건드림) AgentCharacter가
+  // 이 배율만큼 이미지를 확대해서 보여준다(transform-origin 중심이라 눈 SVG도 같이 확대돼
+  // 얼굴 자리 값을 다시 계산할 필요가 없다 — AgentCharacter.tsx 주석 참조).
+  // 측정(2026-09-25): 알파 임계값 128로 자른 실제 그림 최대 변(가로/세로 중 큰 쪽) 비율 →
+  // 통역사 69.1% · 검수원 66.6%(가장 작아 보임, 20% 작다는 지적과 일치) · 조언가 78.5%(가장 큼) ·
+  // 기록원 74.6%. 목표 90%가 되도록 배율 = 90/실측%.
+  headScale: {
+    interpreter: { value: 1.3, source: '파생', note: '90/69.1 = 1.302, 소수 둘째 자리 반올림' },
+    inspector: { value: 1.35, source: '파생', note: '90/66.6 = 1.351 — 네 캐릭터 중 배율이 가장 큼(가장 작아 보이던 문제 보정)' },
+    advisor: { value: 1.15, source: '파생', note: '90/78.5 = 1.146' },
+    recorder: { value: 1.2, source: '파생', note: '90/74.6 = 1.206' },
   },
 } satisfies Record<string, TokenNode>
 

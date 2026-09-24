@@ -117,6 +117,10 @@
   --character-expression-transition-ms: 330ms;
   --character-expression-blink-ms: 130ms;
   --character-eye-color: #1C1C1E;
+  --character-head-scale-interpreter: 1.3;
+  --character-head-scale-inspector: 1.35;
+  --character-head-scale-advisor: 1.15;
+  --character-head-scale-recorder: 1.2;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -228,6 +232,14 @@
   --color-category-culture: #8B5CF6;
   --color-category-lodging: #F59E0B;
   --color-category-default: #94A3B8;
+  --color-category-restaurant-text: #C81E1E;
+  --color-category-cafe-text: #047857;
+  --color-category-attraction-text: #0369A1;
+  --color-category-culture-text: #7C3AED;
+  --color-category-lodging-text: #A15C07;
+  --color-category-default-text: #475569;
+  --color-text-link: #0066CC;
+  --color-text-secondary: #636366;
   --color-condition-met-bg: #ECFDF5;
   --color-condition-met-text: #047857;
   --color-condition-met-border: #A7F3D0;
@@ -246,10 +258,12 @@
   --color-condition-unmet-dot: #EF4444;
   --color-map-style-water: #AAD3DF;
   --color-map-style-park: #C8E6C0;
-  --color-map-style-land: #F2EFE9;
+  --color-map-style-land: #F2F2F7;
   --color-map-style-road: #FFFFFF;
-  --color-map-style-road-major: #E4DCC8;
+  --color-map-style-road-major: #FFFFFF;
+  --color-map-style-road-major-casing: rgba(60, 60, 67, 0.29);
   --color-map-style-building: #E3E0D8;
+  --color-map-style-aeroway: #E8E8ED;
   --color-map-style-label: #3C3C43;
   --color-map-style-label-halo: #FFFFFF;
   --radius-chip: 999px;
@@ -362,6 +376,14 @@
   --color-category-culture: #A78BFA;
   --color-category-lodging: #FBBF24;
   --color-category-default: #CBD5E1;
+  --color-category-restaurant-text: #F87171;
+  --color-category-cafe-text: #34D399;
+  --color-category-attraction-text: #38BDF8;
+  --color-category-culture-text: #A78BFA;
+  --color-category-lodging-text: #FBBF24;
+  --color-category-default-text: #CBD5E1;
+  --color-text-link: #409CFF;
+  --color-text-secondary: #AEAEB2;
   --color-condition-met-bg: rgba(16, 185, 129, 0.16);
   --color-condition-met-text: #34D399;
   --color-condition-met-border: rgba(16, 185, 129, 0.4);
@@ -382,8 +404,10 @@
   --color-map-style-park: #16241A;
   --color-map-style-land: #17181A;
   --color-map-style-road: #2C2E33;
-  --color-map-style-road-major: #2E2B22;
+  --color-map-style-road-major: #3A3A3C;
+  --color-map-style-road-major-casing: rgba(84, 84, 88, 0.6);
   --color-map-style-building: #1F2023;
+  --color-map-style-aeroway: #161719;
   --color-map-style-label: #EBEBF5;
   --color-map-style-label-halo: #000000;
   --shadow-elevation1: 0 1px 2px rgba(0, 0, 0, 0.5), 0 1px 1px rgba(0, 0, 0, 0.3);
@@ -424,6 +448,14 @@
   --color-category-culture: #A78BFA;
   --color-category-lodging: #FBBF24;
   --color-category-default: #CBD5E1;
+  --color-category-restaurant-text: #F87171;
+  --color-category-cafe-text: #34D399;
+  --color-category-attraction-text: #38BDF8;
+  --color-category-culture-text: #A78BFA;
+  --color-category-lodging-text: #FBBF24;
+  --color-category-default-text: #CBD5E1;
+  --color-text-link: #409CFF;
+  --color-text-secondary: #AEAEB2;
   --color-condition-met-bg: rgba(16, 185, 129, 0.16);
   --color-condition-met-text: #34D399;
   --color-condition-met-border: rgba(16, 185, 129, 0.4);
@@ -444,8 +476,10 @@
   --color-map-style-park: #16241A;
   --color-map-style-land: #17181A;
   --color-map-style-road: #2C2E33;
-  --color-map-style-road-major: #2E2B22;
+  --color-map-style-road-major: #3A3A3C;
+  --color-map-style-road-major-casing: rgba(84, 84, 88, 0.6);
   --color-map-style-building: #1F2023;
+  --color-map-style-aeroway: #161719;
   --color-map-style-label: #EBEBF5;
   --color-map-style-label-halo: #000000;
   --shadow-elevation1: 0 1px 2px rgba(0, 0, 0, 0.5), 0 1px 1px rgba(0, 0, 0, 0.3);

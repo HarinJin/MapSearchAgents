@@ -18,7 +18,7 @@ const badgeVariants = cva(
         outline:
           "border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         ghost: "[a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 [a&]:hover:underline",
+        link: "text-text-link underline-offset-4 [a&]:hover:underline",
         /** 지도 위 유리 칩(에코 칩·이해 줄 등). */
         glass:
           "border-[var(--material-regular-border)] bg-[var(--material-regular-background)] text-foreground backdrop-blur-[var(--material-regular-blur)]",

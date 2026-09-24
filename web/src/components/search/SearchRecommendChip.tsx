@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { Coins } from 'lucide-react'
 
 import type { Recommendation } from '@/lib/api/types'
 import { Button } from '@/components/foundation/button'
@@ -54,13 +55,9 @@ export function SearchRecommendChip({ recommendation, onSelect, className }: Sea
     >
       <div className="flex items-center gap-xs">
         <span className="text-sm">{recommendation.query}</span>
-        {isPaid && (
-          <span aria-label="유료" title="유료">
-            💰
-          </span>
-        )}
+        {isPaid && <Coins className="size-3.5" aria-label="유료" />}
       </div>
-      <span className="text-caption1 text-label-secondary">{recommendation.why}</span>
+      <span className="text-caption1 text-text-secondary">{recommendation.why}</span>
       <Badge variant="glass" className="text-caption2">
         {FEASIBILITY_LABEL[recommendation.feasibility]}
       </Badge>

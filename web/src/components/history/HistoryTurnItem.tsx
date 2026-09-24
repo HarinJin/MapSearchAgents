@@ -1,6 +1,7 @@
 import type { HistoryEntry } from '@/lib/history/types'
 import { formatRelativeTime } from '@/lib/format'
 import { Button } from '@/components/foundation/button'
+import { HIT_AREA_BEFORE } from '@/components/foundation/hit-area'
 import { cn } from '@/lib/utils'
 
 import { HistoryFavoriteToggle } from './HistoryFavoriteToggle'
@@ -35,39 +36,44 @@ export function HistoryTurnItem({ entry, onExpand, onToggleFavorite, onResend, n
         if (e.key === 'Enter' || e.key === ' ') onExpand(entry.id)
       }}
       className={cn(
-        'flex cursor-pointer items-start gap-s rounded-sm p-s text-left hover:bg-fill-tertiary',
+        // 검수 지적(2026-09-25) 6번 — flex라 오른쪽 칸(다시 보내기+별)이 패널 밖으로 잘렸다.
+        // grid-cols-[1fr_auto]로 오른쪽 칸을 자기 콘텐츠 폭만큼만 예약해 항상 안쪽에 들어오게 한다.
+        'grid w-full min-w-0 cursor-pointer grid-cols-[1fr_auto] items-start gap-s rounded-sm p-s text-left hover:bg-fill-tertiary',
         className,
       )}
     >
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-xs text-caption2 text-label-tertiary">
+      <div className="min-w-0">
+        <div className="flex items-center gap-xs text-caption2 text-text-secondary">
           <span>{KIND_LABEL[entry.kind]}</span>
           <span>·</span>
           <span>{formatRelativeTime(entry.timestamp, now)}</span>
         </div>
         <p className="truncate text-body">{entry.message}</p>
-        <div className="mt-xs flex items-center gap-s text-footnote text-label-secondary">
+        <div className="mt-xs flex items-center gap-s text-footnote text-text-secondary">
           {placesCount != null ? <span>결과 {placesCount}곳</span> : <span>결과 없음</span>}
           {entry.chosen && <span>· 결정함</span>}
           {entry.guideUrl && <span>· 가이드 있음</span>}
         </div>
       </div>
 
-      <Button
-        size="sm"
-        variant="text"
-        onClick={(e) => {
-          e.stopPropagation()
-          onResend(entry.message)
-        }}
-      >
-        다시 보내기
-      </Button>
+      <div className="flex min-w-0 items-center gap-xs">
+        <Button
+          size="sm"
+          variant="text"
+          className={cn('relative', HIT_AREA_BEFORE)}
+          onClick={(e) => {
+            e.stopPropagation()
+            onResend(entry.message)
+          }}
+        >
+          다시 보내기
+        </Button>
 
-      <HistoryFavoriteToggle
-        favorite={entry.favorite}
-        onToggle={() => onToggleFavorite(entry.id)}
-      />
+        <HistoryFavoriteToggle
+          favorite={entry.favorite}
+          onToggle={() => onToggleFavorite(entry.id)}
+        />
+      </div>
     </div>
   )
 }

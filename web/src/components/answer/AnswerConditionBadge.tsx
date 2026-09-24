@@ -30,7 +30,7 @@ export function AnswerConditionBadge({ status, label, note, className }: AnswerC
       <Badge variant={STATUS_VARIANT[status]}>
         <span aria-hidden>{STATUS_ICON[status]}</span> {label}
       </Badge>
-      {note && <p className="mt-xs text-caption1 text-label-secondary">{note}</p>}
+      {note && <p className="mt-xs text-caption1 text-text-secondary">{note}</p>}
     </div>
   )
 }

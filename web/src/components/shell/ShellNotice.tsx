@@ -2,6 +2,7 @@ import * as React from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { AlertTriangle, Info, XCircle } from 'lucide-react'
 
+import { HIT_AREA_BEFORE } from '@/components/foundation/hit-area'
 import { cn } from '@/lib/utils'
 import { motion as motionTokens } from '@/tokens/tokens'
 
@@ -74,7 +75,7 @@ function NoticeRow({ item, onDismiss }: { item: ShellNoticeItem; onDismiss: (id:
           type="button"
           aria-label="알림 닫기"
           onClick={() => onDismiss(item.id)}
-          className="shrink-0 text-label-tertiary hover:text-label-primary"
+          className={cn('relative shrink-0 text-label-tertiary hover:text-label-primary', HIT_AREA_BEFORE)}
         >
           ✕
         </button>

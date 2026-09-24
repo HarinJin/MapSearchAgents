@@ -24,7 +24,9 @@ export const OriginMissing: Story = {
   args: {
     clarify: clarifyUnderstood.clarify,
     onSelectGeolocation: (o) => alert(`geolocation 선택: ${o.label}`),
-    onSubmitInput: (text) => alert(`입력: ${text}`),
+    // 검수 지적(2026-09-25) 8번 — 카드는 더 이상 입력칸을 그리지 않는다. 명령창에 포커스 +
+    // placeholder를 바꾸는 일은 호출부(화면) 몫이라 스토리에서는 요청만 확인한다.
+    onRequestInput: (o) => alert(`명령창 포커스 요청: ${o.label} (placeholder: "동네 이름(예: 판교)")`),
   },
 }
 
@@ -38,7 +40,7 @@ export const DestinationMissing: Story = {
       options: [{ type: 'input', label: '도착지 이름 직접 입력' }],
     },
     onSelectGeolocation: () => {},
-    onSubmitInput: (text) => alert(`입력: ${text}`),
+    onRequestInput: (o) => alert(`명령창 포커스 요청: ${o.label}`),
   },
 }
 

@@ -1,5 +1,6 @@
 import type { PlanCondition, UnderstoodData } from '@/lib/api/types'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/foundation/popover'
+import { HIT_AREA_BEFORE } from '@/components/foundation/hit-area'
 import { ShellSkeleton } from '@/components/shell/ShellSkeleton'
 import { cn } from '@/lib/utils'
 
@@ -36,7 +37,7 @@ export function SearchUnderstoodPill({ understood, loading = false, className }:
           className,
         )}
       >
-        <span className="shrink-0 text-caption1 font-bold text-label-secondary">여쭤볼게요</span>
+        <span className="shrink-0 text-caption1 font-bold text-text-secondary">여쭤볼게요</span>
         <span className="min-w-0 truncate">{understood.clarify.question}</span>
       </div>
     )
@@ -52,11 +53,13 @@ export function SearchUnderstoodPill({ understood, loading = false, className }:
         <button
           type="button"
           className={cn(
-            'pointer-events-auto flex max-w-full items-center gap-s rounded-chip border border-[var(--material-regular-border)] bg-[var(--material-regular-background)] px-m py-s text-sm shadow-elevation1 backdrop-blur-[var(--material-regular-blur)] transition-colors hover:bg-[var(--material-thick-background)]',
+            // 검수 지적(2026-09-25) 9번 — 보이는 높이(38px 안팎)는 그대로, 눌림 영역만 44px로.
+            'relative pointer-events-auto flex max-w-full items-center gap-s rounded-chip border border-[var(--material-regular-border)] bg-[var(--material-regular-background)] px-m py-s text-sm shadow-elevation1 backdrop-blur-[var(--material-regular-blur)] transition-colors hover:bg-[var(--material-thick-background)]',
+            HIT_AREA_BEFORE,
             className,
           )}
         >
-          <span className="shrink-0 text-caption1 font-bold text-label-secondary">{label}</span>
+          <span className="shrink-0 text-caption1 font-bold text-text-secondary">{label}</span>
           <span className="min-w-0 truncate">{summaryOf(understood)}</span>
           {unknownCount > 0 && (
             <span className="shrink-0 rounded-chip bg-condition-unknown-bg px-s py-0.5 text-caption2 text-condition-unknown-text">
@@ -79,7 +82,7 @@ export function SearchUnderstoodPill({ understood, loading = false, className }:
               </span>
               <div className="min-w-0">
                 <div>{c.label}</div>
-                {c.reason && <div className="text-caption1 text-label-secondary">{c.reason}</div>}
+                {c.reason && <div className="text-caption1 text-text-secondary">{c.reason}</div>}
               </div>
             </li>
           ))}

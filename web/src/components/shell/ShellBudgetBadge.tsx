@@ -1,5 +1,6 @@
 import type { Budget } from '@/lib/api/types'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/foundation/tooltip'
+import { cn } from '@/lib/utils'
 
 import { ShellGlassPanel } from './ShellGlassPanel'
 
@@ -8,9 +9,15 @@ import { ShellGlassPanel } from './ShellGlassPanel'
 // (가짜 진행률·추측 숫자를 보여주지 않는다).
 export interface ShellBudgetBadgeProps {
   budget: Budget | null
+  /**
+   * 기본 true — 좁은 화면(md 미만)에서는 숨긴다(ControlSlot에 자리가 없어서, 대신 HistoryPanel
+   * 안에서 보여준다). HistoryPanel처럼 "좁은 화면에서 일부러 보여줘야 하는" 자리에서는 false로
+   * 넘겨 숨김을 끈다(검수 지적 2026-09-25 6번).
+   */
+  hideOnNarrow?: boolean
 }
 
-export function ShellBudgetBadge({ budget }: ShellBudgetBadgeProps) {
+export function ShellBudgetBadge({ budget, hideOnNarrow = true }: ShellBudgetBadgeProps) {
   if (!budget) return null
 
   const searchNearCap = budget.textSearchCalls >= budget.textSearchCap
@@ -22,7 +29,10 @@ export function ShellBudgetBadge({ budget }: ShellBudgetBadgeProps) {
         <TooltipTrigger asChild>
           <ShellGlassPanel
             radiusClassName="rounded-chip"
-            className="hidden items-center px-m py-xs text-caption1 text-label-secondary md:inline-flex"
+            className={cn(
+              'items-center px-m py-xs text-caption1 text-text-secondary',
+              hideOnNarrow ? 'hidden md:inline-flex' : 'inline-flex',
+            )}
             data-search-near-cap={searchNearCap}
           >
             구글 오늘 {budget.textSearchCalls}/{budget.textSearchCap}
@@ -38,7 +48,9 @@ export function ShellBudgetBadge({ budget }: ShellBudgetBadgeProps) {
             {budget.photoCalls != null && budget.photoCap != null && (
               <span>사진 {budget.photoCalls}/{budget.photoCap}</span>
             )}
-            <span className="text-label-tertiary">{budget.date}</span>
+            {/* 툴팁 배경은 bg-foreground(항상 반전)라 label.tertiary로 더 흐리게 하면 대비가
+                떨어진다 — 그대로 text-background(툴팁 기본 글자색)를 물려받게 둔다. */}
+            <span>{budget.date}</span>
           </div>
         </TooltipContent>
       </Tooltip>

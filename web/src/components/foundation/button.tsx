@@ -16,8 +16,9 @@ const buttonVariants = cva(
         /** 유리 — 지도 위 떠 있는 아이콘 버튼(ControlSlot, 🕘 등). material.regular 재질. */
         glass:
           "border border-[var(--material-regular-border)] bg-[var(--material-regular-background)] text-foreground shadow-elevation1 backdrop-blur-[var(--material-regular-blur)] hover:bg-[var(--material-thick-background)]",
-        /** 텍스트 — 밑줄 없는 링크형 2차 행동("다시 고르기", "전체 카드로" 등). */
-        text: "text-primary hover:bg-fill-tertiary",
+        /** 텍스트 — 밑줄 없는 링크형 2차 행동("다시 고르기", "전체 카드로" 등). system.blue를
+         * 글자로 쓰면 흰 배경 4.02:1로 AA(4.5) 미달이라(검수 지적 2026-09-25 10번) text.link를 쓴다. */
+        text: "text-text-link hover:bg-fill-tertiary",
         destructive:
           "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40",
         outline:
@@ -26,7 +27,7 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "text-text-link underline-offset-4 hover:underline",
       },
       size: {
         /** 최소 터치 44px(HIG hitMin) 보장. */
