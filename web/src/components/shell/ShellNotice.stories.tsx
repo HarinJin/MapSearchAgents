@@ -9,6 +9,7 @@ const meta = {
   title: 'shell/ShellNotice',
   component: ShellNotice,
   parameters: { layout: 'fullscreen' },
+  args: { notices: [], onDismiss: () => {} },
 } satisfies Meta<typeof ShellNotice>
 
 export default meta

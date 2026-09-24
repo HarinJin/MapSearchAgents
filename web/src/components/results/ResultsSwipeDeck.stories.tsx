@@ -6,16 +6,20 @@ import { computeDistributionContext } from '@/lib/format'
 import routeData from '@fixtures/search-response.route.json'
 import guideData from '@fixtures/guide-data.shibuya-ramen.json'
 import type { PlaceSwipeCardEvidenceEntry } from '@/components/place/PlaceSwipeCard'
+import type { Place } from '@/lib/api/types'
 
-const routePlaces = routeData.response.places
+// fixtures JSON은 provider·status·source 같은 필드를 string으로만 추론한다(리터럴 유니언 아님) —
+// 실제 값은 항상 정해진 문자열이므로 화면이 쓰는 타입으로 다시 좁힌다.
+const routePlaces = routeData.response.places as unknown as Place[]
+const guidePlaces = guideData.places as unknown as Place[]
 const conditions = routeData.meta.answer.conditions
 const notesByPlaceId = Object.fromEntries(routeData.meta.answer.placeNotes.map((n) => [n.placeId, n.note]))
-const evidenceByPlaceId: Record<string, PlaceSwipeCardEvidenceEntry[]> = Object.fromEntries(
+const evidenceByPlaceId = Object.fromEntries(
   routeData.meta.answer.placeEvidence.map((e) => [
     e.placeId,
     e.items.map((item) => ({ ...item, label: conditions.find((c) => c.id === item.conditionId)?.label })),
   ]),
-)
+) as unknown as Record<string, PlaceSwipeCardEvidenceEntry[]>
 
 // 실제 zustand 카드 뭉치 가게(lib/store/resultsStore)를 그대로 물려 실제 화면과 같은 동작(끌기 → 찜/넘김 →
 // 목록·마커 상태)을 스토리북에서도 그대로 시험할 수 있게 한다.
@@ -66,10 +70,10 @@ export const 좁은화면_sm: Story = { render: () => <DeckWithStore size="sm" /
 
 function ClusterFanStory() {
   const store = useResultsStore()
-  const clusterPlaces = guideData.places.slice(0, 3)
+  const clusterPlaces = guidePlaces.slice(0, 3)
   const distributionCtx = computeDistributionContext(clusterPlaces)
   React.useEffect(() => {
-    store.setPlaces(guideData.places, 'radius')
+    store.setPlaces(guidePlaces, 'radius')
     store.openCluster(
       'cluster-1',
       clusterPlaces.map((p) => p.id),
@@ -79,7 +83,7 @@ function ClusterFanStory() {
 
   return (
     <ResultsSwipeDeck
-      places={guideData.places}
+      places={guidePlaces}
       queue={store.queue}
       fan
       clusterCount={clusterPlaces.length}

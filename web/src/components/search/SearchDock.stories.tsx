@@ -10,13 +10,13 @@ const meta = {
   title: 'search/SearchDock',
   component: SearchDock,
   parameters: { layout: 'padded' },
+  args: { chips: [], value: '', onChange: () => {}, onSubmit: () => {}, onOpenHistory: () => {} },
 } satisfies Meta<typeof SearchDock>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-const routeTurn = (recorded as { scenarios: Record<string, { turns: { events: TurnEvent[] }[] }> }).scenarios['1']
-  .turns[0]
+const routeTurn = (recorded as { scenarios: { turns: { events: TurnEvent[] }[] }[] }).scenarios[1].turns[0]
 const echo = routeTurn.events.find((e) => e.type === 'echo')!.data as EchoData
 const echoChips = echo.chips.map((c, i) => ({ id: String(i), label: c.text }))
 

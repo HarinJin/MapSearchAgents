@@ -1,0 +1,29 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { componentRegistry } from '@/components/registry'
+import { AssemblyStats, AssemblyTree } from './AssemblyTree'
+
+<Meta title="조립도/지도 화면" />
+
+# 지도 화면 조립도
+
+`registry.ts`(부품공 A·B·C가 각자 `registry.a/b/c.ts`에 적어 둔 것을 합친 것)에서 자동으로
+그린 트리다 — 손으로 쓴 표가 아니라 대장이 바뀌면 이 페이지도 같이 바뀐다.
+
+parent가 **MapScreen**인 항목은 `src/screens/MapScreen.tsx`가 그 부품을 직접 불러 그 자리에
+놓았다는 뜻이다(예: `ShellOverlayFrame`·`SearchDock`·`AgentStage`·`ResultsSwipeDeck`·
+`PlaceChosenCard`). 그 아래로 이어지는 항목은 그 부품이 자기 안에서 또 부르는 부품이다(예:
+`AgentStage` 아래 `AgentCharacter`·`AgentBubble`, `ResultsListPanel` 아래 `ResultsListRow`·
+`ResultsLikeZone`). `MapLayer*`는 `MapStage`의 children으로 지도 컨텍스트 안에서만 동작해
+`MapStage` 아래 있다 — JSX를 누가 썼는지가 아니라 실제로 어디에 종속되는지를 기준으로 삼았다.
+
+<AssemblyStats entries={componentRegistry} />
+
+<AssemblyTree entries={componentRegistry} />
+
+---
+
+정본: `docs/frontend-build-spec.md` 4·5절(화면 배치·부품 대장), `docs/wireframe-2026-09-24.md`
+3절(관계 트리). 이 트리와 그 문서가 다르면 문서가 우선이고, 이 페이지의 목적은 "실제로 지금
+이렇게 연결돼 있다"를 보여주는 것이다. `npm run check:orphans`가 이 대장과 실제 파일·
+`MapScreen.tsx`의 import 그래프를 대조해, 등록 안 된 부품·스토리 없는 부품·아무 데도 안 닿는
+부품을 잡는다.

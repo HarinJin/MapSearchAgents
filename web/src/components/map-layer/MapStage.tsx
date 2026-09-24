@@ -133,18 +133,21 @@ export function MapStage({ children, focus, fitPoints, onMapClick, padding, dark
   )
 
   return (
-    <MapGL
-      ref={mapRef}
-      mapStyle={OPENFREEMAP_STYLE_URL}
-      initialViewState={initialViewState}
-      onLoad={handleLoad}
-      onClick={handleClick}
-      attributionControl={false}
-      style={{ position: 'absolute', inset: 0 }}
-      className={cn('bg-[var(--color-map-style-land)]', className)}
-    >
-      <AttributionControl compact customAttribution="OpenFreeMap · © OpenStreetMap 기여자" />
-      <MapInstanceContext.Provider value={mapInstance}>{children}</MapInstanceContext.Provider>
-    </MapGL>
+    // react-map-gl의 <Map>은 className을 받지 않는다(2026-09-25 확인, 타입에 없음) — 배경·클래스는
+    // 감싸는 div에 두고, <Map> 자신은 style(절대 위치)만 받는다.
+    <div className={cn('absolute inset-0 bg-[var(--color-map-style-land)]', className)}>
+      <MapGL
+        ref={mapRef}
+        mapStyle={OPENFREEMAP_STYLE_URL}
+        initialViewState={initialViewState}
+        onLoad={handleLoad}
+        onClick={handleClick}
+        attributionControl={false}
+        style={{ position: 'absolute', inset: 0 }}
+      >
+        <AttributionControl compact customAttribution="OpenFreeMap · © OpenStreetMap 기여자" />
+        <MapInstanceContext.Provider value={mapInstance}>{children}</MapInstanceContext.Provider>
+      </MapGL>
+    </div>
   )
 }

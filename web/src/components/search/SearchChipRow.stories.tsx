@@ -14,8 +14,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-const routeTurn = (recorded as { scenarios: Record<string, { turns: { events: TurnEvent[] }[] }> }).scenarios['1']
-  .turns[0]
+const routeTurn = (recorded as { scenarios: { turns: { events: TurnEvent[] }[] }[] }).scenarios[1].turns[0]
 const echo = routeTurn.events.find((e) => e.type === 'echo')!.data as EchoData
 
 /** 에코 칩 — 전송 직후 "들은 것"을 보기만 한다(누를 수 없음). 실제 fixtures 데이터. */

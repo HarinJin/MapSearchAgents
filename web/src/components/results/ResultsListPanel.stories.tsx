@@ -2,13 +2,13 @@ import * as React from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ResultsListPanel, type ResultsListPanelRow } from './ResultsListPanel'
 import { ResultsStaleVeil } from './ResultsStaleVeil'
-import { useResultsStore, sortPlaceIds } from '@/lib/store/resultsStore'
+import { useResultsStore, sortPlaceIds, type ResultsState } from '@/lib/store/resultsStore'
 import { formatDistance, formatRelativeTime } from '@/lib/format'
 import routeData from '@fixtures/search-response.route.json'
 
 const places = routeData.response.places
 
-function rowsFromStore(store: ReturnType<typeof useResultsStore>): ResultsListPanelRow[] {
+function rowsFromStore(store: ResultsState): ResultsListPanelRow[] {
   const byId = new Map(places.map((p) => [p.id, p]))
   return store.order.map((id, i) => {
     const place = byId.get(id)!

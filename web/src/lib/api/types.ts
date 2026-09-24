@@ -209,6 +209,12 @@ export interface ResponseMeta {
   enrichmentStatus: 'none' | 'complete'
   errors?: ResponseMetaError[]
   validation?: ValidationResult
+  /**
+   * 거리 제한 검색("걸어서 5분")에서 국내(카카오)는 실제 길찾기가 없어 직선거리로 거른다
+   * (README 4-2절). 이때만 "straight-line"이 오고, distance 필드에 직선거리가 담긴다.
+   * 2026-09-24 이전 fixtures에는 아직 이 필드가 없어 옵셔널로 둔다.
+   */
+  distanceMethod?: 'straight-line' | null
 }
 
 export type QueryType = 'simple' | 'contextual' | 'route' | 'complex'

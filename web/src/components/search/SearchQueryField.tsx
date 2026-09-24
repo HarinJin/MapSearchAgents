@@ -1,5 +1,3 @@
-import * as React from 'react'
-
 import { Input } from '@/components/foundation/input'
 
 // 발주서 5절 search / 3-2 "입력창". 작업 중에도 입력을 허용한다(README 10절 결정 —

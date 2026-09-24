@@ -38,8 +38,8 @@ export function ResultsDeckActions({ remaining, likedCount, onPass, onLike, onOp
         onClick={onLike}
         disabled={disabled}
         aria-label="찜하기"
-        className="flex size-[var(--size-hit-min)] items-center justify-center rounded-full text-xl text-white disabled:opacity-40"
-        style={{ backgroundColor: 'var(--color-label-primary)' }}
+        className="flex size-[var(--size-hit-min)] items-center justify-center rounded-full text-xl disabled:opacity-40"
+        style={{ backgroundColor: 'var(--color-label-primary)', color: 'var(--color-background-tertiary)' }}
       >
         <Heart className="size-5" aria-hidden="true" fill="currentColor" />
       </button>

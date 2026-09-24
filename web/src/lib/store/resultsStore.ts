@@ -51,6 +51,9 @@ export interface RestoreSnapshot {
   passed: string[]
   chosen: string | null
   sort: SortKey
+  /** 기록에서 펼친 뒤에도 정렬 전환이 계속 맞게 동작하도록 place 원본을 같이 넘긴다(선택). */
+  places?: SortablePlace[]
+  distanceMode?: ResultsDistanceMode
 }
 
 export interface ResultsState {
@@ -75,6 +78,10 @@ export interface ResultsState {
   like(id: string): void
   pass(id: string): void
   choose(id: string): void
+  /** 결정을 물리고 찜 목록으로 돌아간다(와이어프레임 map-shell.html의 "다시 고르기"). */
+  unchoose(): void
+  /** "카드 다시 넘겨 보기" — 찜/넘김 기록은 남긴 채 큐를 order 전체로 되돌린다. */
+  reopenQueue(): void
   /** 목록 줄을 누르면 그 카드가 카드 뭉치 맨 위로 온다. */
   selectRow(id: string): void
   openCluster(clusterId: string, memberIds: string[]): void
@@ -148,6 +155,17 @@ export const useResultsStore = create<ResultsState>((set, get) => ({
     set((s) => (s.liked.includes(id) ? { chosen: id } : {}))
   },
 
+  unchoose() {
+    set({ chosen: null })
+  },
+
+  reopenQueue() {
+    set((s) => {
+      const queue = s.order.filter((id) => id !== s.chosen)
+      return { queue, topIndex: computeTopIndex(s.order, queue) }
+    })
+  },
+
   selectRow(id) {
     set((s) => {
       if (s.chosen || !s.queue.includes(id)) return {}
@@ -204,8 +222,8 @@ export const useResultsStore = create<ResultsState>((set, get) => ({
       chosen: saved.chosen,
       sort: saved.sort,
       cluster: null,
-      _places: [],
-      _distanceMode: 'radius',
+      _places: saved.places ?? [],
+      _distanceMode: saved.distanceMode ?? 'radius',
     })
   },
 

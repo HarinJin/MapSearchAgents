@@ -9,13 +9,16 @@ const meta = {
   title: 'answer/AnswerConditionBadge',
   component: AnswerConditionBadge,
   parameters: { layout: 'padded' },
+  // 기본 args — 아래 목록형 스토리들은 render가 여러 개를 직접 그려서 args를 안 쓰지만,
+  // CSF3 타입은 그래도 args를 요구한다. meta에 기본값을 채워 두면 각 스토리에서 다시 안 적어도 된다.
+  args: { status: 'met', label: '' },
 } satisfies Meta<typeof AnswerConditionBadge>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
 const routeAnswer = (
-  (recorded as { scenarios: Record<string, { turns: { events: TurnEvent[] }[] }> }).scenarios['1'].turns[0].events.find(
+  (recorded as { scenarios: { turns: { events: TurnEvent[] }[] }[] }).scenarios[1].turns[0].events.find(
     (e) => e.type === 'answer',
   )!.data
 ) as Answer

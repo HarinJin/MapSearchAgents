@@ -10,7 +10,7 @@ import { STAGE_DEFAULT_MESSAGE } from '@/lib/cast'
 import { AgentStage } from './AgentStage'
 
 import type { AgentStageBubbleProps, AgentStagesMap } from './AgentStage'
-import type { StageName } from '@/lib/api/types'
+import type { TurnEvent } from '@/lib/api/types'
 
 const meta: Meta<typeof AgentStage> = {
   title: 'agent/AgentStage',
@@ -63,14 +63,13 @@ export const RestingBetweenTurns: Story = {
 
 // --- t 순서 재생: fixtures/turn-events.recorded.json 'route-search' 시나리오 -----------------
 
-interface RecordedEvent {
-  t: number
-  type: string
-  data: { stage: StageName; status: 'working' | 'done' | 'failed' | 'skipped'; message?: string }
-}
+type StageStatusEvent = Extract<TurnEvent, { type: 'stage.status' }>
 
-const routeSearchScenario = turnEvents.scenarios.find((s) => s.id === 'route-search')!
-const stageEvents = routeSearchScenario.turns[0].events.filter((e): e is RecordedEvent => e.type === 'stage.status')
+const recordedScenarios = (turnEvents as { scenarios: { id: string; turns: { events: TurnEvent[] }[] }[] }).scenarios
+const routeSearchScenario = recordedScenarios.find((s) => s.id === 'route-search')!
+const stageEvents = routeSearchScenario.turns[0].events.filter(
+  (e): e is StageStatusEvent => e.type === 'stage.status',
+)
 
 function ReplayRouteSearch() {
   const [stages, setStages] = useState<AgentStagesMap>({})

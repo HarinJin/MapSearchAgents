@@ -14,6 +14,17 @@ const meta = {
   title: 'shell/ShellOverlayFrame',
   component: ShellOverlayFrame,
   parameters: { layout: 'fullscreen' },
+  args: {
+    understood: null,
+    controls: null,
+    list: null,
+    deck: null,
+    dock: null,
+    listCollapsed: false,
+    sheetOpen: false,
+    onSheetOpenChange: () => {},
+    grabberLabel: '결과 없음',
+  },
 } satisfies Meta<typeof ShellOverlayFrame>
 
 export default meta
@@ -21,8 +32,7 @@ type Story = StoryObj<typeof meta>
 
 // 실제 녹화 이벤트(fixtures/turn-events.recorded.json 시나리오 1: 강남→판교 경로 검색)에서
 // echo/understood를 그대로 가져와 슬롯 안 스텁을 채운다 — 지어낸 문구를 쓰지 않는다.
-const routeTurn = (recorded as { scenarios: Record<string, { turns: { events: TurnEvent[] }[] }> }).scenarios['1']
-  .turns[0]
+const routeTurn = (recorded as { scenarios: { turns: { events: TurnEvent[] }[] }[] }).scenarios[1].turns[0]
 const echo = routeTurn.events.find((e) => e.type === 'echo')!.data as EchoData
 const understood = routeTurn.events.find((e) => e.type === 'understood')!.data as UnderstoodData
 const conditionsText =

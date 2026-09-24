@@ -7,6 +7,7 @@ const meta = {
   title: 'search/SearchQueryField',
   component: SearchQueryField,
   parameters: { layout: 'padded' },
+  args: { value: '', onChange: () => {}, onSubmit: () => {} },
 } satisfies Meta<typeof SearchQueryField>
 
 export default meta

@@ -3,13 +3,14 @@ import { PlaceSwipeCard } from './PlaceSwipeCard'
 import { computeDistributionContext } from '@/lib/format'
 import routeData from '@fixtures/search-response.route.json'
 import guideData from '@fixtures/guide-data.shibuya-ramen.json'
-import type { EvidenceItem } from '@/lib/api/types'
+import type { EvidenceItem, Place } from '@/lib/api/types'
 
-const kakaoPlace = routeData.response.places[1]
+// fixtures JSON의 provider는 string으로 추론된다(리터럴 유니언 아님) — Place로 다시 좁힌다.
+const kakaoPlace = routeData.response.places[1] as unknown as Place
 const kakaoNote = routeData.meta.answer.placeNotes.find((n) => n.placeId === kakaoPlace.id)?.note
 const kakaoEvidence = routeData.meta.answer.placeEvidence.find((e) => e.placeId === kakaoPlace.id)?.items as EvidenceItem[] | undefined
 
-const googlePlace = guideData.places[0]
+const googlePlace = guideData.places[0] as unknown as Place
 const googleCtx = computeDistributionContext(guideData.places)
 
 const meta: Meta<typeof PlaceSwipeCard> = {

@@ -146,6 +146,12 @@ export interface TurnState {
 
   recommendations: Recommendation[]
   response: SearchResponse | null
+  /**
+   * 'places' 이벤트가 올 때마다 하나씩 오른다(가이드의 'enriched' 병합은 올리지 않는다).
+   * MapScreen이 resultsStore(카드 뭉치)를 언제 새로 채워야 하는지(진짜 새 검색 결과) 판단하는
+   * 열쇠 — turnId만으로는 가이드 진행 중 response가 갱신되는 것과 구분할 수 없다.
+   */
+  placesRevision: number
   answer: Answer | null
   budget: Budget | null
 
@@ -201,6 +207,7 @@ export const useTurnStore = create<TurnState>((set, get) => ({
 
   recommendations: [],
   response: null,
+  placesRevision: 0,
   answer: null,
   budget: null,
 
@@ -295,7 +302,7 @@ export const useTurnStore = create<TurnState>((set, get) => ({
       }
       case 'places': {
         const response = event.data.response
-        set({ response })
+        set((s) => ({ response, placesRevision: s.placesRevision + 1 }))
         const loc = response.searchParams?.location
         if (loc && loc.lat != null && loc.lng != null) {
           set({ mapFocus: { lat: loc.lat, lng: loc.lng, name: loc.name, source: 'search-location' } })

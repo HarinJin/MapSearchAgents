@@ -7,6 +7,7 @@ const meta = {
   title: 'history/HistoryFavoriteToggle',
   component: HistoryFavoriteToggle,
   parameters: { layout: 'padded' },
+  args: { favorite: false, onToggle: () => {} },
 } satisfies Meta<typeof HistoryFavoriteToggle>
 
 export default meta

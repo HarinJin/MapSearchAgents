@@ -1,0 +1,58 @@
+<!doctype html>
+<!--
+  개발 전용 임시 확인 페이지. 좁은 화면(390×844)과 넓은 화면(1440×900)을 나란히 iframe으로
+  띄워 반응형 3단(발주서 4절)을 한 번에 비교한다. Aside는 브라우저 창 크기를 못 바꾸므로
+  web/wireframes/preview.html과 같은 방식을 새 화면에도 만들었다(연결공 fe-assembler 2차).
+  주소 뒤에 ?url=<dev 서버 주소 쿼리까지 포함>를 붙이면 그 주소를 두 iframe에 띄운다.
+  빌드에 들어가도 무해하지만, 개발이 끝나면 지워도 된다.
+-->
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>__preview (좁음/넓음 나란히 보기)</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      body { font: 13px/1.4 -apple-system, sans-serif; background: #1c1c1e; color: #fff; padding: 16px; }
+      .row { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+      .col { display: flex; flex-direction: column; gap: 8px; }
+      .label { font-weight: 700; }
+      iframe { border: 1px solid #48484a; border-radius: 8px; background: #000; }
+      input { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid #48484a; background: #2c2c2e; color: #fff; width: 480px; }
+      form { margin-bottom: 16px; display: flex; gap: 8px; }
+      button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 0; background: #0a84ff; color: #fff; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <form id="urlForm">
+      <input id="urlInput" placeholder="예: /?mock=recorded/route-search&speed=4" />
+      <button type="submit">두 화면에 띄우기</button>
+    </form>
+    <div class="row">
+      <div class="col">
+        <span class="label">좁음 390×844</span>
+        <iframe id="narrow" width="390" height="844"></iframe>
+      </div>
+      <div class="col">
+        <span class="label">넓음 1440×900</span>
+        <iframe id="wide" width="1440" height="900"></iframe>
+      </div>
+    </div>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const initial = params.get('url') || '/?mock=recorded/route-search&speed=4';
+      const narrow = document.getElementById('narrow');
+      const wide = document.getElementById('wide');
+      const input = document.getElementById('urlInput');
+      input.value = initial;
+      function load(url) {
+        narrow.src = url;
+        wide.src = url;
+      }
+      load(initial);
+      document.getElementById('urlForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        load(input.value);
+      });
+    </script>
+  </body>
+</html>

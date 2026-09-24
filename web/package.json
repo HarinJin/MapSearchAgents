@@ -10,7 +10,7 @@
     "prebuild": "npm run tokens",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit -p .",
+    "typecheck": "tsc -b --noEmit",
     "test": "vitest run --passWithNoTests",
     "prestorybook": "npm run tokens",
     "storybook": "storybook dev -p 6006",

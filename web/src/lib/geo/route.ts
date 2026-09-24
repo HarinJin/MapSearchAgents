@@ -52,8 +52,17 @@ export interface DeviationSubject extends LatLng {
   id: string
 }
 
-/** places 배열에 `_deviationM`(경로선까지 직선거리, 클라이언트 전용)을 붙인다. */
-export function attachRouteDeviation<T extends Partial<LatLng>>(
+interface NullableLatLng {
+  lat?: number | null
+  lng?: number | null
+}
+
+/**
+ * places 배열에 `_deviationM`(경로선까지 직선거리, 클라이언트 전용)을 붙인다.
+ * Place.lat/lng는 좌표를 모를 때 null(옵셔널 undefined가 아님)이라, 제약을 Partial<LatLng>이
+ * 아니라 이 타입으로 둔다(안 그러면 Place[]를 넘길 때 T 추론이 깨진다).
+ */
+export function attachRouteDeviation<T extends NullableLatLng>(
   places: T[],
   decodedPoints: LatLng[] | undefined | null,
 ): (T & { _deviationM?: number })[] {

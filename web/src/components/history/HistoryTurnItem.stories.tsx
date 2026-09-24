@@ -15,9 +15,9 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-const scenarios = (recorded as { scenarios: Record<string, { turns: { events: TurnEvent[]; request: Record<string, unknown> }[] }> })
+const scenarios = (recorded as { scenarios: { turns: { events: TurnEvent[]; request: Record<string, unknown> }[] }[] })
   .scenarios
-const routeTurn = scenarios['1'].turns[0]
+const routeTurn = scenarios[1].turns[0]
 const routeUnderstood = routeTurn.events.find((e) => e.type === 'understood')!.data as UnderstoodData
 const routeResponse = (routeTurn.events.find((e) => e.type === 'places')!.data as { response: SearchResponse }).response
 const routeAnswer = routeTurn.events.find((e) => e.type === 'answer')!.data as Answer

@@ -10,6 +10,7 @@ const meta = {
   parameters: {
     layout: 'fullscreen',
   },
+  args: { dock: null, list: null, open: false, onOpenChange: () => {}, grabberLabel: '결과 없음', listCollapsed: false },
 } satisfies Meta<typeof ShellSheet>
 
 export default meta

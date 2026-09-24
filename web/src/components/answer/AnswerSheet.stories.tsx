@@ -7,17 +7,20 @@ import { Button } from '@/components/foundation/button'
 
 import { AnswerSheet } from './AnswerSheet'
 
+const EMPTY_ANSWER: Answer = { summary: '', conditions: [], placeNotes: [], placeEvidence: [], limitations: [], suggestions: [] }
+
 const meta = {
   title: 'answer/AnswerSheet',
   component: AnswerSheet,
   parameters: { layout: 'fullscreen' },
+  // 아래 스토리들은 render로 직접 그려서 args를 안 쓰지만, CSF3 타입이 요구해 기본값을 둔다.
+  args: { answer: EMPTY_ANSWER, placesCount: 0, open: false, onOpenChange: () => {}, onSelectSuggestion: () => {} },
 } satisfies Meta<typeof AnswerSheet>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-const routeTurn = (recorded as { scenarios: Record<string, { turns: { events: TurnEvent[] }[] }> }).scenarios['1']
-  .turns[0]
+const routeTurn = (recorded as { scenarios: { turns: { events: TurnEvent[] }[] }[] }).scenarios[1].turns[0]
 const REAL_ANSWER = routeTurn.events.find((e) => e.type === 'answer')!.data as Answer
 const REAL_PLACES_COUNT = (routeTurn.events.find((e) => e.type === 'places')!.data as { response: { places: unknown[] } })
   .response.places.length

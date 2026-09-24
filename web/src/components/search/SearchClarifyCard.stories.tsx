@@ -14,8 +14,8 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-const scenarios = (recorded as { scenarios: Record<string, { turns: { events: TurnEvent[] }[] }> }).scenarios
-const clarifyUnderstood = scenarios['0'].turns[0].events.find((e) => e.type === 'understood')!
+const scenarios = (recorded as { scenarios: { turns: { events: TurnEvent[] }[] }[] }).scenarios
+const clarifyUnderstood = scenarios[0].turns[0].events.find((e) => e.type === 'understood')!
   .data as Extract<UnderstoodData, { action: 'clarify' }>
 
 /** 실제 되묻기(시나리오 0, "30대 부부가 5-6세 아이를 데리고 방문할 카페") — 출발지를 몰라

@@ -15,9 +15,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 // fixtures/turn-events.recorded.json 시나리오 1(route-search) turn 0의 실제 budget 이벤트.
-const routeSearchTurn = (recorded as { scenarios: Record<string, { turns: { events: TurnEvent[] }[] }> }).scenarios[
-  '1'
-].turns[0]
+const routeSearchTurn = (recorded as { scenarios: { turns: { events: TurnEvent[] }[] }[] }).scenarios[1].turns[0]
 const REAL_BUDGET = (routeSearchTurn.events.find((e) => e.type === 'budget')!.data) as Budget
 
 export const Default: Story = {
