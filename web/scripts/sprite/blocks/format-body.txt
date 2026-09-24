@@ -1,0 +1,10 @@
+FORMAT LOCK: CHARACTER BODY PARTS SHEET
+- one square image with a transparent background (real alpha). If real transparency is impossible, use flat pure white #FFFFFF and nothing else.
+- exactly 4 separate parts laid out on an invisible 2 x 2 grid. Do NOT draw grid lines, frames, or cell borders.
+- every part is centered in its own quarter with at least 15% empty space on all sides. Parts never touch or overlap.
+- top-left: the character body, front view, with NO face (no eyes, no mouth, no blush).
+- top-right: the same body turned about 30 degrees toward the viewer's left (three-quarter view), NO face.
+- bottom-left: the same body turned about 30 degrees toward the viewer's right (three-quarter view), NO face.
+- bottom-right: the role prop as its own separate detachable part, at the scale it would have next to the body.
+- the three body views have the same size, proportions, and details.
+- no text, no letters, no numbers, no labels, no ground shadow.

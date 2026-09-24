@@ -1,0 +1,6 @@
+SUBJECT: 통역사 (the interpreter)
+Use case: sprite parts for a cute agent character in a map search web app. The parts are cut out and layered into a 2.5D animated character that appears while the app is working. This character turns what people say into a map search plan, so its body is a small dictionary.
+Subject: a thick, chubby hardcover dictionary standing upright like a little creature, slightly taller than wide, with softly rounded corners. Its right side shows the stacked page edges as a few thin parallel ink lines. The front cover is plain white and mostly empty, leaving the upper middle free for a face that is added later. One small double-arrow symbol (two short arrows pointing in opposite directions) sits near the top edge of the cover and is the only mark on it.
+Details: no arms and no legs (limbs are separate shared parts). The three body views have no bookmark ribbon.
+Prop: a short, soft bookmark ribbon with a forked tail, drawn alone so it can be attached to the top edge of the book and sway.
+Accent color: soft sky blue, used only on the ribbon.

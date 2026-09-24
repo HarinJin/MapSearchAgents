@@ -1,0 +1,21 @@
+FORMAT LOCK: SHARED FACE PARTS SHEET
+- one square image with a transparent background (real alpha). If real transparency is impossible, use flat pure white #FFFFFF and nothing else.
+- exactly 20 separate small parts on an invisible grid of 5 columns x 4 rows. Do NOT draw grid lines or frames.
+- each part is centered in its own cell with at least 20% empty space around it. Parts never touch.
+- face parts only: no head outline, no body.
+- eyes, mouths, eyebrows and blush have no sticker border; the symbols in row 3 (cells 4 and 5) and row 4 keep the white sticker border.
+- every pair (eyes, eyebrows, blush) keeps the same spacing between its two halves in every cell, so pairs can be swapped without moving.
+- black ink only, except the blush marks, which use one bright red accent.
+- no text, no letters, no numbers, no labels.
+Row 1, eyes (each cell is ONE PAIR of eyes side by side):
+  1 default small solid dot eyes, 2 closed eyes as short flat lines (blink), 3 happy eyes as upside-down U arcs,
+  4 surprised eyes as larger round eyes with a tiny white highlight, 5 sheepish eyes as small ovals glancing to one side
+Row 2, mouths:
+  1 small closed smile curve, 2 wide open laughing mouth filled black, 3 pouting mouth shaped like the digit three turned sideways,
+  4 small round "o" mouth, 5 short flat straight-line mouth
+Row 3:
+  1 pair of neutral short eyebrows, 2 pair of worried eyebrows tilted up toward the middle, 3 pair of blush marks as red diagonal hatch strokes,
+  4 sparkle burst of three short radiating lines, 5 single sweat drop
+Row 4:
+  1 question mark, 2 exclamation mark, 3 small speech bubble with three dots inside,
+  4 small double-arrow symbol with two arrows pointing in opposite directions, 5 small four-point twinkle star

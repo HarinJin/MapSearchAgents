@@ -1,0 +1,9 @@
+STYLE ANCHOR LOCK (HARD REQUIREMENT)
+Reference image 1 (style-anchor.png) is the only authority for drawing style. Match it exactly:
+- thick, slightly wobbly hand-drawn black ink outline, same stroke weight relative to object size as the reference
+- flat pure white fill inside every shape; no shading, no gradient, no texture, no halftone, no 3D render
+- a thick white sticker border hugging the outside of every standalone shape (bodies, props, floating symbols); face features that sit on a body get no sticker border
+- when a face is requested: small solid black dot eyes and a small single-line curved smile, like the reference
+- colors: black ink and white only, plus at most ONE accent color, and only if the brief names it
+Use reference image 1 for STYLE ONLY. Do not copy its subject (the cloud shape) unless the brief explicitly asks for a cloud.
+If more reference images are attached after it, they show this character's approved shape; keep that shape identical.

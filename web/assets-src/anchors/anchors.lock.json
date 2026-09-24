@@ -1,0 +1,12 @@
+{
+  "_note": "캐릭터 이미지 발주용 앵커 대장. order.mjs가 발주 전마다 이 해시를 검사한다. 앵커를 바꾸면 이 파일도 같이 갱신해야 발주가 된다.",
+  "anchors": [
+    {
+      "file": "style-anchor.png",
+      "role": "style",
+      "sha256": "3eeb54d5ca4c55e4c2f9fc254f33d22326e550a5f5338eda8fce67bb6be2d18a",
+      "source": "style-anchor.original.png (하린 제공, 2026-09-24) — 노란 배경 제거 후 투명 처리",
+      "use": "그림체 전용. 선 굵기·흰 채움·흰 스티커 테두리·점눈·한 줄 미소. 구름 모양 자체는 따라 그리지 않는다"
+    }
+  ]
+}

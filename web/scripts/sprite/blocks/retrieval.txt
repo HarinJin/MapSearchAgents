@@ -1,0 +1,4 @@
+EXECUTION
+- Use your built-in image generation tool exactly once to create this one image. Do not write code, scripts, or files yourself.
+- Pass every reference image path listed below to the image tool as referenced images, in the listed order.
+- After the image is generated, reply with the absolute path of the saved PNG on one line starting with OUTPUT_PATH= and nothing else.
