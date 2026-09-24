@@ -1,0 +1,61 @@
+/**
+ * Echo chips — the instant "들은 것" preview sent right after a turn starts
+ * (docs/frontend-brief/README.md §4-2 `echo`). Code only, no AI, so it lands
+ * within milliseconds while the decision/interpretation calls are running.
+ *
+ * Deliberately conservative: a chip that is missing costs nothing, a wrong
+ * chip looks like the app misheard. `anchor` (map pre-move) stays null until
+ * place-name geocoding is added — a Kakao lookup of a bare token can land on
+ * a same-named shop in Seoul for an overseas query.
+ */
+
+const PLACE_STOPWORDS = new Set(['여기', '거기', '저기', '근처', '주변', '집', '우리집', '숙소', '호텔', '회사', '내', '이', '그', '저', '이번엔', '가는', '길']);
+// Adjective-looking tokens ("조용한", "넓은", "예쁜") are never place names.
+const ADJECTIVE_ENDING = /(?:한|은|는|운|인|된|쁜|진|난|던)$/;
+const CATEGORY_WORDS = '카페|맛집|음식점|식당|술집|이자카야|라멘|디저트|브런치|국밥|병원|호텔|숙소|공원';
+
+const PATTERNS = [
+  // "(위치: 광교)" — the location a user gave in reply to a clarify question
+  { kind: 'place', re: /\(위치:\s*([^)]{2,20})\)/g },
+  // "광교에서", "잠실 근처", "홍대 주변", "강남역 쪽" — the place right before a locative word
+  { kind: 'place', re: /([가-힣A-Za-z0-9]{2,12})\s*(?=에서|\s?근처|\s?주변|\s?쪽|까지)/g },
+  // "판교 카페 추천해줘", "홍대 술집" — a leading token directly followed by what to find
+  { kind: 'place', re: new RegExp(`^([가-힣A-Za-z0-9]{2,10})\\s+(?=(?:${CATEGORY_WORDS}))`, 'g') },
+  // "판교 가는 길", "부산 가는" — destination of a route
+  { kind: 'place', re: /([가-힣A-Za-z0-9]{2,12})(?:으로|로)?\s+(?=가는)/g },
+  // stations / administrative suffixes anywhere
+  { kind: 'place', re: /([가-힣]{1,10}(?:역|동|구))(?=\s|$|[,.?!])/g },
+  { kind: 'route', re: /가는\s?길(?:에)?|가는\s?중(?:에)?|사이에|경유/g },
+  { kind: 'distance', re: /(?:걸어서|도보로?|차로|운전해서)\s*\d+\s*분(?:\s*(?:이내|안|거리))?|\d+\s*(?:km|킬로|m|미터)\s*(?:이내|안)?/g },
+  { kind: 'time', re: /지금|영업\s?중|문\s?연|24시|늦게까지|새벽|아침|점심|저녁|오늘\s?밤|주말|내일|평일/g },
+  { kind: 'companion', re: /\d+\s?[-~]\s?\d+\s?세\s?아이|\d+\s?살\s?아이|아이랑|아이와|아이를|아기랑|아기와|애들이랑|유모차|강아지|반려견|반려동물|부모님|가족|\d+명|둘이|혼자|연인|여자친구|남자친구|\d+0대\s?(?:부부|여자|남자|커플)/g },
+  { kind: 'category', re: /카페|맛집|음식점|식당|술집|이자카야|라멘|디저트|브런치|국밥|해장국|죽집|병원|동물병원|약국|호텔|숙소|펜션|공원|박물관|미술관|온천|체육관|헬스장|휴게소/g },
+  { kind: 'condition', re: /조용한|주차|가성비|저렴한|노키즈|키즈|작업|공부|과외|카드|현금|속이?\s?편한|해장|뷰\s?좋은|오래/g }
+];
+
+export function buildEcho(message) {
+  const found = [];
+  for (const { kind, re } of PATTERNS) {
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(message))) {
+      const text = (m[1] || m[0]).trim();
+      if (!text) continue;
+      if (kind === 'place' && (PLACE_STOPWORDS.has(text) || ADJECTIVE_ENDING.test(text))) continue;
+      // "숙소에서 걸어서 10분" — a category word used as the starting point is not what the user wants to find.
+      if (kind === 'category' && /^\s*(?:에서|까지|기준)/.test(message.slice(m.index + m[0].length))) continue;
+      found.push({ kind, text, index: m.index });
+    }
+  }
+  found.sort((a, b) => a.index - b.index);
+  const seen = new Set();
+  const chips = [];
+  for (const chip of found) {
+    // Skip duplicates and chips fully inside an earlier chip ("강남역" vs "강남").
+    if (seen.has(chip.text) || chips.some((c) => c.text.includes(chip.text) || chip.text.includes(c.text))) continue;
+    seen.add(chip.text);
+    chips.push({ kind: chip.kind, text: chip.text });
+    if (chips.length >= 6) break;
+  }
+  return { chips, anchor: null };
+}

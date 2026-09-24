@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단계 알림 확인 (개발용)</title>
+<style>
+  :root { --bg: #f6f6f4; --card: #fff; --ink: #1d1d1f; --muted: #6e6e73; --line: #e2e2dd; --working: #0a84ff; --done: #248a3d; --failed: #d70015; --skipped: #aeaeb2; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 -apple-system, "Apple SD Gothic Neo", sans-serif; background: var(--bg); color: var(--ink); }
+  main { max-width: 960px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  form { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type=text] { flex: 1 1 320px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; }
+  button { padding: 10px 14px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font-size: 14px; cursor: pointer; }
+  button.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+  label.loc { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+  .stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 16px 0; }
+  .stage { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .stage b { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .stage span { font-weight: 600; }
+  .stage[data-status=working] span { color: var(--working); }
+  .stage[data-status=done] span { color: var(--done); }
+  .stage[data-status=failed] span { color: var(--failed); }
+  .stage[data-status=skipped] span { color: var(--skipped); }
+  .stage small { display: block; color: var(--muted); min-height: 1.5em; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+  .card h2 { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; background: #fafafa; }
+  button.chip { color: var(--ink); cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td { border-top: 1px solid var(--line); padding: 6px 4px; vertical-align: top; }
+  td.t { width: 64px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  td.type { width: 130px; font-weight: 600; }
+  td.data { color: #333; word-break: break-all; }
+  .empty { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>단계 알림 확인 화면 (개발용)</h1>
+  <p class="sub">백엔드 <code>POST /api/turn</code> + <code>GET /api/turn/{id}/events</code>(SSE)를 그대로 보여 줍니다. 리디자인 화면이 아니라 알림 통로 점검용입니다.</p>
+  <form id="ask">
+    <input type="text" id="message" placeholder="예: 강남에서 판교 가는 길에 점심 먹을 곳" autocomplete="off">
+    <button type="submit">보내기</button>
+    <label class="loc"><input type="checkbox" id="withLoc"> 내 위치 같이 보내기</label>
+  </form>
+
+  <div class="stages" id="stages"></div>
+  <div id="cards"></div>
+  <div class="card"><h2>이벤트 (도착 순서, t = 턴 시작부터 흐른 초)</h2><table><tbody id="log"><tr><td class="empty">아직 없음</td></tr></tbody></table></div>
+</main>
+<script>
+(() => {
+  const STAGES = ['understand', 'search', 'route', 'verify', 'recommend'];
+  const LABEL = { understand: '이해', search: '검색', route: '길·실거리', verify: '확인·답변', recommend: '추천' };
+  const STATUS = { working: '일하는 중', done: '완료', failed: '실패', skipped: '건너뜀' };
+  let session = null, source = null, clarifyTurn = null;
+  const $ = (id) => document.getElementById(id);
+
+  function resetView() {
+    $('stages').innerHTML = STAGES.map((s) => `<div class="stage" id="st-${s}" data-status="idle"><b>${LABEL[s]} · ${s}</b><span>대기</span><small></small></div>`).join('');
+    $('cards').innerHTML = '';
+    $('log').innerHTML = '';
+  }
+  function card(title, html) {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = `<h2>${title}</h2>${html}`;
+    $('cards').appendChild(el);
+    return el;
+  }
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function summarize(type, d) {
+    if (type === 'places') return `${d.response.places.length}곳 · ${d.response.searchParams?.location?.name || ''}${d.response.route ? ' · 경로선 있음' : ''}`;
+    if (type === 'answer') return d.summary;
+    const s = JSON.stringify(d);
+    return s.length > 220 ? s.slice(0, 220) + '…' : s;
+  }
+  function getLocation() {
+    return new Promise((resolve) => {
+      if (!navigator.geolocation) return resolve(null);
+      navigator.geolocation.getCurrentPosition((p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }), () => resolve(null), { timeout: 8000 });
+    });
+  }
+
+  async function send(message, extra = {}) {
+    if (source) source.close();
+    resetView();
+    const body = { message, session, ...extra };
+    if (!body.clientLocation && $('withLoc').checked) body.clientLocation = await getLocation();
+    const res = await fetch('/api/turn', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const { turnId, session: sid, error } = await res.json();
+    if (error) { card('요청 오류', esc(error)); return; }
+    session = sid;
+    source = new EventSource(`/api/turn/${turnId}/events`);
+    source.onmessage = (e) => render(JSON.parse(e.data));
+  }
+
+  function render({ seq, t, type, data }) {
+    const row = document.createElement('tr');
+    row.innerHTML = `<td class="t">${(t / 1000).toFixed(2)}s</td><td class="type">${esc(type)}</td><td class="data">${esc(summarize(type, data))}</td>`;
+    $('log').appendChild(row);
+
+    if (type === 'stage.status' && $(`st-${data.stage}`)) {
+      const el = $(`st-${data.stage}`);
+      el.dataset.status = data.status;
+      el.querySelector('span').textContent = STATUS[data.status] || data.status;
+      el.querySelector('small').textContent = data.message || '';
+    }
+    if (type === 'echo') card('들은 것 (에코, 코드)', `<div class="chips">${data.chips.map((c) => `<span class="chip">${esc(c.kind)} · ${esc(c.text)}</span>`).join('') || '<span class="empty">없음</span>'}</div>`);
+    if (type === 'understood' && data.action === 'clarify') {
+      const geo = data.clarify.options.find((o) => o.type === 'geolocation');
+      const placeholder = data.clarify.missing === 'target' ? '찾을 것 (예: 술집)' : '동네 이름 (예: 광교)';
+      const el = card('되묻기', `<p><b>${esc(data.clarify.question)}</b><br><span class="empty">${esc(data.clarify.reason)}</span></p>
+        <form class="clarify" style="margin-top:8px">${geo ? `<button type="button" class="ghost" data-geo>${esc(geo.label)}</button>` : ''}
+        <input type="text" placeholder="${placeholder}"><button type="submit">답하기</button></form>`);
+      if (geo) el.querySelector('[data-geo]').onclick = async () => {
+        const loc = await getLocation();
+        if (!loc) { card('위치 없음', '브라우저 위치 권한이 없어요. 동네 이름을 입력해 주세요.'); return; }
+        send('지금 내 위치 근처', { replyTo: clarifyTurn, clientLocation: loc });
+      };
+      el.querySelector('form').onsubmit = (e) => { e.preventDefault(); const v = el.querySelector('input').value.trim(); if (v) send(v, { replyTo: clarifyTurn }); };
+    }
+    if (type === 'understood' && data.action !== 'clarify') card(`이해 (${esc(data.action)})`, `<div class="chips">${(data.conditions || []).map((c) => `<span class="chip">${c.searchable ? '✓' : '?'} ${esc(c.label)}</span>`).join('')}</div><p class="empty">${esc(JSON.stringify(data.plan || data.filter))}</p>`);
+    if (type === 'recommendations') card('추천 (눌러서 보내기)', `<p class="empty">${esc(data.situation)}</p><div class="chips">${data.recommendations.map((r) => `<button type="button" class="chip" data-q="${esc(r.query)}">${esc(r.query)}</button>`).join('') || `<span class="empty">${esc(data.skipReason || '제안 없음')}</span>`}</div>`)
+      .querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => { $('message').value = b.dataset.q; send(b.dataset.q); }));
+    if (type === 'answer') card('답변', `<p>${esc(data.summary)}</p>`);
+    if (type === 'error') card(`오류 (${esc(data.stage)})`, esc(data.message));
+    if (type === 'turn.accepted') clarifyTurn = data.turnId;
+    if (type === 'turn.done') { card('끝', `${(data.durationMs / 1000).toFixed(1)}초${data.awaiting ? ' · 답을 기다리는 중: ' + esc(data.awaiting) : ''}${data.cancelled ? ' · 취소됨' : ''}`); source.close(); }
+  }
+
+  resetView();
+  $('ask').onsubmit = (e) => { e.preventDefault(); const m = $('message').value.trim(); if (m) send(m); };
+})();
+</script>
+</body>
+</html>
