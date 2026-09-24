@@ -1,0 +1,1019 @@
+{
+  "action": "search",
+  "plan": {
+    "query": "주말에 아이랑 갈 만한 카페 광교에서",
+    "provider": "kakao",
+    "strategy": "radius",
+    "origin": {
+      "name": "광교"
+    },
+    "keywords": [
+      "카페",
+      "키즈친화",
+      "아이동반"
+    ],
+    "categoryCode": "CE7",
+    "radius": 2000,
+    "maxResults": 15,
+    "enrich": false
+  },
+  "response": {
+    "query": "주말에 아이랑 갈 만한 카페 광교에서",
+    "processedQuery": "",
+    "queryType": "simple",
+    "scenarios": [],
+    "confidence": 1,
+    "provider": "kakao",
+    "distanceMode": null,
+    "distanceThreshold": null,
+    "travelMode": null,
+    "searchParams": {
+      "location": {
+        "name": "광교",
+        "lat": 37.290206208079,
+        "lng": 127.047406039657
+      },
+      "destination": null,
+      "radius": 2000,
+      "keywords": [
+        "카페",
+        "키즈친화",
+        "아이동반"
+      ],
+      "categoryCode": "CE7",
+      "sort": "accuracy"
+    },
+    "places": [
+      {
+        "id": "594190255",
+        "displayName": "해피누디",
+        "formattedAddress": "경기 수원시 영통구 이의동 1351-6",
+        "roadAddress": "경기 수원시 영통구 도청로 95",
+        "location": {
+          "latitude": 37.2910241693365,
+          "longitude": 127.04785652938988
+        },
+        "lat": 37.2910241693365,
+        "lng": 127.04785652938988,
+        "categoryCode": "CE7",
+        "categoryName": "음식점 > 카페 > 테마카페 > 디저트카페",
+        "categoryGroupName": "카페",
+        "categoryPath": [
+          "음식점",
+          "카페",
+          "테마카페",
+          "디저트카페"
+        ],
+        "detailCategory": "디저트카페",
+        "phone": "010-7654-3340",
+        "placeUrl": "http://place.map.kakao.com/594190255",
+        "distance": 99,
+        "provider": "kakao",
+        "category": "카페",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "641030911",
+        "displayName": "그라운드제로 광교",
+        "formattedAddress": "경기 수원시 영통구 이의동 1331",
+        "roadAddress": "경기 수원시 영통구 센트럴타운로 107",
+        "location": {
+          "latitude": 37.29203607879443,
+          "longitude": 127.04774777607804
+        },
+        "lat": 37.29203607879443,
+        "lng": 127.04774777607804,
+        "categoryCode": "CE7",
+        "categoryName": "음식점 > 카페",
+        "categoryGroupName": "카페",
+        "categoryPath": [
+          "음식점",
+          "카페"
+        ],
+        "detailCategory": "카페",
+        "phone": "031-212-8871",
+        "placeUrl": "http://place.map.kakao.com/641030911",
+        "distance": 205,
+        "provider": "kakao",
+        "category": "카페",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "172854407",
+        "displayName": "퍼스트크랙",
+        "formattedAddress": "경기 수원시 영통구 이의동 1352",
+        "roadAddress": "경기 수원시 영통구 에듀타운로 101",
+        "location": {
+          "latitude": 37.289892644045324,
+          "longitude": 127.04510750097354
+        },
+        "lat": 37.289892644045324,
+        "lng": 127.04510750097354,
+        "categoryCode": "CE7",
+        "categoryName": "음식점 > 카페",
+        "categoryGroupName": "카페",
+        "categoryPath": [
+          "음식점",
+          "카페"
+        ],
+        "detailCategory": "카페",
+        "phone": "070-7723-6017",
+        "placeUrl": "http://place.map.kakao.com/172854407",
+        "distance": 206,
+        "provider": "kakao",
+        "category": "카페",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "27122533",
+        "displayName": "스타벅스 수원광교점",
+        "formattedAddress": "경기 수원시 영통구 이의동 1332",
+        "roadAddress": "경기 수원시 영통구 센트럴타운로 85",
+        "location": {
+          "latitude": 37.290239487654574,
+          "longitude": 127.04974501198542
+        },
+        "lat": 37.290239487654574,
+        "lng": 127.04974501198542,
+        "categoryCode": "CE7",
+        "categoryName": "음식점 > 카페 > 커피전문점 > 스타벅스",
+        "categoryGroupName": "카페",
+        "categoryPath": [
+          "음식점",
+          "카페",
+          "커피전문점",
+          "스타벅스"
+        ],
+        "detailCategory": "스타벅스",
+        "phone": "1522-3232",
+        "placeUrl": "http://place.map.kakao.com/27122533",
+        "distance": 207,
+        "provider": "kakao",
+        "category": "카페",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "68964366",
+        "displayName": "키즈다쿵2 수원광교점",
+        "formattedAddress": "경기 수원시 영통구 이의동 1331",
+        "roadAddress": "경기 수원시 영통구 센트럴타운로 107",
+        "location": {
+          "latitude": 37.291474121540745,
+          "longitude": 127.04923832949814
+        },
+        "lat": 37.291474121540745,
+        "lng": 127.04923832949814,
+        "categoryCode": "CE7",
+        "categoryName": "가정,생활 > 유아 > 놀이시설 > 키즈카페",
+        "categoryGroupName": "카페",
+        "categoryPath": [
+          "가정,생활",
+          "유아",
+          "놀이시설",
+          "키즈카페"
+        ],
+        "detailCategory": "키즈카페",
+        "phone": "031-215-7279",
+        "placeUrl": "http://place.map.kakao.com/68964366",
+        "distance": 214,
+        "provider": "kakao",
+        "category": "카페",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "1561992480",
+        "displayName": "카페인중독 광교에듀하임점",
+        "formattedAddress": "경기 수원시 영통구 이의동 1352",
+        "roadAddress": "경기 수원시 영통구 에듀타운로 101",
+        "location": {
+          "latitude": 37.28992154930866,
+          "longitude": 127.04491805719016
+        },
+        "lat": 37.28992154930866,
+        "lng": 127.04491805719016,
+        "categoryCode": "CE7",
+        "categoryName": "음식점 > 카페 > 커피전문점 > 카페인중독",
+        "categoryGroupName": "카페",
+        "categoryPath": [
+          "음식점",
+          "카페",
+          "커피전문점",
+          "카페인중독"
+        ],
+        "detailCategory": "카페인중독",
+        "phone": "031-8067-7456",
+        "placeUrl": "http://place.map.kakao.com/1561992480",
+        "distance": 222,
+        "provider": "kakao",
+        "category": "카페",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "387995436",
+        "displayName": "크레마노 광교아브뉴프랑점",
+        "formattedAddress": "경기 수원시 영통구 이의동 1332",
+        "roadAddress": "경기 수원시 영통구 센트럴타운로 85",
+        "location": {
+          "latitude": 37.2903744982704,
+          "longitude": 127.050089064932
+        },
+        "lat": 37.2903744982704,
+        "lng": 127.050089064932,
+        "categoryCode": "CE7",
+        "categoryName": "음식점 > 카페",
+        "categoryGroupName": "카페",
+        "categoryPath": [
+          "음식점",
+          "카페"
+        ],
+        "detailCategory": "카페",
+        "phone": "031-8001-0177",
+        "placeUrl": "http://place.map.kakao.com/387995436",
+        "distance": 238,
+        "provider": "kakao",
+        "category": "카페",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "161881719",
+        "displayName": "커스텀커피 광교점",
+        "formattedAddress": "경기 수원시 영통구 이의동 1331",
+        "roadAddress": "경기 수원시 영통구 센트럴타운로 107",
+        "location": {
+          "latitude": 37.292204104581,
+          "longitude": 127.04889483283321
+        },
+        "lat": 37.292204104581,
+        "lng": 127.04889483283321,
+        "categoryCode": "CE7",
+        "categoryName": "음식점 > 카페 > 커피전문점 > 커스텀커피",
+        "categoryGroupName": "카페",
+        "categoryPath": [
+          "음식점",
+          "카페",
+          "커피전문점",
+          "커스텀커피"
+        ],
+        "detailCategory": "커스텀커피",
+        "phone": "070-8840-0100",
+        "placeUrl": "http://place.map.kakao.com/161881719",
+        "distance": 258,
+        "provider": "kakao",
+        "category": "카페",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "152916094",
+        "displayName": "나따오비까 광교아브뉴프랑점",
+        "formattedAddress": "경기 수원시 영통구 이의동 1332",
+        "roadAddress": "경기 수원시 영통구 센트럴타운로 85",
+        "location": {
+          "latitude": 37.29156387997784,
+          "longitude": 127.05006165919738
+        },
+        "lat": 37.29156387997784,
+        "lng": 127.05006165919738,
+        "categoryCode": "CE7",
+        "categoryName": "음식점 > 카페 > 테마카페 > 디저트카페",
+        "categoryGroupName": "카페",
+        "categoryPath": [
+          "음식점",
+          "카페",
+          "테마카페",
+          "디저트카페"
+        ],
+        "detailCategory": "디저트카페",
+        "phone": "031-212-1384",
+        "placeUrl": "http://place.map.kakao.com/152916094",
+        "distance": 279,
+        "provider": "kakao",
+        "category": "카페",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "27473221",
+        "displayName": "옥루몽 광교점",
+        "formattedAddress": "경기 수원시 영통구 이의동 1332",
+        "roadAddress": "경기 수원시 영통구 센트럴타운로 85",
+        "location": {
+          "latitude": 37.291716984702234,
+          "longitude": 127.0502309263008
+        },
+        "lat": 37.291716984702234,
+        "lng": 127.0502309263008,
+        "categoryCode": "CE7",
+        "categoryName": "음식점 > 카페 > 테마카페 > 디저트카페",
+        "categoryGroupName": "카페",
+        "categoryPath": [
+          "음식점",
+          "카페",
+          "테마카페",
+          "디저트카페"
+        ],
+        "detailCategory": "디저트카페",
+        "phone": "031-211-1434",
+        "placeUrl": "http://place.map.kakao.com/27473221",
+        "distance": 301,
+        "provider": "kakao",
+        "category": "카페",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "1402486090",
+        "displayName": "브리오커피",
+        "formattedAddress": "경기 수원시 영통구 이의동 1330",
+        "roadAddress": "경기 수원시 영통구 센트럴타운로 111",
+        "location": {
+          "latitude": 37.2925436962471,
+          "longitude": 127.049135270468
+        },
+        "lat": 37.2925436962471,
+        "lng": 127.049135270468,
+        "categoryCode": "CE7",
+        "categoryName": "음식점 > 카페 > 커피전문점",
+        "categoryGroupName": "카페",
+        "categoryPath": [
+          "음식점",
+          "카페",
+          "커피전문점"
+        ],
+        "detailCategory": "커피전문점",
+        "phone": "",
+        "placeUrl": "http://place.map.kakao.com/1402486090",
+        "distance": 301,
+        "provider": "kakao",
+        "category": "카페",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "845893947",
+        "displayName": "디어커피",
+        "formattedAddress": "경기 수원시 영통구 이의동 1329",
+        "roadAddress": "경기 수원시 영통구 광교로 146",
+        "location": {
+          "latitude": 37.29291690196703,
+          "longitude": 127.04870920895094
+        },
+        "lat": 37.29291690196703,
+        "lng": 127.04870920895094,
+        "categoryCode": "CE7",
+        "categoryName": "음식점 > 카페 > 테마카페 > 디저트카페",
+        "categoryGroupName": "카페",
+        "categoryPath": [
+          "음식점",
+          "카페",
+          "테마카페",
+          "디저트카페"
+        ],
+        "detailCategory": "디저트카페",
+        "phone": "031-240-3688",
+        "placeUrl": "http://place.map.kakao.com/845893947",
+        "distance": 322,
+        "provider": "kakao",
+        "category": "카페",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "1859625264",
+        "displayName": "노티드 광교힐스테이트점",
+        "formattedAddress": "경기 수원시 영통구 이의동 1333",
+        "roadAddress": "경기 수원시 영통구 도청로66번길 6",
+        "location": {
+          "latitude": 37.2892170571447,
+          "longitude": 127.051275801296
+        },
+        "lat": 37.2892170571447,
+        "lng": 127.051275801296,
+        "categoryCode": "CE7",
+        "categoryName": "음식점 > 카페 > 테마카페 > 디저트카페 > 노티드",
+        "categoryGroupName": "카페",
+        "categoryPath": [
+          "음식점",
+          "카페",
+          "테마카페",
+          "디저트카페",
+          "노티드"
+        ],
+        "detailCategory": "노티드",
+        "phone": "",
+        "placeUrl": "http://place.map.kakao.com/1859625264",
+        "distance": 360,
+        "provider": "kakao",
+        "category": "카페",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "348739585",
+        "displayName": "요이 광교센트럴점",
+        "formattedAddress": "경기 수원시 영통구 이의동 1322-5",
+        "roadAddress": "경기 수원시 영통구 센트럴타운로 106",
+        "location": {
+          "latitude": 37.292780249603,
+          "longitude": 127.050135771317
+        },
+        "lat": 37.292780249603,
+        "lng": 127.050135771317,
+        "categoryCode": "CE7",
+        "categoryName": "음식점 > 카페",
+        "categoryGroupName": "카페",
+        "categoryPath": [
+          "음식점",
+          "카페"
+        ],
+        "detailCategory": "카페",
+        "phone": "",
+        "placeUrl": "http://place.map.kakao.com/348739585",
+        "distance": 374,
+        "provider": "kakao",
+        "category": "카페",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "25780416",
+        "displayName": "아미스타",
+        "formattedAddress": "경기 수원시 영통구 이의동 1307-2",
+        "roadAddress": "경기 수원시 영통구 센트럴파크로127번길 80-3",
+        "location": {
+          "latitude": 37.294167288153766,
+          "longitude": 127.05143930959115
+        },
+        "lat": 37.294167288153766,
+        "lng": 127.05143930959115,
+        "categoryCode": "CE7",
+        "categoryName": "음식점 > 카페 > 커피전문점",
+        "categoryGroupName": "카페",
+        "categoryPath": [
+          "음식점",
+          "카페",
+          "커피전문점"
+        ],
+        "detailCategory": "커피전문점",
+        "phone": "031-215-3084",
+        "placeUrl": "http://place.map.kakao.com/25780416",
+        "distance": 566,
+        "provider": "kakao",
+        "category": "카페",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": null,
+        "distanceFromStart": null,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      }
+    ],
+    "totalCount": 21,
+    "summary": "",
+    "contextNote": null,
+    "limitations": [],
+    "followUpQuestions": [],
+    "timeCondition": null,
+    "meta": {
+      "apiCalls": 5,
+      "cacheHits": 0,
+      "strategyUsed": "radius",
+      "duplicatesRemoved": 9,
+      "enrichmentStatus": "none"
+    }
+  },
+  "meta": {
+    "sessionId": "e57383b8-05ed-4d7c-b466-2b5539ccef1e",
+    "translatorMode": "llm",
+    "apiCalls": 5,
+    "cacheHits": 0,
+    "enrichSuppressed": false,
+    "budget": {
+      "date": "2026-09-24",
+      "textSearchCalls": 0,
+      "textSearchCap": 30,
+      "detailsCalls": 0,
+      "detailsCap": 60
+    },
+    "answer": {
+      "summary": "광교 근처의 카페 10개를 찾았으나, 주말 영업 여부와 아이 동반 적합성을 확인할 수 없습니다. 모든 결과가 광교로부터 2000m 이내로 거리 조건은 충족했습니다만, 구글 지도 검색 결과에 영업시간과 리뷰 데이터가 제공되지 않아 주말 운영 상황과 아이들을 위한 시설 여부를 판단할 수 없습니다. 다만 '키즈다쿵2 수원광교점'은 이름상 아이 동반을 위한 시설로 보입니다.",
+      "conditions": [
+        {
+          "label": "광교 근처 카페",
+          "status": "met",
+          "note": "상위 10개 모두 2000m 이내 위치",
+          "id": "location-dist"
+        },
+        {
+          "label": "주말(토·일) 영업 확인",
+          "status": "unknown",
+          "note": "검색 결과에 영업시간 정보 미포함",
+          "id": "weekend-ops"
+        },
+        {
+          "label": "아이 동반 친화적인 카페",
+          "status": "unknown",
+          "note": "searchable=false 및 리뷰 데이터 부재로 판단 불가",
+          "id": "kid-friendly"
+        }
+      ],
+      "placeNotes": [
+        {
+          "placeId": "68964366",
+          "note": "카페 이름에 '키즈다쿵2'로 표기되어 아이 동반을 위한 시설로 추정됨"
+        }
+      ],
+      "placeEvidence": [
+        {
+          "placeId": "594190255",
+          "items": [
+            {
+              "conditionId": "location-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "99m",
+              "source": "api"
+            },
+            {
+              "conditionId": "weekend-ops",
+              "kind": "openNow",
+              "status": "unknown",
+              "evidence": "영업시간 미확인",
+              "source": "api"
+            }
+          ]
+        },
+        {
+          "placeId": "641030911",
+          "items": [
+            {
+              "conditionId": "location-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "205m",
+              "source": "api"
+            },
+            {
+              "conditionId": "weekend-ops",
+              "kind": "openNow",
+              "status": "unknown",
+              "evidence": "영업시간 미확인",
+              "source": "api"
+            }
+          ]
+        },
+        {
+          "placeId": "172854407",
+          "items": [
+            {
+              "conditionId": "location-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "206m",
+              "source": "api"
+            },
+            {
+              "conditionId": "weekend-ops",
+              "kind": "openNow",
+              "status": "unknown",
+              "evidence": "영업시간 미확인",
+              "source": "api"
+            }
+          ]
+        },
+        {
+          "placeId": "27122533",
+          "items": [
+            {
+              "conditionId": "location-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "207m",
+              "source": "api"
+            },
+            {
+              "conditionId": "weekend-ops",
+              "kind": "openNow",
+              "status": "unknown",
+              "evidence": "영업시간 미확인",
+              "source": "api"
+            }
+          ]
+        },
+        {
+          "placeId": "68964366",
+          "items": [
+            {
+              "conditionId": "location-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "214m",
+              "source": "api"
+            },
+            {
+              "conditionId": "weekend-ops",
+              "kind": "openNow",
+              "status": "unknown",
+              "evidence": "영업시간 미확인",
+              "source": "api"
+            }
+          ]
+        },
+        {
+          "placeId": "1561992480",
+          "items": [
+            {
+              "conditionId": "location-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "222m",
+              "source": "api"
+            },
+            {
+              "conditionId": "weekend-ops",
+              "kind": "openNow",
+              "status": "unknown",
+              "evidence": "영업시간 미확인",
+              "source": "api"
+            }
+          ]
+        },
+        {
+          "placeId": "387995436",
+          "items": [
+            {
+              "conditionId": "location-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "238m",
+              "source": "api"
+            },
+            {
+              "conditionId": "weekend-ops",
+              "kind": "openNow",
+              "status": "unknown",
+              "evidence": "영업시간 미확인",
+              "source": "api"
+            }
+          ]
+        },
+        {
+          "placeId": "161881719",
+          "items": [
+            {
+              "conditionId": "location-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "258m",
+              "source": "api"
+            },
+            {
+              "conditionId": "weekend-ops",
+              "kind": "openNow",
+              "status": "unknown",
+              "evidence": "영업시간 미확인",
+              "source": "api"
+            }
+          ]
+        },
+        {
+          "placeId": "152916094",
+          "items": [
+            {
+              "conditionId": "location-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "279m",
+              "source": "api"
+            },
+            {
+              "conditionId": "weekend-ops",
+              "kind": "openNow",
+              "status": "unknown",
+              "evidence": "영업시간 미확인",
+              "source": "api"
+            }
+          ]
+        },
+        {
+          "placeId": "27473221",
+          "items": [
+            {
+              "conditionId": "location-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "301m",
+              "source": "api"
+            },
+            {
+              "conditionId": "weekend-ops",
+              "kind": "openNow",
+              "status": "unknown",
+              "evidence": "영업시간 미확인",
+              "source": "api"
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "검색 결과에 영업시간 정보가 없어 주말 운영 여부를 확인할 수 없습니다",
+        "리뷰 데이터가 제공되지 않아 아이 동반 적합성(안전성, 키즈시설, 분위기)을 판단할 수 없습니다",
+        "주차, 반려동물 동반, 영업시간, 휴무일 정보는 지도 API로 확인 불가능합니다"
+      ],
+      "suggestions": [
+        "키즈다쿵2 수원광교점을 먼저 확인한 후 다른 카페들을 비교해 보세요",
+        "각 카페의 공식 웹사이트나 전화로 주말 영업 여부와 어린이 시설 여부를 직접 문의해 보세요",
+        "리뷰가 있는 카페 중심으로 검색하거나 모바일 앱에서 실시간 운영 상태를 확인해 보세요"
+      ],
+      "mode": "llm"
+    }
+  }
+}

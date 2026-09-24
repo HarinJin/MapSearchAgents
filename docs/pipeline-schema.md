@@ -178,7 +178,7 @@ interface TimeCondition {
 
 ## 4. generate-page.js 입력 — `APP_DATA`
 
-`APP_DATA`는 `AgentResponse`(2번)에 `guide`(3번, 있는 경우)를 병합한 형태입니다. 필수 필드 검증은 `node scripts/validate-page-data.js`가 코드로 수행하며, 검증 규칙은 스크립트 자체와 `.claude/agents/page-validator.md`의 "Critical Fields" 표를 참조하세요 (이 문서는 검증 규칙을 중복 정의하지 않습니다).
+`APP_DATA`는 `AgentResponse`(2번)에 `guide`(3번, 있는 경우)를 병합한 형태입니다. 필수 필드 검증은 `node scripts/validate-page-data.js`가 코드로 수행하며, 검증 규칙은 스크립트 자체와 `.claude/agents-retired/page-validator.md`의 "Critical Fields" 표(은퇴한 에이전트 문서지만 필드 규칙은 유효)를 참조하세요 (이 문서는 검증 규칙을 중복 정의하지 않습니다).
 
 ## 캐시
 

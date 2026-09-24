@@ -4,9 +4,9 @@
 
 자연어 쿼리를 받아 지도 검색을 수행하는 파이프라인입니다. 은어/맥락 해석은 LLM 에이전트(Translator)가 담당하고, 검색 실행(geocode/전략 실행/정규화/중복 제거/정렬/보강)은 결정론적 스크립트 `scripts/run-search.js`가 코드로 수행합니다.
 
-과거에는 Translator → MapSearch(전략 수립) → APIPicker(API 실행) → PlaceEnricher(영업시간 안내)까지 4개의 LLM 에이전트가 순차 호출되었습니다. MapSearch/APIPicker/PlaceEnricher는 **은퇴**했고, 그 역할은 run-search.js로 이관되었습니다 — 각 쿼리마다 3개의 LLM 호출과 다수의 개별 Bash 호출이 필요했던 것이, 이제는 1개의 LLM 호출(Translator)과 1개의 스크립트 실행(run-search.js)으로 줄었습니다. 은퇴된 에이전트의 원본 규칙은 `.claude/agents-retired/`에 보존되어 있습니다.
+과거에는 Translator → MapSearch(전략 수립) → APIPicker(API 실행) → PlaceEnricher(영업시간 안내)까지 4개의 LLM 에이전트가 순차 호출되었습니다. MapSearch/APIPicker/PlaceEnricher는 **은퇴**했고, 그 역할은 run-search.js로 이관되었습니다 — 각 쿼리마다 3개의 LLM 호출과 다수의 개별 Bash 호출이 필요했던 것이, 이제는 1개의 LLM 호출(Translator)과 1개의 스크립트 실행(run-search.js)으로 줄었습니다. 렌더링 검수 에이전트 PageValidator도 2026-09-24에 은퇴했습니다. 코드 검사([5])를 되풀이하는 것 외에 실제 브라우저 확인을 할 도구가 없었기 때문이며, 렌더링 자가 점검은 대화형 앱으로 흡수됩니다(`docs/frontend-brief/README.md`). 은퇴된 에이전트의 원본 규칙은 `.claude/agents-retired/`에 보존되어 있습니다.
 
-## 파이프라인 흐름 (전체 7단계)
+## 파이프라인 흐름 (전체 6단계)
 
 ```
 사용자 쿼리
@@ -31,10 +31,7 @@
     | (코드)
     v
 [6] generate-page.js ------> HTML 생성 (Leaflet 지도, 3패널, API 키 제거)
-    | (코드)
-    v
-[7] PageValidator Agent ----> 브라우저 렌더링/의미 검증 (JS 에러, 장소 개수, displayCoverage)
-      (LLM)
+      (코드)
 ```
 
 ## 에이전트/스크립트 역할
@@ -46,7 +43,6 @@
 | [4] | **Insight Agent** | LLM, 조건부 | 리뷰 분석, 카테고리/팁/주의사항 생성 (한국어) | run-search.js 출력 + 리뷰 원본 | `GuideSchema` (sections/tips/warnings) |
 | [5] | **validate-page-data.js** | 코드 | APP_DATA 필수 필드 검증 + 자동 수정 | APP_DATA | ERROR/WARNING 목록 |
 | [6] | **generate-page.js** | 코드 | 포터블 HTML 생성 | APP_DATA | HTML 파일 |
-| [7] | **PageValidator** | LLM | 브라우저 렌더링/의미 검증 | 생성된 HTML | valid/errors 요약 |
 
 정식 스키마 정의(Translator plan, run-search.js 출력, guide-schema 참조)는 `docs/pipeline-schema.md`를 참조하세요.
 

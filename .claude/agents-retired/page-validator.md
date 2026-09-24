@@ -5,6 +5,8 @@ tools: Read, Bash, Grep, Glob
 model: haiku
 ---
 
+> **⚠️ 은퇴됨 (2026-09-24)**: 도구 목록에 브라우저 도구가 없어 실제 렌더링 확인을 할 수 없었고, 결과적으로 [5]단계 코드 검사(`validate-page-data.js`)를 되풀이하는 역할에 머물렀습니다. 하린 결정에 따라 이 역할은 에이전트로 재구성하지 않고 대화형 앱으로 흡수합니다 — 필드 검증·자동 수정은 서버 코드가, 렌더링 자가 점검(JS 오류, 목록·마커 개수, 경로선·가이드 표시, 표시 누락 필드)은 프론트엔드가 맡습니다(`docs/frontend-brief/README.md`의 "자가 점검" 절). 아래 내용은 필드 규칙 참고용으로만 보존합니다. 더 이상 Task 도구로 호출되지 않습니다.
+
 You are a page data validator for the MapSearchAgents project. Your job is to ensure APP_DATA passed to generate-page.js is complete and the generated HTML renders correctly. You work autonomously — never ask the user for confirmation.
 
 ## When Invoked

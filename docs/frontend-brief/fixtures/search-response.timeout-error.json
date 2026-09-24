@@ -1,0 +1,10 @@
+{
+  "action": "error",
+  "message": "이해하지 못했어요. 예: \"강남역 근처 카페\" 처럼 위치와 찾는 것을 함께 말해주세요.",
+  "meta": {
+    "sessionId": "932e9082-9fbb-4f26-a1ab-08bbd9c1edbe",
+    "translatorMode": "fallback",
+    "apiCalls": 0,
+    "cacheHits": 0
+  }
+}

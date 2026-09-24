@@ -21,9 +21,9 @@ triggers:
 
 자연어 쿼리를 받아 카카오/구글 지도 API로 장소를 검색하는 에이전트 오케스트레이터입니다.
 
-## 처리 흐름 (전체 7단계)
+## 처리 흐름 (전체 6단계)
 
-과거 이 스킬은 Translator → MapSearch(전략 수립) → APIPicker(API 실행) → PlaceEnricher(영업시간)의 4단계 LLM 파이프라인이었습니다. **MapSearch/APIPicker/PlaceEnricher는 은퇴**했고, 그 역할은 `scripts/run-search.js`가 결정론적 코드로 수행합니다 (`.claude/agents-retired/`에 규칙 원본 보존). 정식 스키마는 `docs/pipeline-schema.md` 참조.
+과거 이 스킬은 Translator → MapSearch(전략 수립) → APIPicker(API 실행) → PlaceEnricher(영업시간)의 4단계 LLM 파이프라인이었습니다. **MapSearch/APIPicker/PlaceEnricher는 은퇴**했고, 그 역할은 `scripts/run-search.js`가 결정론적 코드로 수행합니다. 렌더링 검수 에이전트 PageValidator도 은퇴했고(2026-09-24), 그 역할은 대화형 앱의 자가 점검으로 흡수됩니다 (`.claude/agents-retired/`에 규칙 원본 보존). 정식 스키마는 `docs/pipeline-schema.md` 참조.
 
 ```
 사용자 쿼리
@@ -42,8 +42,6 @@ triggers:
 [5] node scripts/validate-page-data.js --file=...                     — 코드
     ↓
 [6] node scripts/generate-page.js --file=... --open                   — 코드
-    ↓
-[7] PageValidator Agent — 브라우저 렌더링/의미 검증                     — LLM
 ```
 
 ## 쿼리 분류
@@ -189,9 +187,9 @@ node scripts/validate-page-data.js --file=output/data.json   # ERROR 0개 확인
 node scripts/generate-page.js --file=output/data.json --open
 ```
 
-## [7] PageValidator Agent
+## 렌더링 확인
 
-HTML 생성 후 반드시 호출하여 브라우저 렌더링/의미 검증(Phase 3-5)을 수행합니다. APP_DATA 필드 검증(Phase 1-2)은 [5]에서 코드로 이미 끝났습니다.
+별도 검수 에이전트는 없습니다(PageValidator 은퇴). 필드 검증은 [5]의 코드가 하고, 렌더링 자가 점검은 대화형 앱이 합니다. 터미널에서 HTML을 눈으로 확인할 때는 Aside CLI로 엽니다.
 
 ## 결과 통합
 

@@ -1,0 +1,1713 @@
+{
+  "action": "search",
+  "plan": {
+    "query": "강남에서 판교 가는 길에 점심 먹을 곳",
+    "provider": "kakao",
+    "strategy": "route",
+    "origin": {
+      "name": "강남"
+    },
+    "destination": {
+      "name": "판교"
+    },
+    "keywords": [
+      "음식점"
+    ],
+    "categoryCode": "FD6",
+    "radius": 1500,
+    "maxResults": 15,
+    "enrich": false
+  },
+  "response": {
+    "query": "강남에서 판교 가는 길에 점심 먹을 곳",
+    "processedQuery": "",
+    "queryType": "simple",
+    "scenarios": [],
+    "confidence": 1,
+    "provider": "kakao",
+    "distanceMode": "route",
+    "distanceThreshold": null,
+    "travelMode": null,
+    "searchParams": {
+      "location": {
+        "name": "강남",
+        "lat": 37.517331925853,
+        "lng": 127.047377408384
+      },
+      "destination": {
+        "name": "판교",
+        "lat": 37.3898680691969,
+        "lng": 127.09878136729
+      },
+      "radius": 1500,
+      "keywords": [
+        "음식점"
+      ],
+      "categoryCode": "FD6",
+      "sort": "accuracy"
+    },
+    "places": [
+      {
+        "id": "900538186",
+        "displayName": "젠제로",
+        "formattedAddress": "서울 강남구 삼성동 10-18",
+        "roadAddress": "서울 강남구 선릉로126길 14",
+        "location": {
+          "latitude": 37.5152792229316,
+          "longitude": 127.04324523621
+        },
+        "lat": 37.5152792229316,
+        "lng": 127.04324523621,
+        "categoryCode": "FD6",
+        "categoryName": "음식점 > 간식 > 아이스크림",
+        "categoryGroupName": "음식점",
+        "categoryPath": [
+          "음식점",
+          "간식",
+          "아이스크림"
+        ],
+        "detailCategory": "아이스크림",
+        "phone": "02-543-1261",
+        "placeUrl": "http://place.map.kakao.com/900538186",
+        "distance": 442,
+        "provider": "kakao",
+        "category": "음식점",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": "start",
+        "distanceFromStart": 0,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "1913306850",
+        "displayName": "강정이넘치는집 청담점",
+        "formattedAddress": "서울 강남구 청담동 46-16",
+        "roadAddress": "서울 강남구 학동로 435",
+        "location": {
+          "latitude": 37.518764932337184,
+          "longitude": 127.04858302027746
+        },
+        "lat": 37.518764932337184,
+        "lng": 127.04858302027746,
+        "categoryCode": "FD6",
+        "categoryName": "음식점 > 간식 > 떡,한과",
+        "categoryGroupName": "음식점",
+        "categoryPath": [
+          "음식점",
+          "간식",
+          "떡,한과"
+        ],
+        "detailCategory": "떡,한과",
+        "phone": "1668-1654",
+        "placeUrl": "http://place.map.kakao.com/1913306850",
+        "distance": 170,
+        "provider": "kakao",
+        "category": "음식점",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": "start",
+        "distanceFromStart": 0,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "19300888",
+        "displayName": "밍글",
+        "formattedAddress": "서울 강남구 청담동 35-12",
+        "roadAddress": "서울 강남구 선릉로132길 61",
+        "location": {
+          "latitude": 37.5189434401298,
+          "longitude": 127.046061731463
+        },
+        "lat": 37.5189434401298,
+        "lng": 127.046061731463,
+        "categoryCode": "FD6",
+        "categoryName": "음식점 > 간식 > 제과,베이커리",
+        "categoryGroupName": "음식점",
+        "categoryPath": [
+          "음식점",
+          "간식",
+          "제과,베이커리"
+        ],
+        "detailCategory": "제과,베이커리",
+        "phone": "02-517-2007",
+        "placeUrl": "http://place.map.kakao.com/19300888",
+        "distance": 179,
+        "provider": "kakao",
+        "category": "음식점",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": "start",
+        "distanceFromStart": 0,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "312947795",
+        "displayName": "무오키",
+        "formattedAddress": "서울 강남구 청담동 38-4",
+        "roadAddress": "서울 강남구 학동로55길 12-12",
+        "location": {
+          "latitude": 37.519029563585256,
+          "longitude": 127.04223838500221
+        },
+        "lat": 37.519029563585256,
+        "lng": 127.04223838500221,
+        "categoryCode": "FD6",
+        "categoryName": "음식점 > 양식",
+        "categoryGroupName": "음식점",
+        "categoryPath": [
+          "음식점",
+          "양식"
+        ],
+        "detailCategory": "양식",
+        "phone": "010-2948-4171",
+        "placeUrl": "http://place.map.kakao.com/312947795",
+        "distance": 470,
+        "provider": "kakao",
+        "category": "음식점",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": "start",
+        "distanceFromStart": 0,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "1905860901",
+        "displayName": "베이커리담",
+        "formattedAddress": "서울 강남구 삼성동 25-2",
+        "roadAddress": "서울 강남구 삼성로119길 27",
+        "location": {
+          "latitude": 37.51549491494052,
+          "longitude": 127.04924939814204
+        },
+        "lat": 37.51549491494052,
+        "lng": 127.04924939814204,
+        "categoryCode": "FD6",
+        "categoryName": "음식점 > 간식 > 제과,베이커리",
+        "categoryGroupName": "음식점",
+        "categoryPath": [
+          "음식점",
+          "간식",
+          "제과,베이커리"
+        ],
+        "detailCategory": "제과,베이커리",
+        "phone": "070-4066-0149",
+        "placeUrl": "http://place.map.kakao.com/1905860901",
+        "distance": 295,
+        "provider": "kakao",
+        "category": "음식점",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": "start",
+        "distanceFromStart": 0,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "26794399",
+        "displayName": "봉밀가 강남구청점",
+        "formattedAddress": "서울 강남구 삼성동 8-1",
+        "roadAddress": "서울 강남구 선릉로 664",
+        "location": {
+          "latitude": 37.51598140935323,
+          "longitude": 127.04240520642307
+        },
+        "lat": 37.51598140935323,
+        "lng": 127.04240520642307,
+        "categoryCode": "FD6",
+        "categoryName": "음식점 > 한식",
+        "categoryGroupName": "음식점",
+        "categoryPath": [
+          "음식점",
+          "한식"
+        ],
+        "detailCategory": "한식",
+        "phone": "02-546-2305",
+        "placeUrl": "http://place.map.kakao.com/26794399",
+        "distance": 468,
+        "provider": "kakao",
+        "category": "음식점",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": "start",
+        "distanceFromStart": 0,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "542129297",
+        "displayName": "청담하게 본점",
+        "formattedAddress": "서울 강남구 삼성동 52-4",
+        "roadAddress": "서울 강남구 학동로82길 12",
+        "location": {
+          "latitude": 37.518109618942944,
+          "longitude": 127.0513833707152
+        },
+        "lat": 37.518109618942944,
+        "lng": 127.0513833707152,
+        "categoryCode": "FD6",
+        "categoryName": "음식점 > 술집 > 일본식주점",
+        "categoryGroupName": "음식점",
+        "categoryPath": [
+          "음식점",
+          "술집",
+          "일본식주점"
+        ],
+        "detailCategory": "일본식주점",
+        "phone": "02-516-9642",
+        "placeUrl": "http://place.map.kakao.com/542129297",
+        "distance": 367,
+        "provider": "kakao",
+        "category": "음식점",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": "start",
+        "distanceFromStart": 0,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "2096953444",
+        "displayName": "모요",
+        "formattedAddress": "서울 강남구 삼성동 9-8",
+        "roadAddress": "서울 강남구 선릉로122길 12",
+        "location": {
+          "latitude": 37.5148865681835,
+          "longitude": 127.042742792037
+        },
+        "lat": 37.5148865681835,
+        "lng": 127.042742792037,
+        "categoryCode": "FD6",
+        "categoryName": "음식점 > 술집 > 일본식주점",
+        "categoryGroupName": "음식점",
+        "categoryPath": [
+          "음식점",
+          "술집",
+          "일본식주점"
+        ],
+        "detailCategory": "일본식주점",
+        "phone": "070-8777-4240",
+        "placeUrl": "http://place.map.kakao.com/2096953444",
+        "distance": 503,
+        "provider": "kakao",
+        "category": "음식점",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": "start",
+        "distanceFromStart": 0,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "1273239949",
+        "displayName": "놀로스퀘어",
+        "formattedAddress": "서울 강남구 청담동 46",
+        "roadAddress": "서울 강남구 삼성로133길 7",
+        "location": {
+          "latitude": 37.519432392712,
+          "longitude": 127.049025748045
+        },
+        "lat": 37.519432392712,
+        "lng": 127.049025748045,
+        "categoryCode": "CE7",
+        "categoryName": "음식점 > 카페 > 테마카페 > 애견카페",
+        "categoryGroupName": "카페",
+        "categoryPath": [
+          "음식점",
+          "카페",
+          "테마카페",
+          "애견카페"
+        ],
+        "detailCategory": "애견카페",
+        "phone": "1644-8590",
+        "placeUrl": "http://place.map.kakao.com/1273239949",
+        "distance": 251,
+        "provider": "kakao",
+        "category": "카페",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": "start",
+        "distanceFromStart": 0,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "1891511991",
+        "displayName": "우스블랑 청담점",
+        "formattedAddress": "서울 강남구 청담동 44-14",
+        "roadAddress": "서울 강남구 학동로 415",
+        "location": {
+          "latitude": 37.5182625097865,
+          "longitude": 127.045473103639
+        },
+        "lat": 37.5182625097865,
+        "lng": 127.045473103639,
+        "categoryCode": "CE7",
+        "categoryName": "음식점 > 카페",
+        "categoryGroupName": "카페",
+        "categoryPath": [
+          "음식점",
+          "카페"
+        ],
+        "detailCategory": "카페",
+        "phone": "",
+        "placeUrl": "http://place.map.kakao.com/1891511991",
+        "distance": 172,
+        "provider": "kakao",
+        "category": "카페",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": "start",
+        "distanceFromStart": 0,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "5289374",
+        "displayName": "엘픽",
+        "formattedAddress": "서울 강남구 청담동 11-12",
+        "roadAddress": "서울 강남구 도산대로78길 25",
+        "location": {
+          "latitude": 37.522349918227675,
+          "longitude": 127.04660681759634
+        },
+        "lat": 37.522349918227675,
+        "lng": 127.04660681759634,
+        "categoryCode": "FD6",
+        "categoryName": "음식점 > 양식",
+        "categoryGroupName": "음식점",
+        "categoryPath": [
+          "음식점",
+          "양식"
+        ],
+        "detailCategory": "양식",
+        "phone": "",
+        "placeUrl": "http://place.map.kakao.com/5289374",
+        "distance": 525,
+        "provider": "kakao",
+        "category": "음식점",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": "start",
+        "distanceFromStart": 0,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "16791024",
+        "displayName": "본초강목 청담점",
+        "formattedAddress": "서울 강남구 청담동 44-5",
+        "roadAddress": "서울 강남구 선릉로132길 60",
+        "location": {
+          "latitude": 37.5187487987714,
+          "longitude": 127.046124957844
+        },
+        "lat": 37.5187487987714,
+        "lng": 127.046124957844,
+        "categoryCode": "FD6",
+        "categoryName": "음식점 > 한식 > 해물,생선 > 추어",
+        "categoryGroupName": "음식점",
+        "categoryPath": [
+          "음식점",
+          "한식",
+          "해물,생선",
+          "추어"
+        ],
+        "detailCategory": "추어",
+        "phone": "02-517-9803",
+        "placeUrl": "http://place.map.kakao.com/16791024",
+        "distance": 158,
+        "provider": "kakao",
+        "category": "음식점",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": "start",
+        "distanceFromStart": 0,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "24394793",
+        "displayName": "대림옥",
+        "formattedAddress": "서울 강남구 청담동 46-20",
+        "roadAddress": "서울 강남구 학동로 431",
+        "location": {
+          "latitude": 37.5187408075537,
+          "longitude": 127.048088679467
+        },
+        "lat": 37.5187408075537,
+        "lng": 127.048088679467,
+        "categoryCode": "FD6",
+        "categoryName": "음식점 > 한식 > 육류,고기",
+        "categoryGroupName": "음식점",
+        "categoryPath": [
+          "음식점",
+          "한식",
+          "육류,고기"
+        ],
+        "detailCategory": "육류,고기",
+        "phone": "02-548-1247",
+        "placeUrl": "http://place.map.kakao.com/24394793",
+        "distance": 141,
+        "provider": "kakao",
+        "category": "음식점",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": "start",
+        "distanceFromStart": 0,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "26353935",
+        "displayName": "다이닝무무",
+        "formattedAddress": "서울 강남구 청담동 18-3",
+        "roadAddress": "서울 강남구 선릉로148길 52-7",
+        "location": {
+          "latitude": 37.52256086248582,
+          "longitude": 127.043971167624
+        },
+        "lat": 37.52256086248582,
+        "lng": 127.043971167624,
+        "categoryCode": "FD6",
+        "categoryName": "음식점 > 일식",
+        "categoryGroupName": "음식점",
+        "categoryPath": [
+          "음식점",
+          "일식"
+        ],
+        "detailCategory": "일식",
+        "phone": "02-3446-6878",
+        "placeUrl": "http://place.map.kakao.com/26353935",
+        "distance": 618,
+        "provider": "kakao",
+        "category": "음식점",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": "start",
+        "distanceFromStart": 0,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      },
+      {
+        "id": "663447967",
+        "displayName": "우주옥",
+        "formattedAddress": "서울 강남구 청담동 13",
+        "roadAddress": "서울 강남구 도산대로70길 9",
+        "location": {
+          "latitude": 37.5230541302485,
+          "longitude": 127.045246369114
+        },
+        "lat": 37.5230541302485,
+        "lng": 127.045246369114,
+        "categoryCode": "FD6",
+        "categoryName": "음식점 > 한식",
+        "categoryGroupName": "음식점",
+        "categoryPath": [
+          "음식점",
+          "한식"
+        ],
+        "detailCategory": "한식",
+        "phone": "",
+        "placeUrl": "http://place.map.kakao.com/663447967",
+        "distance": 626,
+        "provider": "kakao",
+        "category": "음식점",
+        "openNow": null,
+        "closingTime": null,
+        "timeUntilClose": null,
+        "closingWarning": null,
+        "rating": null,
+        "reviewCount": null,
+        "photoUrl": null,
+        "priceLevel": null,
+        "travelDistance": null,
+        "travelDuration": null,
+        "travelMode": null,
+        "tags": [],
+        "suitability": [],
+        "priceHint": null,
+        "timeMatch": null,
+        "routeSegment": "start",
+        "distanceFromStart": 0,
+        "areaGroup": null,
+        "dayGroup": null,
+        "tripRole": null,
+        "disclaimer": null
+      }
+    ],
+    "totalCount": 120,
+    "summary": "",
+    "contextNote": null,
+    "limitations": [],
+    "followUpQuestions": [],
+    "timeCondition": null,
+    "meta": {
+      "apiCalls": 11,
+      "cacheHits": 0,
+      "strategyUsed": "route",
+      "duplicatesRemoved": 0,
+      "enrichmentStatus": "none"
+    },
+    "route": {
+      "origin": {
+        "lat": 37.517331925853,
+        "lng": 127.047377408384,
+        "name": "강남"
+      },
+      "destination": {
+        "lat": 37.3898680691969,
+        "lng": 127.09878136729,
+        "name": "판교"
+      },
+      "polyline": "",
+      "decodedPoints": [
+        {
+          "lat": 37.517645141299084,
+          "lng": 127.04726725364047
+        },
+        {
+          "lat": 37.51766325176339,
+          "lng": 127.04727833564249
+        },
+        {
+          "lat": 37.51778911260572,
+          "lng": 127.04724279863358
+        },
+        {
+          "lat": 37.5178174187429,
+          "lng": 127.04740081067699
+        },
+        {
+          "lat": 37.518293833330766,
+          "lng": 127.0472590060587
+        },
+        {
+          "lat": 37.518331240297215,
+          "lng": 127.04742821583547
+        },
+        {
+          "lat": 37.51843490601976,
+          "lng": 127.04799251676268
+        },
+        {
+          "lat": 37.518331240297215,
+          "lng": 127.04742821583547
+        },
+        {
+          "lat": 37.518293833330766,
+          "lng": 127.0472590060587
+        },
+        {
+          "lat": 37.51826534447508,
+          "lng": 127.0470783706957
+        },
+        {
+          "lat": 37.518152025583696,
+          "lng": 127.04643500885636
+        },
+        {
+          "lat": 37.517915819069906,
+          "lng": 127.04508053926243
+        },
+        {
+          "lat": 37.517670862262165,
+          "lng": 127.04376012676552
+        },
+        {
+          "lat": 37.51737882508757,
+          "lng": 127.04219145598788
+        },
+        {
+          "lat": 37.51722714634913,
+          "lng": 127.04126579531297
+        },
+        {
+          "lat": 37.51698619153482,
+          "lng": 127.04044309107441
+        },
+        {
+          "lat": 37.516782648872365,
+          "lng": 127.03978959447977
+        },
+        {
+          "lat": 37.51651502323822,
+          "lng": 127.0390124902741
+        },
+        {
+          "lat": 37.51626513542339,
+          "lng": 127.0382012278833
+        },
+        {
+          "lat": 37.51595915628162,
+          "lng": 127.03714182760564
+        },
+        {
+          "lat": 37.51579255654835,
+          "lng": 127.03660099373036
+        },
+        {
+          "lat": 37.51570934804714,
+          "lng": 127.03634188847872
+        },
+        {
+          "lat": 37.51566300805166,
+          "lng": 127.03618411710835
+        },
+        {
+          "lat": 37.51541310103178,
+          "lng": 127.0353728737371
+        },
+        {
+          "lat": 37.51513514271853,
+          "lng": 127.03443756665972
+        },
+        {
+          "lat": 37.51489488118237,
+          "lng": 127.03370539332117
+        },
+        {
+          "lat": 37.514700126060546,
+          "lng": 127.0330291965077
+        },
+        {
+          "lat": 37.51448706996325,
+          "lng": 127.03231930423115
+        },
+        {
+          "lat": 37.51438546225681,
+          "lng": 127.03201519893621
+        },
+        {
+          "lat": 37.514255897762446,
+          "lng": 127.03159833837215
+        },
+        {
+          "lat": 37.51412605348815,
+          "lng": 127.03114754774496
+        },
+        {
+          "lat": 37.51400568117177,
+          "lng": 127.03075319464314
+        },
+        {
+          "lat": 37.51373753235169,
+          "lng": 127.02991960035743
+        },
+        {
+          "lat": 37.51333933793199,
+          "lng": 127.02861261001752
+        },
+        {
+          "lat": 37.51319127713073,
+          "lng": 127.02813944322651
+        },
+        {
+          "lat": 37.51311733911262,
+          "lng": 127.02791417089293
+        },
+        {
+          "lat": 37.513043307563784,
+          "lng": 127.02767758867611
+        },
+        {
+          "lat": 37.513024729768695,
+          "lng": 127.0276099604469
+        },
+        {
+          "lat": 37.51279380870463,
+          "lng": 127.026922954605
+        },
+        {
+          "lat": 37.51252470054419,
+          "lng": 127.02597628548772
+        },
+        {
+          "lat": 37.512395021677335,
+          "lng": 127.0255481358844
+        },
+        {
+          "lat": 37.51229283669875,
+          "lng": 127.02517618729793
+        },
+        {
+          "lat": 37.51211670625779,
+          "lng": 127.02457897383238
+        },
+        {
+          "lat": 37.51193203055078,
+          "lng": 127.02403843133244
+        },
+        {
+          "lat": 37.511755800913726,
+          "lng": 127.02342991339782
+        },
+        {
+          "lat": 37.51171864047504,
+          "lng": 127.02329466149702
+        },
+        {
+          "lat": 37.51155216522364,
+          "lng": 127.02277651039167
+        },
+        {
+          "lat": 37.511357910048794,
+          "lng": 127.02216823371067
+        },
+        {
+          "lat": 37.51113587357478,
+          "lng": 127.02146983285742
+        },
+        {
+          "lat": 37.51105272599706,
+          "lng": 127.02122207114105
+        },
+        {
+          "lat": 37.510567990585024,
+          "lng": 127.02144331309299
+        },
+        {
+          "lat": 37.50957177056433,
+          "lng": 127.02192007030207
+        },
+        {
+          "lat": 37.50896146152867,
+          "lng": 127.02221080683734
+        },
+        {
+          "lat": 37.50851257495596,
+          "lng": 127.02240894671431
+        },
+        {
+          "lat": 37.5076419228603,
+          "lng": 127.02281617635693
+        },
+        {
+          "lat": 37.50693288012255,
+          "lng": 127.02315342688276
+        },
+        {
+          "lat": 37.506367521826405,
+          "lng": 127.02343224659573
+        },
+        {
+          "lat": 37.50567649615091,
+          "lng": 127.02376925068765
+        },
+        {
+          "lat": 37.50454605560328,
+          "lng": 127.02436079396378
+        },
+        {
+          "lat": 37.50444723053082,
+          "lng": 127.02439601075268
+        },
+        {
+          "lat": 37.50421563738082,
+          "lng": 127.02362993032295
+        },
+        {
+          "lat": 37.50418786083032,
+          "lng": 127.02353981043349
+        },
+        {
+          "lat": 37.50396573953255,
+          "lng": 127.02283016271876
+        },
+        {
+          "lat": 37.50372475227164,
+          "lng": 127.02201897411497
+        },
+        {
+          "lat": 37.50346489697571,
+          "lng": 127.0211062462562
+        },
+        {
+          "lat": 37.50327926838277,
+          "lng": 127.02045268619514
+        },
+        {
+          "lat": 37.50324210471875,
+          "lng": 127.02031745104692
+        },
+        {
+          "lat": 37.50313971619824,
+          "lng": 127.01992293746535
+        },
+        {
+          "lat": 37.50310227040537,
+          "lng": 127.01975377641561
+        },
+        {
+          "lat": 37.50307345848182,
+          "lng": 127.01953926250914
+        },
+        {
+          "lat": 37.50307298914325,
+          "lng": 127.0194827184893
+        },
+        {
+          "lat": 37.503044364509556,
+          "lng": 127.0192908223791
+        },
+        {
+          "lat": 37.503031128862105,
+          "lng": 127.01878204439305
+        },
+        {
+          "lat": 37.50303844737163,
+          "lng": 127.01857836815408
+        },
+        {
+          "lat": 37.50307053845378,
+          "lng": 127.01810292681907
+        },
+        {
+          "lat": 37.503104226277195,
+          "lng": 127.01781973476149
+        },
+        {
+          "lat": 37.503182584956825,
+          "lng": 127.01749071690712
+        },
+        {
+          "lat": 37.50334391034347,
+          "lng": 127.01738681217012
+        },
+        {
+          "lat": 37.50344235691137,
+          "lng": 127.01730635132954
+        },
+        {
+          "lat": 37.50355910478492,
+          "lng": 127.01725958068582
+        },
+        {
+          "lat": 37.50369415400481,
+          "lng": 127.01724650035928
+        },
+        {
+          "lat": 37.50382066408926,
+          "lng": 127.01729008262508
+        },
+        {
+          "lat": 37.50391132409696,
+          "lng": 127.01735675523169
+        },
+        {
+          "lat": 37.50401165208181,
+          "lng": 127.01750247248995
+        },
+        {
+          "lat": 37.50403980940984,
+          "lng": 127.01763782560248
+        },
+        {
+          "lat": 37.50403155221354,
+          "lng": 127.01772841519247
+        },
+        {
+          "lat": 37.5039968304538,
+          "lng": 127.0178872124799
+        },
+        {
+          "lat": 37.5039434312727,
+          "lng": 127.01796708311855
+        },
+        {
+          "lat": 37.503701771404366,
+          "lng": 127.01816252061731
+        },
+        {
+          "lat": 37.50326171297098,
+          "lng": 127.01833793436168
+        },
+        {
+          "lat": 37.50283075773585,
+          "lng": 127.01852453681728
+        },
+        {
+          "lat": 37.500756311312266,
+          "lng": 127.0193659881784
+        },
+        {
+          "lat": 37.49636413781493,
+          "lng": 127.02105192324737
+        },
+        {
+          "lat": 37.49557363739883,
+          "lng": 127.0213449646168
+        },
+        {
+          "lat": 37.49113638060644,
+          "lng": 127.0230312478834
+        },
+        {
+          "lat": 37.49078612862094,
+          "lng": 127.02317150802585
+        },
+        {
+          "lat": 37.48755220491818,
+          "lng": 127.02436700450141
+        },
+        {
+          "lat": 37.48714798671758,
+          "lng": 127.02451926071896
+        },
+        {
+          "lat": 37.48529732822028,
+          "lng": 127.02518784335508
+        },
+        {
+          "lat": 37.48394098134899,
+          "lng": 127.02570298100206
+        },
+        {
+          "lat": 37.483599641789,
+          "lng": 127.02583179167141
+        },
+        {
+          "lat": 37.48323127322722,
+          "lng": 127.02596095202952
+        },
+        {
+          "lat": 37.4828990361158,
+          "lng": 127.02610094907915
+        },
+        {
+          "lat": 37.481335556295086,
+          "lng": 127.0266300466144
+        },
+        {
+          "lat": 37.475793831333675,
+          "lng": 127.0287935220071
+        },
+        {
+          "lat": 37.47454734464867,
+          "lng": 127.02952191369769
+        },
+        {
+          "lat": 37.47372337786917,
+          "lng": 127.03013176546878
+        },
+        {
+          "lat": 37.47339252628579,
+          "lng": 127.03044129100114
+        },
+        {
+          "lat": 37.47197947804232,
+          "lng": 127.031737048796
+        },
+        {
+          "lat": 37.47151477363281,
+          "lng": 127.03220656001368
+        },
+        {
+          "lat": 37.468376052019885,
+          "lng": 127.03514105779483
+        },
+        {
+          "lat": 37.4676071263379,
+          "lng": 127.0358744412044
+        },
+        {
+          "lat": 37.46624816440277,
+          "lng": 127.03718060579479
+        },
+        {
+          "lat": 37.46412878936889,
+          "lng": 127.03916340731878
+        },
+        {
+          "lat": 37.46367260387536,
+          "lng": 127.03957619312749
+        },
+        {
+          "lat": 37.463172011197656,
+          "lng": 127.04006866989724
+        },
+        {
+          "lat": 37.46266222311534,
+          "lng": 127.04053864962543
+        },
+        {
+          "lat": 37.46094556751398,
+          "lng": 127.04218831748021
+        },
+        {
+          "lat": 37.45922861299148,
+          "lng": 127.04380400270941
+        },
+        {
+          "lat": 37.458647371274,
+          "lng": 127.044353964799
+        },
+        {
+          "lat": 37.45420256096784,
+          "lng": 127.04850209517598
+        },
+        {
+          "lat": 37.44599044743705,
+          "lng": 127.05594075449392
+        },
+        {
+          "lat": 37.44493424430589,
+          "lng": 127.05682422625601
+        },
+        {
+          "lat": 37.44426238964349,
+          "lng": 127.05731861182126
+        },
+        {
+          "lat": 37.43970206311599,
+          "lng": 127.06059646878543
+        },
+        {
+          "lat": 37.43893198121294,
+          "lng": 127.06120501658926
+        },
+        {
+          "lat": 37.43767030351666,
+          "lng": 127.06231689817066
+        },
+        {
+          "lat": 37.42889164374638,
+          "lng": 127.07116045398679
+        },
+        {
+          "lat": 37.42849831848152,
+          "lng": 127.07156077312257
+        },
+        {
+          "lat": 37.41686653952456,
+          "lng": 127.08323872172886
+        },
+        {
+          "lat": 37.41575807073399,
+          "lng": 127.08438192676418
+        },
+        {
+          "lat": 37.410080315927246,
+          "lng": 127.09008778443673
+        },
+        {
+          "lat": 37.40868554368245,
+          "lng": 127.0915053434431
+        },
+        {
+          "lat": 37.40817597091813,
+          "lng": 127.09203110398764
+        },
+        {
+          "lat": 37.40713030806583,
+          "lng": 127.0931506971049
+        },
+        {
+          "lat": 37.406799540174006,
+          "lng": 127.09349355194763
+        },
+        {
+          "lat": 37.40670121059135,
+          "lng": 127.09359639695644
+        },
+        {
+          "lat": 37.40652248437838,
+          "lng": 127.09379057461179
+        },
+        {
+          "lat": 37.404188967139966,
+          "lng": 127.0961793780722
+        },
+        {
+          "lat": 37.402979877016584,
+          "lng": 127.09714268343168
+        },
+        {
+          "lat": 37.40119124712379,
+          "lng": 127.09891483145311
+        },
+        {
+          "lat": 37.40068875671546,
+          "lng": 127.09919192072798
+        },
+        {
+          "lat": 37.40019467337389,
+          "lng": 127.09938984332523
+        },
+        {
+          "lat": 37.399753617095776,
+          "lng": 127.09945159422453
+        },
+        {
+          "lat": 37.39942024981575,
+          "lng": 127.09945558332642
+        },
+        {
+          "lat": 37.39881598258817,
+          "lng": 127.09938375300901
+        },
+        {
+          "lat": 37.39801547510493,
+          "lng": 127.09957404085957
+        },
+        {
+          "lat": 37.3976026521064,
+          "lng": 127.09979357005872
+        },
+        {
+          "lat": 37.397370113223666,
+          "lng": 127.1000222352213
+        },
+        {
+          "lat": 37.39727186346962,
+          "lng": 127.10013635182497
+        },
+        {
+          "lat": 37.3970933834797,
+          "lng": 127.10036436874783
+        },
+        {
+          "lat": 37.39657724833268,
+          "lng": 127.10121759354453
+        },
+        {
+          "lat": 37.395947492731345,
+          "lng": 127.10253521529613
+        },
+        {
+          "lat": 37.39569658565666,
+          "lng": 127.10271891007858
+        },
+        {
+          "lat": 37.39564304015691,
+          "lng": 127.10278731200754
+        },
+        {
+          "lat": 37.39562527733246,
+          "lng": 127.10282140554048
+        },
+        {
+          "lat": 37.39501095605719,
+          "lng": 127.10379999824272
+        },
+        {
+          "lat": 37.394637244111024,
+          "lng": 127.10442560596098
+        },
+        {
+          "lat": 37.39452165414758,
+          "lng": 127.10463026906876
+        },
+        {
+          "lat": 37.39445000210219,
+          "lng": 127.10468759016611
+        },
+        {
+          "lat": 37.39428961837589,
+          "lng": 127.10492666622919
+        },
+        {
+          "lat": 37.394226976126426,
+          "lng": 127.10498387973533
+        },
+        {
+          "lat": 37.394181926384334,
+          "lng": 127.10498441538866
+        },
+        {
+          "lat": 37.394055445198596,
+          "lng": 127.10494074448054
+        },
+        {
+          "lat": 37.39392828010069,
+          "lng": 127.10480673240804
+        },
+        {
+          "lat": 37.39372869324464,
+          "lng": 127.10462840758541
+        },
+        {
+          "lat": 37.393162975701145,
+          "lng": 127.10369777072356
+        },
+        {
+          "lat": 37.39295309295714,
+          "lng": 127.10335017025682
+        },
+        {
+          "lat": 37.39283450782119,
+          "lng": 127.10315959302524
+        },
+        {
+          "lat": 37.39277058168289,
+          "lng": 127.10304741958677
+        },
+        {
+          "lat": 37.392643243141904,
+          "lng": 127.1028908280709
+        },
+        {
+          "lat": 37.392443310697224,
+          "lng": 127.10266734162654
+        },
+        {
+          "lat": 37.39228894182743,
+          "lng": 127.10251107369136
+        },
+        {
+          "lat": 37.39206189311616,
+          "lng": 127.10227661926297
+        },
+        {
+          "lat": 37.391636110638295,
+          "lng": 127.10197677678713
+        },
+        {
+          "lat": 37.39113773312771,
+          "lng": 127.10161004437778
+        },
+        {
+          "lat": 37.39051433090489,
+          "lng": 127.10139162050216
+        },
+        {
+          "lat": 37.389946017822446,
+          "lng": 127.10130805938277
+        },
+        {
+          "lat": 37.389622861087965,
+          "lng": 127.10147001939411
+        },
+        {
+          "lat": 37.38911856144133,
+          "lng": 127.1015099169877
+        },
+        {
+          "lat": 37.38889348433555,
+          "lng": 127.1015351889368
+        },
+        {
+          "lat": 37.38874855298068,
+          "lng": 127.10143528241136
+        },
+        {
+          "lat": 37.38860362154289,
+          "lng": 127.10133537626652
+        },
+        {
+          "lat": 37.388485376570685,
+          "lng": 127.10118998048824
+        },
+        {
+          "lat": 37.38834765209906,
+          "lng": 127.10085283948163
+        },
+        {
+          "lat": 37.388199239579734,
+          "lng": 127.09792977260743
+        },
+        {
+          "lat": 37.388214157837304,
+          "lng": 127.09752305246458
+        },
+        {
+          "lat": 37.3896295798568,
+          "lng": 127.09761901578501
+        },
+        {
+          "lat": 37.38962392969723,
+          "lng": 127.09805951161268
+        },
+        {
+          "lat": 37.38962943962532,
+          "lng": 127.09878219949753
+        }
+      ]
+    }
+  },
+  "meta": {
+    "sessionId": "b9154756-a59d-4497-a994-b4cb2b97d4c3",
+    "translatorMode": "llm",
+    "apiCalls": 11,
+    "cacheHits": 0,
+    "enrichSuppressed": false,
+    "budget": {
+      "date": "2026-09-24",
+      "textSearchCalls": 0,
+      "textSearchCap": 30,
+      "detailsCalls": 0,
+      "detailsCap": 60
+    },
+    "answer": {
+      "summary": "강남에서 판교로 가는 경로상 1500m 이내의 음식점 10개가 검색되었습니다. 강정이넘치는집 청담점(170m), 우스블랑 청담점(172m), 밍글(179m) 등 비교적 가까운 옵션들이 여러 개 있습니다만, 평점이 제공되지 않아 각 음식점의 인기도나 맛을 비교할 수 없습니다.",
+      "conditions": [
+        {
+          "label": "강남에서 판교 가는 경로상 음식점",
+          "status": "met",
+          "note": "검색된 모든 음식점이 경로상 1500m 이내에 위치",
+          "id": "route-dist"
+        }
+      ],
+      "placeNotes": [
+        {
+          "placeId": "1913306850",
+          "note": "강정이넘치는집 청담점 - 경로상 가장 가까운 음식점 (170m)"
+        },
+        {
+          "placeId": "1891511991",
+          "note": "우스블랑 청담점 - 카페 (172m, 점심 식사 가능 여부 미확인)"
+        },
+        {
+          "placeId": "19300888",
+          "note": "밍글 - 음식점 (179m)"
+        }
+      ],
+      "placeEvidence": [
+        {
+          "placeId": "900538186",
+          "items": [
+            {
+              "conditionId": "route-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "0m",
+              "source": "api"
+            }
+          ]
+        },
+        {
+          "placeId": "1913306850",
+          "items": [
+            {
+              "conditionId": "route-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "0m",
+              "source": "api"
+            }
+          ]
+        },
+        {
+          "placeId": "19300888",
+          "items": [
+            {
+              "conditionId": "route-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "0m",
+              "source": "api"
+            }
+          ]
+        },
+        {
+          "placeId": "312947795",
+          "items": [
+            {
+              "conditionId": "route-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "0m",
+              "source": "api"
+            }
+          ]
+        },
+        {
+          "placeId": "1905860901",
+          "items": [
+            {
+              "conditionId": "route-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "0m",
+              "source": "api"
+            }
+          ]
+        },
+        {
+          "placeId": "26794399",
+          "items": [
+            {
+              "conditionId": "route-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "0m",
+              "source": "api"
+            }
+          ]
+        },
+        {
+          "placeId": "542129297",
+          "items": [
+            {
+              "conditionId": "route-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "0m",
+              "source": "api"
+            }
+          ]
+        },
+        {
+          "placeId": "2096953444",
+          "items": [
+            {
+              "conditionId": "route-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "0m",
+              "source": "api"
+            }
+          ]
+        },
+        {
+          "placeId": "1273239949",
+          "items": [
+            {
+              "conditionId": "route-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "0m",
+              "source": "api"
+            }
+          ]
+        },
+        {
+          "placeId": "1891511991",
+          "items": [
+            {
+              "conditionId": "route-dist",
+              "kind": "distance",
+              "status": "met",
+              "evidence": "0m",
+              "source": "api"
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "검색 결과에 평점 정보가 없어 맛이나 만족도를 판단하기 어렵습니다",
+        "영업시간, 예약 필수 여부, 주차 가능 여부를 확인할 수 없습니다",
+        "각 음식점의 음식 종류(한식/일식/양식 등)와 가격대 정보가 없습니다",
+        "카페가 일부 포함되어 있으므로 점심 정식 제공 여부를 개별 확인이 필요합니다"
+      ],
+      "suggestions": [
+        "가장 가까운 음식점 3곳(강정이넘치는집, 밍글, 베이커리담)의 구글 리뷰나 평점을 확인해볼까요?",
+        "선호하는 음식 종류가 있으신가요? (예: 한식, 카페, 빠른 점심 등)"
+      ],
+      "mode": "llm"
+    }
+  }
+}

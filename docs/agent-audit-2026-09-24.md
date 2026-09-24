@@ -152,7 +152,7 @@
 | ✅ 완료 | `references/recommend-playbook.md` | Recommender | 7가지 렌즈, 확인 가능/불가 기준, 확인 불가 조건의 대체물, 상황별 숨은 필요 |
 | 1 | `references/situation-needs.md` (신규) | Translator · Recommender | `slang-context.md`의 연령·성별 표를 "누구와·무엇을 하러 → 필요한 것·방문을 망치는 것" 표로 교체. 추천 플레이북 3번 표를 원본으로 옮겨 둘이 같이 쓴다 |
 | 2 | `docs/pipeline-schema.md`에 조건 추적 양식 추가 | Translator(터미널·앱) · 답변 합성기 · Recommender | 앱의 `conditions`(id·kind·searchable·reason)를 정식 양식으로 올리고, 사전의 '리뷰 체크' 단어를 실을 칸 추가 |
-| 3 | `references/render-check.md` (신규) | PageValidator | Aside로 페이지 열기(내 탭만, 코드는 즉시 실행 함수로 감싸기) → 콘솔 에러 0개 → 목록 개수·마커 개수 → 경로선·가이드 탭 확인 |
+| 3 | ~~`references/render-check.md`~~ → 앱 자가 점검 명세 | 대화형 앱 | PageValidator 은퇴로 브라우저 검수 절차 대신 앱이 스스로 점검한다. 명세는 `docs/frontend-brief/README.md` 7절 |
 | 4 | `.claude/agents/answer-synth.md` (신규) | 앱 | 앱에만 있던 답변 합성기를 역할카드로 올림 |
 | 5 | 옛 양식 정리 | Translator | `slang-time`·`slang-distance`·`strategy-*`의 은퇴 시절 양식을 걷어내거나 "역사" 절로 내림 |
 
@@ -230,7 +230,7 @@ Translator 바로 뒤에서 **검색과 동시에** 부른다. 결과를 기다�
 | P0 | 추천 에이전트 연결 (터미널) — Translator 직후 검색과 동시 호출, 응답 끝 표시, `followUpQuestions` 저장 및 HTML 표시 | 루트 `CLAUDE.md`, `SKILL.md`, `docs/pipeline-schema.md`, `templates/travel-planner.html` |
 | P0 | 추천 에이전트 연결 (앱) — 역할카드+플레이북을 읽어 지시문으로 쓰고, 검색과 동시 호출, 칩 표시 | `app/server.mjs`, `app/public/app.js` |
 | P1 | 두 벌 통합 — 앱 번역기·가이드 합성기도 역할카드 파일을 읽어 쓰게, 답변 합성기는 역할카드로 승격 | `app/server.mjs`, `.claude/agents/answer-synth.md`(신규) |
-| P1 | PageValidator 처리 (하린 결정 필요) | `page-validator.md`, 루트 `CLAUDE.md` [7] |
+| ✅ 완료 | PageValidator 은퇴, 역할은 앱으로 흡수 (하린 결정 2026-09-24) — 서버 검증 + 프론트 자가 점검 명세는 `docs/frontend-brief/README.md` 7절 | `.claude/agents-retired/page-validator.md`, 루트 `CLAUDE.md`, `SKILL.md`, `docs/pipeline-overview.md`, `README.md` |
 | P1 | 조건 추적 양식 정식화 + '리뷰 체크' 단어 복원 + 터미널 Translator에도 적용 | `docs/pipeline-schema.md`, `translator.md` |
 | P1 | 고정관념 표 → 상황→필요 사전 | `slang-context.md`, `situation-needs.md`(신규) |
 | P1 | 옛 양식·옛 예시 정리 (우동, PlaceEnricher, Playwright, 옛 경로) | `slang-time.md`, `slang-distance.md`, `strategy-*.md`, `insight.md`, `run-search.js` 주석, `README.md` |
@@ -239,6 +239,13 @@ Translator 바로 뒤에서 **검색과 동시에** 부른다. 결과를 기다�
 | P2 | 추천 칩 클릭 기록 → 플레이북 렌즈 순서 조정 | `app/server.mjs`, 플레이북 |
 
 ---
+
+## 5-1. 하린 결정 반영 (같은 날 추가)
+
+- **PageValidator**: 에이전트로 재구성하지 않고 역할을 앱으로 흡수한다. 역할카드는 은퇴 폴더로 옮겼다. 역할카드는 이제 translator · insight · recommender 3개다.
+- **모델 정책**: haiku는 단순 검색에만 쓰고 나머지 판단은 sonnet이 한다. sonnet 결과가 오기 전에는 가벼운 곁가지(에코, 지도 선이동, 질문 방식 팁)를 먼저 띄운다.
+- **추천 연결 방식**: 검색과 동시에 부르고 늦게 오면 나중에 붙이는 방식(A)에 캐릭터 연출(시각적 교란)을 더한다.
+- **프론트엔드**: 다른 세션이 리디자인한다. 발주서는 `docs/frontend-brief/README.md`에 있다.
 
 ## 6. 이번 작업에서 한 일
 

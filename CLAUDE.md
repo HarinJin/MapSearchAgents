@@ -4,11 +4,11 @@
 
 ## 역할
 
-사용자의 자연어 쿼리를 받아 Translator 에이전트로 검색 plan을 생성하고, `scripts/run-search.js`로 검색을 결정론적으로 실행한 뒤, 필요 시 Insight 에이전트로 가이드를 생성하고, HTML 시각화 페이지를 만들어 검증까지 마친 최종 결과를 사용자에게 전달합니다.
+사용자의 자연어 쿼리를 받아 Translator 에이전트로 검색 plan을 생성하고, `scripts/run-search.js`로 검색을 결정론적으로 실행한 뒤, 필요 시 Insight 에이전트로 가이드를 생성하고, 필수 필드를 코드로 검증한 뒤 HTML 시각화 페이지를 만들어 최종 결과를 사용자에게 전달합니다.
 
-## 파이프라인 개요 (전체 7단계)
+## 파이프라인 개요 (전체 6단계)
 
-과거의 MapSearch(전략 수립)·APIPicker(API 실행)·PlaceEnricher(영업시간 안내) 에이전트는 **은퇴**했습니다. 그 역할은 결정론적 스크립트 `scripts/run-search.js`가 코드로 수행합니다(geocode → 전략 실행 → 정규화 → 중복 제거 → 정렬 → 조건부 Google 보강, 파일 캐시 자동 적용). 은퇴된 에이전트 원본은 `.claude/agents-retired/`에 규칙 참고용으로만 보존되어 있습니다.
+과거의 MapSearch(전략 수립)·APIPicker(API 실행)·PlaceEnricher(영업시간 안내) 에이전트는 **은퇴**했습니다. 그 역할은 결정론적 스크립트 `scripts/run-search.js`가 코드로 수행합니다(geocode → 전략 실행 → 정규화 → 중복 제거 → 정렬 → 조건부 Google 보강, 파일 캐시 자동 적용). 렌더링 검수 에이전트 PageValidator도 2026-09-24에 은퇴했습니다. 필수 필드 검증은 [5]의 코드가, 렌더링 자가 점검은 대화형 앱이 맡습니다(`docs/frontend-brief/README.md`의 "자가 점검" 절). 은퇴된 에이전트 원본은 `.claude/agents-retired/`에 규칙 참고용으로만 보존되어 있습니다.
 
 ```
 사용자 쿼리
@@ -28,8 +28,6 @@
     ↓
 [6] node scripts/generate-page.js --file=... --open                   — 코드
     HTML 시각화 페이지 생성
-    ↓
-[7] PageValidator 에이전트 — 브라우저 렌더링/의미 검증                   — LLM
 ```
 
 **정식 스키마 계약**: Translator의 plan 스키마와 run-search.js의 출력 스키마는 `docs/pipeline-schema.md`에 정의되어 있습니다. 이 문서와 스키마가 다르면 `docs/pipeline-schema.md`가 우선합니다.
@@ -40,7 +38,6 @@
 |------|--------|
 | [3] Google 보강 | run-search.js 내부에서 결과 ≥5개이면 자동 실행. Translator가 `plan.enrich: true`를 명시하면 결과 수와 무관하게 강제 실행 (시간 조건이 있는 쿼리는 항상 이렇게 설정) |
 | [4] Insight 에이전트 | [3]에서 Google 보강이 실행되어 리뷰 데이터가 확보된 경우에만 호출 |
-| [7] PageValidator | HTML 생성 후 항상 호출 (예외 없음) |
 
 ## [2] Translator 호출
 
@@ -127,28 +124,9 @@ ERROR가 1개라도 있으면 **generate-page.js를 실행하지 않고** 스크
 node scripts/generate-page.js --file=output/data.json --open
 ```
 
-## [7] PageValidator 호출 (CRITICAL — 반드시 실행)
+## 렌더링 확인 (PageValidator 은퇴 후)
 
-HTML 생성 후 브라우저 렌더링/의미 검증을 위해 반드시 호출합니다 (Phase 3-5만 수행 — Phase 1-2인 APP_DATA 필드 검증은 위 [5]에서 코드로 이미 끝났습니다):
-
-```
-Task(
-  subagent_type: "page-validator",
-  prompt: "생성된 HTML의 렌더링을 검증해주세요.
-  파일: output/{filename}.html
-  원본 쿼리: '{쿼리}'
-  예상 장소 수: {N}
-  provider: {kakao|google}"
-)
-```
-
-Playwright MCP 도구로 브라우저 검증:
-1. `browser_navigate` → HTML 열기
-2. `browser_console_messages(level="error")` → JS 에러 0개 확인
-3. `browser_snapshot` → 장소 목록 listitem 개수 = 예상 장소 수 확인
-4. 지도 마커 button 개수 확인
-
-**JS 에러가 있으면**: 원인 파악 → APP_DATA 수정 → 재생성 → 재검증
+HTML 생성 뒤 별도 검수 에이전트를 부르지 않습니다. 필수 필드 검증은 [5]에서 코드로 끝났고, 렌더링 자가 점검(JS 오류, 목록·마커 개수, 경로선 표시)은 대화형 앱의 프론트엔드가 맡습니다. 터미널에서 생성한 HTML을 눈으로 확인해야 하면 Operator가 Aside CLI(`mcp__aside__repl`)로 직접 엽니다. Playwright 계열은 쓰지 않습니다.
 
 ## 경로 시각화 필수 규칙 (CRITICAL)
 
@@ -275,7 +253,7 @@ Translator가 반환하는 `plan.provider` 필드에 따라 검색 API를 결정
    - **수집했으면 반드시 표시한다. 수집만 하고 표시 안 하는 것은 버그다.**
    - 데이터에 새로운 필드를 추가할 때, 반드시 `templates/travel-planner.html`의 `KNOWN_RENDERED_FIELDS`에 등록하고 카드 템플릿에 렌더링 코드를 추가할 것
    - 또는 `renderExtraFields()` 자동 렌더링에 의존 (등록 안 된 필드는 자동으로 표시됨)
-   - PageValidator Phase 5의 `displayCoverage` WARNING이 0이어야 정상
+   - `validate-page-data.js`의 `displayCoverage` WARNING이 0이어야 정상
    - 평점, 영업시간, 가격 등 사용자에게 중요한 필드는 반드시 명시적 렌더링 코드로 표시
 
 ## 응답 형식

@@ -33,16 +33,11 @@ A map search system built on Claude's multi-agent architecture. A single LLM age
                 │  → generate-page.js   │   APP_DATA fields, then renders the HTML map
                 └───────────┬───────────┘
                             │
-                ┌───────────▼───────────┐
-                │   ✅  PageValidator   │   LLM. Verifies the rendered HTML in a real
-                │      (LLM)            │   browser (console errors, place counts)
-                └───────────┬───────────┘
-                            │
                     📍 Final Results
                   (with map links & context)
 ```
 
-The three LLM stages that used to exist between Translator and the HTML output — MapSearch (strategy planner), APIPicker (API executor), and PlaceEnricher (hours lookup) — have been **retired**. Their logic now lives in `scripts/run-search.js`, which performs the same steps deterministically and is cheaper and more reliable to re-run (their original prompts are kept for reference in `.claude/agents-retired/`).
+The three LLM stages that used to exist between Translator and the HTML output — MapSearch (strategy planner), APIPicker (API executor), and PlaceEnricher (hours lookup) — have been **retired**. Their logic now lives in `scripts/run-search.js`, which performs the same steps deterministically and is cheaper and more reliable to re-run (their original prompts are kept for reference in `.claude/agents-retired/`). The post-render PageValidator agent was retired as well (2026-09-24): it had no browser tool and only re-ran the stage-5 code check, so render self-checks move into the conversational app's frontend.
 
 ## Features
 
@@ -68,7 +63,6 @@ The three LLM stages that used to exist between Translator and the HTML output �
 | 4 | **Insight** | LLM, conditional | Analyzes reviews into guide sections/tips/warnings (only when ≥5 results and review data exist) |
 | 5 | **validate-page-data.js** | Code | Verifies required `APP_DATA` fields before HTML generation, auto-fixes common gaps |
 | 6 | **generate-page.js** | Code | Renders the standalone HTML map |
-| 7 | **PageValidator** | LLM | Verifies the rendered HTML in a real browser (console errors, place/marker counts) |
 
 Full schema contracts for the Translator's `SearchPlan` output and `run-search.js`'s `AgentResponse` output live in [`docs/pipeline-schema.md`](docs/pipeline-schema.md); a narrative walkthrough of the pipeline is in [`docs/pipeline-overview.md`](docs/pipeline-overview.md).
 
@@ -203,11 +197,12 @@ MapSearchAgents/
 │   ├── agents/                  # Active agent definitions
 │   │   ├── translator.md       # NL → SearchPlan interpreter
 │   │   ├── insight.md          # Review analysis → guide sections (conditional)
-│   │   └── page-validator.md   # Post-render browser verification
+│   │   └── recommender.md      # Suggests follow-up queries users wouldn't think to ask (v0 draft)
 │   ├── agents-retired/          # Retired agents, kept for reference only
 │   │   ├── map-search.md       # Was: search strategy planner
 │   │   ├── api-picker.md       # Was: API executor
-│   │   └── place-enricher.md   # Was: opening-hours enrichment
+│   │   ├── place-enricher.md   # Was: opening-hours enrichment
+│   │   └── page-validator.md   # Was: post-render check (moved into the app frontend)
 │   └── skills/
 │       └── map-search/         # Skill config + reference docs (slang dictionaries, guide schema)
 ├── app/                          # Conversational local web app (npm run app)

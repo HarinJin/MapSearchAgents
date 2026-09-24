@@ -1,0 +1,207 @@
+[
+  {
+    "userMessage": "강남에서 판교 가는 길에 점심 먹을 곳",
+    "model": "sonnet",
+    "seconds": 24.7,
+    "output": {
+      "situation": "강남에서 판교로 이동하며 점심 먹을 곳을 찾음 — 이동수단(차량 추정)·인원·정확한 시간은 모름",
+      "recommendations": [
+        {
+          "lens": "hidden-condition",
+          "query": "강남에서 판교 가는 길 점심 맛집 중 주차 가능한 곳",
+          "why": "이동 중 들르는 거면 주차 여부가 제일 크게 발목 잡아요",
+          "trigger": "가는 길",
+          "feasibility": "verify-onsite",
+          "cost": "free"
+        },
+        {
+          "lens": "next-stop",
+          "query": "판교에서 점심 먹고 갈 카페",
+          "why": "점심 먹고 나면 근처에서 커피 한 잔 하기 좋아요",
+          "trigger": "판교",
+          "feasibility": "searchable",
+          "cost": "free"
+        }
+      ],
+      "skipReason": null
+    }
+  },
+  {
+    "userMessage": "판교 카페 추천해줘",
+    "model": "sonnet",
+    "seconds": 22,
+    "output": {
+      "situation": "판교에서 카페를 찾음 — 누구와·목적·이동수단은 모름",
+      "recommendations": [
+        {
+          "lens": "situation",
+          "query": "판교에서 노트북 작업하기 좋은 카페",
+          "why": "카페 쓰임새를 말하면 콘센트나 좌석 조건까지 맞춰 찾아요",
+          "trigger": "없음(필터식 질문)",
+          "feasibility": "partial",
+          "cost": "free"
+        },
+        {
+          "lens": "real-distance",
+          "query": "판교역에서 걸어서 5분 안 카페",
+          "why": "역에서 가까우면 약속이나 이동 전후로 들르기 편해요",
+          "trigger": "판교",
+          "feasibility": "searchable",
+          "cost": "free"
+        }
+      ],
+      "skipReason": null
+    }
+  },
+  {
+    "userMessage": "주말에 아이랑 갈 만한 카페 광교에서",
+    "model": "sonnet",
+    "seconds": 40.5,
+    "output": {
+      "situation": "주말에 아이와 광교 카페를 찾음 — 아이 나이·인원·이동수단은 모름",
+      "recommendations": [
+        {
+          "lens": "hidden-condition",
+          "query": "광교에서 아이랑 갈 카페, 노키즈존 아닌 곳",
+          "why": "아이랑 가면 노키즈존이 가장 흔한 헛걸음이에요",
+          "trigger": "아이랑",
+          "feasibility": "verify-onsite",
+          "cost": "free"
+        },
+        {
+          "lens": "hidden-condition",
+          "query": "광교에서 아이 놀이공간 있는 카페",
+          "why": "놀 공간이 있으면 아이도 지루하지 않고 편해요",
+          "trigger": "아이랑",
+          "feasibility": "partial",
+          "cost": "free"
+        },
+        {
+          "lens": "next-stop",
+          "query": "광교에서 아이랑 뛰어놀 수 있는 공원",
+          "why": "카페 다음 갈 곳도 같은 동네에서 바로 찾을 수 있어요",
+          "trigger": "아이랑",
+          "feasibility": "searchable",
+          "cost": "free"
+        }
+      ],
+      "skipReason": null
+    }
+  },
+  {
+    "userMessage": "내일 강남에서 판교로 출장 가는데 점심 먹을 데",
+    "model": "sonnet",
+    "seconds": 33.9,
+    "output": {
+      "situation": "내일 강남에서 판교로 출장 가며 점심 먹을 곳을 찾음 — 동행·이동수단은 모름",
+      "recommendations": [
+        {
+          "lens": "route",
+          "query": "강남에서 판교 가는 길에 들를 점심 맛집",
+          "why": "이동하는 날이면 도착지보다 가는 길 위가 편해요",
+          "trigger": "강남에서 판교로 출장",
+          "feasibility": "searchable",
+          "cost": "free"
+        }
+      ],
+      "skipReason": null
+    }
+  },
+  {
+    "userMessage": "30대 부부가 5-6세 아이를 데리고 방문할 카페",
+    "model": "sonnet",
+    "seconds": 44.4,
+    "output": {
+      "situation": "30대 부부가 5~6세 아이와 함께 갈 카페를 찾음 — 지역·이동수단은 모름",
+      "recommendations": [
+        {
+          "lens": "hidden-condition",
+          "query": "아이랑 갈 카페 중 노키즈존 아닌 곳",
+          "why": "5~6세 아이랑이면 노키즈존이 가장 흔한 헛걸음이에요",
+          "trigger": "5-6세 아이",
+          "feasibility": "verify-onsite",
+          "cost": "free"
+        },
+        {
+          "lens": "hidden-condition",
+          "query": "아이가 놀 수 있는 놀이공간 있는 카페",
+          "why": "미취학 아이랑 가면 가만히 앉아있기 힘들어서 놀 공간이 있으면 편해요",
+          "trigger": "5-6세 아이",
+          "feasibility": "partial",
+          "cost": "free"
+        },
+        {
+          "lens": "evidence",
+          "query": "리뷰에 아이 동반 후기 있는 카페만",
+          "why": "실제로 아이 데려간 후기가 있으면 노키즈존 걱정을 줄일 수 있어요",
+          "trigger": "아이를 데리고 방문할",
+          "feasibility": "partial",
+          "cost": "paid"
+        }
+      ],
+      "skipReason": null
+    }
+  },
+  {
+    "userMessage": "오사카 난바에서 라멘",
+    "model": "sonnet",
+    "seconds": 58.6,
+    "output": {
+      "situation": "오사카 난바에서 라멘집을 찾음 — 해외여행 중으로 보이나 동행·시점은 모름",
+      "recommendations": [
+        {
+          "lens": "real-distance",
+          "query": "난바역에서 걸어서 5분 안 라멘집",
+          "why": "역에서 멀면 여행 동선이 꼬이니 가까운 곳이 편해요",
+          "trigger": "난바",
+          "feasibility": "searchable",
+          "cost": "free"
+        },
+        {
+          "lens": "time",
+          "query": "지금 문 연 난바 라멘집",
+          "why": "일본은 정기휴무가 흔해서 지금 여는지 보면 헛걸음을 줄여요",
+          "trigger": "오사카",
+          "feasibility": "searchable",
+          "cost": "free"
+        },
+        {
+          "lens": "hidden-condition",
+          "query": "난바 라멘집 중 카드 결제 되는 곳",
+          "why": "현금·식권만 받는 라멘집이 많아서 미리 알면 편해요",
+          "trigger": "오사카",
+          "feasibility": "verify-onsite",
+          "cost": "free"
+        }
+      ],
+      "skipReason": null
+    }
+  },
+  {
+    "userMessage": "30대 여자 둘이 갈 만한 곳 성수에서, 술은 말고",
+    "model": "sonnet",
+    "seconds": 74,
+    "output": {
+      "situation": "성수에서 30대 여자 둘이 갈 곳을 찾음 — 목적과 이동수단은 모름, 술은 제외",
+      "recommendations": [
+        {
+          "lens": "situation",
+          "query": "성수에서 둘이 오래 앉아서 얘기하기 좋은 카페",
+          "why": "목적을 말하면 거기에 맞는 곳으로 좁혀드려요",
+          "trigger": "둘이",
+          "feasibility": "partial",
+          "cost": "free"
+        },
+        {
+          "lens": "real-distance",
+          "query": "성수역에서 걸어서 10분 안에 갈 만한 곳",
+          "why": "성수는 넓어서 역에서 가까운 데가 다니기 편해요",
+          "trigger": "성수",
+          "feasibility": "searchable",
+          "cost": "free"
+        }
+      ],
+      "skipReason": null
+    }
+  }
+]
