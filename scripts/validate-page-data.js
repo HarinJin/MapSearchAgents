@@ -10,10 +10,15 @@
  *   node scripts/validate-page-data.js --file=output/data.json
  *   cat data.json | node scripts/validate-page-data.js
  *   node scripts/validate-page-data.js --file=output/page.html  (HTML 내 APP_DATA 추출 검증)
+ *
+ * 모듈로도 쓴다: 대화형 앱(app/server.mjs)이 응답을 보내기 전에
+ * autoFixAppData() → validateAppData(data, { template: false })를 부른다.
  */
 
 import 'dotenv/config';
 import { readFileSync, existsSync } from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 import { KNOWN_RENDERED_FIELDS } from './types/rendered-fields.js';
@@ -50,7 +55,7 @@ const REQUIRED_PLACE_FIELDS = {
   lng: { type: 'number', critical: true, description: '경도' },
   categoryCode: { type: 'string', critical: true, description: '카테고리 코드' },
   provider: { type: 'string', critical: false, description: 'kakao | google' },
-  address: { type: 'string', critical: false, description: '주소 (address 또는 formattedAddress)' },
+  // 주소는 address/formattedAddress 둘 중 하나면 되므로 validateAppData()에서 따로 본다.
 };
 
 /** route 객체 필수 필드 (route가 존재할 때만) */
@@ -130,7 +135,11 @@ function validateFields(obj, schema, prefix, result) {
   }
 }
 
-function validateAppData(data) {
+/**
+ * @param {object} data APP_DATA 또는 run-search 응답
+ * @param {{template?: boolean}} [options] template=false면 HTML 템플릿 전용 점검(8번 표시 누락)을 건너뛴다.
+ */
+export function validateAppData(data, { template = true } = {}) {
   const result = new ValidationResult();
 
   if (!data || typeof data !== 'object') {
@@ -177,8 +186,9 @@ function validateAppData(data) {
         result.addWarning(`${prefix}.address`, '주소 없음 (address, formattedAddress 모두 없음)');
       }
 
-      // location 객체 체크 (lat/lng 외에 location 객체도 필요)
-      if (!place.location || typeof place.location.lat !== 'number') {
+      // location 객체 체크 (lat/lng 외에 location 객체도 필요).
+      // 정규화기(scripts/types/place.js)는 {latitude, longitude}로 만들고, 예전 데이터는 {lat, lng}다.
+      if (!place.location || (typeof place.location.lat !== 'number' && typeof place.location.latitude !== 'number')) {
         result.addWarning(`${prefix}.location`, 'location 객체 누락 (일부 기능 제한 가능)');
       }
 
@@ -257,7 +267,7 @@ function validateAppData(data) {
   // 8. Display Coverage — 데이터에 있지만 템플릿이 렌더링하지 않는 필드 감지
   const TEMPLATE_RENDERED_FIELDS = new Set(KNOWN_RENDERED_FIELDS);
 
-  if (Array.isArray(data.places) && data.places.length > 0) {
+  if (template && Array.isArray(data.places) && data.places.length > 0) {
     // Collect all unique non-null fields across all places
     const allFields = new Set();
     data.places.forEach(place => {
@@ -299,6 +309,57 @@ function validateAppData(data) {
 }
 
 // ============================================
+// 자동 수정 (루트 CLAUDE.md [5] 자동 수정 표)
+// ============================================
+
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+
+/**
+ * 표에 있는 누락만 채운다. data를 직접 고치고, 고친 내역을 돌려준다.
+ * @returns {Array<{field: string, fix: string}>}
+ */
+export function autoFixAppData(data) {
+  const fixes = [];
+  if (!data || typeof data !== 'object') return fixes;
+  const places = Array.isArray(data.places) ? data.places : [];
+  const first = places.find((p) => isNum(p?.lat) && isNum(p?.lng));
+
+  if (!data.searchParams || typeof data.searchParams !== 'object') {
+    if (first) {
+      data.searchParams = { location: { lat: first.lat, lng: first.lng }, radius: 5000 };
+      fixes.push({ field: 'searchParams', fix: '첫 장소 좌표 + 반경 5000' });
+    }
+  } else if (!isNum(data.searchParams.location?.lat) || !isNum(data.searchParams.location?.lng)) {
+    if (first) {
+      data.searchParams.location = { ...(data.searchParams.location || {}), lat: first.lat, lng: first.lng };
+      fixes.push({ field: 'searchParams.location', fix: '첫 장소 좌표로 대체' });
+    }
+  }
+
+  places.forEach((place, i) => {
+    if (!place || typeof place !== 'object') return;
+    if (!place.id) {
+      place.id = `place_${i}`;
+      fixes.push({ field: `places[${i}].id`, fix: `"place_${i}" 생성` });
+    }
+    if (!place.categoryCode) {
+      place.categoryCode = 'default';
+      fixes.push({ field: `places[${i}].categoryCode`, fix: '"default" 할당' });
+    }
+    if (!place.placeUrl && place.place_url) {
+      place.placeUrl = place.place_url;
+      fixes.push({ field: `places[${i}].placeUrl`, fix: 'place_url에서 복사' });
+    }
+  });
+
+  if (data.scenarios === undefined || data.scenarios === null) {
+    data.scenarios = [];
+    fixes.push({ field: 'scenarios', fix: '빈 배열' });
+  }
+  return fixes;
+}
+
+// ============================================
 // HTML에서 APP_DATA 추출
 // ============================================
 
@@ -331,14 +392,14 @@ function readStdin() {
 // Main
 // ============================================
 
-const argv = yargs(hideBin(process.argv))
-  .option('file', { alias: 'f', type: 'string', describe: 'JSON 또는 HTML 파일 경로' })
-  .option('json', { type: 'boolean', describe: 'JSON 출력', default: true })
-  .option('strict', { type: 'boolean', describe: 'WARNING도 실패로 처리', default: false })
-  .help()
-  .argv;
-
 async function main() {
+  const argv = yargs(hideBin(process.argv))
+    .option('file', { alias: 'f', type: 'string', describe: 'JSON 또는 HTML 파일 경로' })
+    .option('json', { type: 'boolean', describe: 'JSON 출력', default: true })
+    .option('strict', { type: 'boolean', describe: 'WARNING도 실패로 처리', default: false })
+    .help()
+    .argv;
+
   let rawInput;
 
   if (argv.file) {
@@ -381,7 +442,11 @@ async function main() {
   }
 }
 
-main().catch(err => {
-  console.error(JSON.stringify({ valid: false, error: err.message }));
-  process.exit(1);
-});
+// 모듈로 import될 때는 CLI를 돌리지 않는다.
+const isCli = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isCli) {
+  main().catch(err => {
+    console.error(JSON.stringify({ valid: false, error: err.message }));
+    process.exit(1);
+  });
+}

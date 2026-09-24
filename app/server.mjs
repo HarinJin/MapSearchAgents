@@ -23,7 +23,7 @@
 
 import 'dotenv/config';
 import http from 'http';
-import { readFile, writeFile, mkdir } from 'fs/promises';
+import { readFile, writeFile, mkdir, appendFile, stat } from 'fs/promises';
 import { readFileSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -40,13 +40,21 @@ import { decide } from '../scripts/decision/index.mjs';
 import { CONDITION_LABELS_KO } from '../scripts/decision/questions.mjs';
 import { TurnRegistry } from './turn-events.mjs';
 import { recommend } from './recommender.mjs';
-import { buildEcho, CATEGORY_WORDS, PLACE_STOPWORDS } from './echo.mjs';
+import { buildEcho, resolveAnchor, CATEGORY_WORDS, PLACE_STOPWORDS } from './echo.mjs';
+import { keywordSearch, geocode } from '../scripts/kakao-search.js';
+import { publicPhotoUrl, servePhoto } from './photos.mjs';
+import { validateAppData, autoFixAppData } from '../scripts/validate-page-data.js';
 
 const execFileAsync = promisify(execFile);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.join(__dirname, '..');
 const PUBLIC_DIR = path.join(__dirname, 'public');
+// The redesigned screen (web/, React) once built. Served at / when present;
+// the original screen stays at /legacy/ either way.
+const WEB_DIST_DIR = process.env.WEB_DIST_DIR ? path.resolve(process.env.WEB_DIST_DIR) : path.join(PROJECT_ROOT, 'web', 'dist');
+const PHOTO_CACHE_DIR = path.join(PROJECT_ROOT, '.cache', 'photos');
+const CLIENT_REPORT_DIR = path.join(PROJECT_ROOT, '.cache', 'client-reports');
 const GUIDES_DIR = path.join(PROJECT_ROOT, 'output', 'guides');
 const GENERATE_PAGE_SCRIPT = path.join(PROJECT_ROOT, 'scripts', 'generate-page.js');
 const BUDGET_FILE = path.join(PROJECT_ROOT, '.cache', 'app-budget.json');
@@ -83,6 +91,8 @@ const MAX_HISTORY = 6;
 // ---------------------------------------------------------------------------
 const GOOGLE_DAILY_SEARCH_CAP = process.env.GOOGLE_DAILY_SEARCH_CAP ? Number(process.env.GOOGLE_DAILY_SEARCH_CAP) : 30;
 const GOOGLE_DAILY_DETAILS_CAP = process.env.GOOGLE_DAILY_DETAILS_CAP ? Number(process.env.GOOGLE_DAILY_DETAILS_CAP) : 60;
+// Place Photo calls made by the /api/photo proxy (disk-cached, so each photo is billed once).
+const GOOGLE_DAILY_PHOTO_CAP = process.env.GOOGLE_DAILY_PHOTO_CAP ? Number(process.env.GOOGLE_DAILY_PHOTO_CAP) : 100;
 
 function todayKst() {
   const kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
@@ -98,13 +108,13 @@ async function loadBudget() {
     const raw = await readFile(BUDGET_FILE, 'utf-8');
     const parsed = JSON.parse(raw);
     if (parsed && parsed.date === date) {
-      budgetCache = { date, textSearchCalls: parsed.textSearchCalls || 0, detailsCalls: parsed.detailsCalls || 0 };
+      budgetCache = { date, textSearchCalls: parsed.textSearchCalls || 0, detailsCalls: parsed.detailsCalls || 0, photoCalls: parsed.photoCalls || 0 };
       return budgetCache;
     }
   } catch {
     // no budget file yet, or unreadable — start fresh for today
   }
-  budgetCache = { date, textSearchCalls: 0, detailsCalls: 0 };
+  budgetCache = { date, textSearchCalls: 0, detailsCalls: 0, photoCalls: 0 };
   return budgetCache;
 }
 
@@ -128,7 +138,9 @@ function budgetMetaFor(budget) {
     textSearchCalls: budget.textSearchCalls,
     textSearchCap: GOOGLE_DAILY_SEARCH_CAP,
     detailsCalls: budget.detailsCalls,
-    detailsCap: GOOGLE_DAILY_DETAILS_CAP
+    detailsCap: GOOGLE_DAILY_DETAILS_CAP,
+    photoCalls: budget.photoCalls || 0,
+    photoCap: GOOGLE_DAILY_PHOTO_CAP
   };
 }
 
@@ -206,6 +218,14 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.map': 'application/json; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
   '.ico': 'image/x-icon'
 };
 
@@ -687,7 +707,7 @@ const ANSWER_SYSTEM_PROMPT = `당신은 지도 검색 결과를 바탕으로 사
   "placeNotes": [{"placeId": "...", "note": "이 장소에 대한 한줄 맥락"}],
   "placeEvidence": [{"placeId": "...", "items": [{"conditionId": "...", "status": "met"|"likely"|"unknown"|"unmet", "evidence": "...", "source": "review"|"inference"}]}],
   "limitations": ["지도 API가 제공하지 않는 정보에 대한 안내"],
-  "suggestions": ["실행 가능한 자연어 문장 1-3개"]
+  "suggestions": ["사용자가 그대로 보낼 결과 조정 문장 0-3개"]
 }
 
 ## 규칙
@@ -712,8 +732,18 @@ const ANSWER_SYSTEM_PROMPT = `당신은 지도 검색 결과를 바탕으로 사
   - 근거가 전혀 없는 장소는 배열에서 통째로 생략해도 됩니다 (빈 items를 억지로 채우지 마세요).
 - limitations에는 지도 API가 제공하지 않는 정보(주차 요금, 영업시간, 반려동물 동반, 접근성 등)에 대한
   안내를 포함하세요.
-- suggestions는 사용자가 그대로 클릭해 다음 메시지로 보낼 수 있는 완결된 자연어 문장으로 작성하세요
-  (예: "리뷰에 주차 관련 언급이 있는 곳만 볼까요?").
+- suggestions는 이번 결과를 조정하는 다음 요청 0~3개입니다. 화면에서 누르면 그 문장이 그대로 사용자의 다음
+  메시지로 보내집니다. 그래서 **사용자가 입력창에 직접 칠 말투**로, **이 앱이 실제로 실행할 수 있는 것만** 씁니다.
+  - 실행할 수 있는 것:
+    - 이번 결과 좁히기: 거리("500m 안쪽만 보여줘"), 이름·업종 키워드("이름에 키즈 들어간 곳만 보여줘", "카페만 남겨줘")
+    - 새로 찾기: 범위 넓히기("반경 3km로 넓혀서 다시 찾아줘"), 다른 키워드("망원동 북카페로 다시 찾아줘"),
+      걸어서 N분("강남역에서 걸어서 10분 안 카페 찾아줘"), 가는 길 위("강남에서 판교 가는 길에 있는 카페 찾아줘"),
+      다른 동네("합정 근처로 다시 찾아줘")
+  - 쓰지 말 것: 리뷰 내용으로 거르기, 주차·노키즈존·콘센트·예약·반려동물 동반 여부로 거르기, 평점·리뷰 수로
+    정렬하기, 대상 두 개를 한 번에 찾기. 이 앱이 말 한마디로 실행하지 못하는 요청입니다.
+  - 앱이 사용자에게 묻거나 권하는 말투("~볼까요?", "~해 보세요", "~하시겠어요?")와 기능 설명은 금지입니다.
+  - 새로 찾기 문장에는 동네와 찾을 대상을 함께 넣어 앞 대화 없이도 뜻이 통하게 쓰세요. 한 문장 40자 이내.
+  - 결과가 질문에 충분히 답했으면 빈 배열도 괜찮습니다.
 - summary는 절대 비워두지 마세요. 모르는 것은 모른다고 명시하세요.`;
 
 const ANSWER_SYSTEM_PROMPT_FULL = ANSWER_SYSTEM_PROMPT + (JP_SLANG_SUMMARY
@@ -797,8 +827,25 @@ async function callAnswerSynthesisLLM(input, { signal } = {}) {
     placeNotes: Array.isArray(parsed.placeNotes) ? parsed.placeNotes : [],
     placeEvidence: Array.isArray(parsed.placeEvidence) ? parsed.placeEvidence : [],
     limitations: Array.isArray(parsed.limitations) ? parsed.limitations : [],
-    suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : []
+    suggestions: sendableSuggestions(parsed.suggestions)
   };
+}
+
+// A suggestion chip is sent as the user's next message, so it must read like
+// something the user would type and ask for something a message can run.
+const ASKING_VOICE = /(?:까요|세요|시겠어요|습니다|해요|어때요|드릴게요)[?.!\s]*$/;
+const NOT_RUNNABLE = /(?:리뷰|후기|평점|별점|주차|노키즈|콘센트|예약|유료)/;
+
+function sendableSuggestions(list) {
+  if (!Array.isArray(list)) return [];
+  const kept = [];
+  for (const item of list) {
+    const text = typeof item === 'string' ? item.trim() : '';
+    if (!text || text.length > 45 || ASKING_VOICE.test(text) || NOT_RUNNABLE.test(text) || kept.includes(text)) continue;
+    kept.push(text);
+    if (kept.length === 3) break;
+  }
+  return kept;
 }
 
 // ---------------------------------------------------------------------------
@@ -964,9 +1011,19 @@ function templateAnswer({ conditions = [], response }) {
     limitations.push('해외 장소 정보는 실제와 다를 수 있습니다.');
   }
 
-  const suggestions = unsearchable.length
-    ? ['리뷰에 관련 언급이 있는 곳만 골라볼까요? (유료 보강 필요)', '조건을 더 좁혀서 다시 찾아볼까요?']
-    : ['다른 조건으로 다시 찾아볼까요?'];
+  // Runnable, user-voice chips from the result itself (the AI answer failed).
+  // Along a route `distance` is not "how far from me", so no distance chip there.
+  const suggestions = [];
+  const places = response.places || [];
+  const distances = (response.route ? [] : places).map((p) => p.distance).filter((d) => Number.isFinite(d) && d > 0).sort((a, b) => a - b);
+  if (distances.length >= 6) {
+    const half = distances[Math.floor(distances.length / 2)];
+    const step = half >= 1000 ? Math.round(half / 500) * 500 : Math.max(100, Math.round(half / 100) * 100);
+    suggestions.push(`${formatDistanceLabel(step)} 안쪽만 보여줘`);
+  }
+  if (places.length < 5 && response.searchParams?.radius && response.searchParams.radius < 5000) {
+    suggestions.push(`반경 ${formatDistanceLabel(Math.min(response.searchParams.radius * 2, 5000))}로 넓혀서 다시 찾아줘`);
+  }
 
   return { summary, conditions: conditionStatuses, placeNotes: [], placeEvidence: [], limitations, suggestions };
 }
@@ -1028,6 +1085,10 @@ const GUIDE_ESTIMATED_SECONDS = 240;
 // ---------------------------------------------------------------------------
 const guideJobs = new Map();
 const GUIDE_JOB_MAX_AGE_MS = 30 * 60 * 1000;
+// Each job also streams its progress as stage events (GET /api/guide/{jobId}/events),
+// same envelope as a turn: stage.status guide.collect (n/total) → enriched →
+// guide.write → guide → turn.done {url}. The jobId is the stream id.
+const guideStreams = new TurnRegistry();
 
 function cleanupGuideJobs() {
   const cutoff = Date.now() - GUIDE_JOB_MAX_AGE_MS;
@@ -1078,12 +1139,13 @@ function slugifyForGuide(query) {
  * loop does find+details per place; skipping the redundant find here halves
  * the call count, keeping guide generation at exactly 1 Details call/place).
  */
-async function enrichPlacesForGuide(places) {
+async function enrichPlacesForGuide(places, onProgress = () => {}) {
   const counters = { apiCalls: 0, cacheHits: 0 };
   const detailsRaw = [];
   const enriched = [];
 
-  for (const place of places) {
+  for (const [i, place] of places.entries()) {
+    if (i > 0) onProgress(i);
     if (!place.id) {
       enriched.push(place);
       continue;
@@ -1111,6 +1173,7 @@ async function enrichPlacesForGuide(places) {
       reviews: details.reviews || []
     });
   }
+  onProgress(places.length);
 
   return { places: enriched, detailsRaw, counters };
 }
@@ -1180,11 +1243,27 @@ async function callGuideSynthesisLLM(input) {
 // HTTP handling
 // ---------------------------------------------------------------------------
 
+const MAX_BODY_BYTES = 256 * 1024;
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
-    req.on('data', (c) => chunks.push(c));
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf-8')));
+    let size = 0;
+    let tooLarge = false;
+    req.on('data', (c) => {
+      if (tooLarge) return;
+      size += c.length;
+      if (size > MAX_BODY_BYTES) {
+        tooLarge = true;
+        chunks.length = 0;
+        reject(Object.assign(new Error('body too large'), { status: 413 }));
+        return;
+      }
+      chunks.push(c);
+    });
+    req.on('end', () => {
+      if (!tooLarge) resolve(Buffer.concat(chunks).toString('utf-8'));
+    });
     req.on('error', reject);
   });
 }
@@ -1203,7 +1282,14 @@ async function readJsonObject(req, res) {
   let body;
   try {
     body = JSON.parse(await readBody(req));
-  } catch {
+  } catch (err) {
+    if (err.status === 413) {
+      // Answer first, then drop the rest of the upload.
+      const body = JSON.stringify({ error: 'Request body too large' });
+      res.writeHead(413, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(body), Connection: 'close' });
+      res.end(body, () => req.destroy());
+      return null;
+    }
     sendJson(res, 400, { error: 'Invalid JSON body' });
     return null;
   }
@@ -1220,16 +1306,58 @@ function sendJson(res, status, data) {
   res.end(body);
 }
 
+let webDistChecked = 0;
+let webDistPresent = false;
+
+// web/dist appears once the redesign session builds it; checked at most every 5s.
+async function hasWebDist() {
+  if (Date.now() - webDistChecked > 5000) {
+    webDistChecked = Date.now();
+    webDistPresent = await stat(path.join(WEB_DIST_DIR, 'index.html')).then((s) => s.isFile(), () => false);
+  }
+  return webDistPresent;
+}
+
+async function sendFileFrom(res, root, relative) {
+  const filePath = path.normalize(path.join(root, relative));
+  if (filePath !== root && !filePath.startsWith(root + path.sep)) {
+    res.writeHead(403);
+    res.end('Forbidden');
+    return true;
+  }
+  try {
+    const data = await readFile(filePath);
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(filePath)] || 'application/octet-stream' });
+    res.end(data);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function notFound(res) {
+  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.end('Not found');
+}
+
 async function serveStatic(req, res) {
-  const urlPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  let urlPath;
+  try {
+    urlPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  } catch {
+    res.writeHead(400);
+    res.end('Bad request');
+    return;
+  }
 
   // Generated guide pages live under output/guides/, outside app/public/ —
   // served from a dedicated root so PUBLIC_DIR's traversal guard doesn't
-  // need to know about output/.
+  // need to know about output/. Only the pages: the *-data.json next to them
+  // still holds key-bearing photo URLs.
   if (urlPath.startsWith('/guides/')) {
     const relative = urlPath.slice('/guides/'.length);
     const filePath = path.normalize(path.join(GUIDES_DIR, relative));
-    if (filePath !== GUIDES_DIR && !filePath.startsWith(GUIDES_DIR + path.sep)) {
+    if ((filePath !== GUIDES_DIR && !filePath.startsWith(GUIDES_DIR + path.sep)) || path.extname(filePath) !== '.html') {
       res.writeHead(403);
       res.end('Forbidden');
       return;
@@ -1246,24 +1374,30 @@ async function serveStatic(req, res) {
     return;
   }
 
-  const relative = urlPath === '/' ? 'index.html' : urlPath.slice(1);
-  const filePath = path.normalize(path.join(PUBLIC_DIR, relative));
-
-  if (filePath !== PUBLIC_DIR && !filePath.startsWith(PUBLIC_DIR + path.sep)) {
-    res.writeHead(403);
-    res.end('Forbidden');
+  // The original screen, always reachable.
+  if (urlPath === '/legacy') {
+    res.writeHead(301, { Location: '/legacy/' });
+    res.end();
+    return;
+  }
+  if (urlPath.startsWith('/legacy/')) {
+    const relative = urlPath === '/legacy/' ? 'index.html' : urlPath.slice('/legacy/'.length);
+    if (!(await sendFileFrom(res, PUBLIC_DIR, relative))) notFound(res);
     return;
   }
 
-  try {
-    const data = await readFile(filePath);
-    const ext = path.extname(filePath);
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
-    res.end(data);
-  } catch {
-    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Not found');
+  // The redesigned screen once built: its files, and index.html for any
+  // other page path (client-side routing).
+  if (await hasWebDist()) {
+    const relative = urlPath === '/' ? 'index.html' : urlPath.slice(1);
+    if (await sendFileFrom(res, WEB_DIST_DIR, relative)) return;
+    if (!path.extname(urlPath) && (await sendFileFrom(res, WEB_DIST_DIR, 'index.html'))) return;
+    notFound(res);
+    return;
   }
+
+  const relative = urlPath === '/' ? 'index.html' : urlPath.slice(1);
+  if (!(await sendFileFrom(res, PUBLIC_DIR, relative))) notFound(res);
 }
 
 async function handleGuide(req, res) {
@@ -1319,16 +1453,31 @@ async function handleGuide(req, res) {
     return;
   }
 
-  const jobId = randomUUID();
-  const job = { id: jobId, sessionId, status: 'running', url: null, degraded: false, placesCount: null, error: null, budget: null, startedAt: Date.now() };
+  const stream = guideStreams.create({ sessionId, message: session.lastResponse.query, prefix: 'g' });
+  const jobId = stream.id;
+  const job = {
+    id: jobId,
+    sessionId,
+    status: 'running',
+    stage: 'collect',
+    progress: { done: 0, total: placesCount },
+    url: null,
+    degraded: false,
+    placesCount: null,
+    guide: null,
+    places: null,
+    error: null,
+    budget: null,
+    startedAt: stream.startedAt
+  };
   guideJobs.set(jobId, job);
   session.activeGuideJobId = jobId;
 
-  sendJson(res, 200, { confirm: true, jobId, status: 'running', estimatedSeconds: GUIDE_ESTIMATED_SECONDS });
+  sendJson(res, 200, { confirm: true, jobId, status: 'running', estimatedSeconds: GUIDE_ESTIMATED_SECONDS, events: `/api/guide/${jobId}/events` });
 
   // Fire-and-forget: the HTTP response is already sent above, this runs the
   // actual ~3-4min enrichment+synthesis+page-generation pipeline afterward.
-  runGuideJob(job, session, placesCount);
+  runGuideJob(job, session, placesCount, stream);
 }
 
 /**
@@ -1337,26 +1486,47 @@ async function handleGuide(req, res) {
  * throws — all failures are captured onto job.status/job.error so the
  * fire-and-forget caller doesn't need a .catch.
  */
-async function runGuideJob(job, session, placesCount) {
+async function runGuideJob(job, session, placesCount, stream) {
+  const emit = (type, data) => guideStreams.emit(stream, type, data);
+  const elapsed = () => Date.now() - job.startedAt;
+  const collecting = (done) => {
+    job.progress = { done, total: placesCount };
+    emit('stage.status', { stage: 'guide.collect', status: 'working', message: `리뷰 모으는 중 ${done}/${placesCount}`, progress: job.progress });
+  };
+  emit('guide.accepted', { jobId: job.id, placesCount, estimatedSeconds: GUIDE_ESTIMATED_SECONDS });
   try {
     const targetPlaces = session.lastResponse.places.slice(0, placesCount);
-    const { places: enrichedPlaces, detailsRaw, counters } = await enrichPlacesForGuide(targetPlaces);
+    collecting(0);
+    const { places: enrichedPlaces, detailsRaw, counters } = await enrichPlacesForGuide(targetPlaces, collecting);
 
     let budget = await loadBudget();
     if (counters.apiCalls) {
       budget = await addBudgetUsage('detailsCalls', counters.apiCalls);
     }
+    emit('stage.status', { stage: 'guide.collect', status: 'done', message: `${detailsRaw.length}곳 리뷰를 모았어요`, progress: job.progress });
+    // Ratings, photos and open-now for the cards; merge by id.
+    job.places = enrichedPlaces.map(clientPlace);
+    emit('enriched', { places: job.places });
+    emit('budget', budgetMetaFor(budget));
 
+    job.stage = 'write';
+    emit('stage.status', { stage: 'guide.write', status: 'working', message: '가이드를 적는 중' });
     let guide = null;
     let degraded = false;
     try {
       guide = await callGuideSynthesisLLM({ query: session.lastResponse.query, places: enrichedPlaces, detailsRaw });
+      job.guide = guide;
+      emit('guide', guide);
+      emit('stage.status', { stage: 'guide.write', status: 'done' });
     } catch (synthErr) {
       degraded = true;
       console.error(`[guide:${job.id}] synthesis failed: ${(synthErr.message || '').slice(0, 200)}`);
       if (synthErr.stderr) console.error(`[guide:${job.id}] stderr: ${String(synthErr.stderr).slice(0, 1000)}`);
       if (synthErr.code !== undefined) console.error(`[guide:${job.id}] exit code: ${synthErr.code} killed: ${synthErr.killed}`);
+      emit('error', { stage: 'guide.write', message: '가이드 글을 만들지 못해 장소 정보만 담았어요', recoverable: true });
+      emit('stage.status', { stage: 'guide.write', status: 'failed' });
     }
+    job.stage = 'page';
 
     const appData = {
       query: session.lastResponse.query,
@@ -1393,13 +1563,28 @@ async function runGuideJob(job, session, placesCount) {
     job.degraded = degraded;
     job.placesCount = enrichedPlaces.length;
     job.budget = budgetMetaFor(budget);
+    emit('turn.done', { durationMs: elapsed(), url: job.url, degraded });
   } catch (err) {
     job.status = 'error';
     job.error = err.message;
     console.error(`[guide:${job.id}] job failed: ${(err.message || '').slice(0, 200)}`);
+    const failedStage = job.stage === 'collect' ? 'guide.collect' : 'guide.write';
+    emit('error', { stage: failedStage, message: '가이드를 만들지 못했어요. 다시 시도해 주세요.', recoverable: false });
+    if (job.stage !== 'page') emit('stage.status', { stage: failedStage, status: 'failed' });
+    emit('turn.done', { durationMs: elapsed() });
   } finally {
     if (session.activeGuideJobId === job.id) session.activeGuideJobId = null;
   }
+}
+
+function handleGuideEvents(req, res, jobId, url) {
+  const stream = guideStreams.get(jobId);
+  if (!stream) {
+    sendJson(res, 404, { error: 'Unknown or expired jobId' });
+    return;
+  }
+  const afterSeq = Number(req.headers['last-event-id'] || url.searchParams.get('after') || 0) || 0;
+  guideStreams.subscribe(stream, req, res, afterSeq);
 }
 
 function handleGuideStatus(req, res, url) {
@@ -1417,11 +1602,17 @@ function handleGuideStatus(req, res, url) {
   }
 
   if (job.status === 'running') {
-    sendJson(res, 200, { jobId: job.id, status: 'running', elapsedSeconds: Math.round((Date.now() - job.startedAt) / 1000) });
+    sendJson(res, 200, {
+      jobId: job.id,
+      status: 'running',
+      elapsedSeconds: Math.round((Date.now() - job.startedAt) / 1000),
+      stage: job.stage,
+      progress: job.progress
+    });
     return;
   }
   if (job.status === 'error') {
-    sendJson(res, 200, { jobId: job.id, status: 'error', error: job.error });
+    sendJson(res, 200, { jobId: job.id, status: 'error', error: job.error, guide: job.guide, places: job.places });
     return;
   }
   sendJson(res, 200, {
@@ -1430,6 +1621,8 @@ function handleGuideStatus(req, res, url) {
     url: job.url,
     degraded: job.degraded,
     placesCount: job.placesCount,
+    guide: job.guide,
+    places: job.places,
     meta: { budget: job.budget }
   });
 }
@@ -1627,12 +1820,12 @@ async function handleSearch(req, res) {
       }
 
       const filtered = filterPlaces(session.lastResponse.places, translated.filter || {});
-      const response = {
+      const response = checkResponse({
         ...session.lastResponse,
         places: filtered,
         totalCount: filtered.length,
         meta: { ...session.lastResponse.meta, apiCalls: 0, cacheHits: 0 }
-      };
+      });
 
       // refine doesn't re-derive conditions — carry the originating search's
       // conditions forward so the answer can keep addressing them.
@@ -1651,7 +1844,7 @@ async function handleSearch(req, res) {
       sendJson(res, 200, {
         action: 'refine',
         filter: translated.filter,
-        response,
+        response: forClient(response),
         meta: { sessionId, translatorMode: translated.translatorMode, apiCalls: 0, cacheHits: 0, budget: budgetMetaFor(await loadBudget()), answer }
       });
       return;
@@ -1672,7 +1865,7 @@ async function handleSearch(req, res) {
       }
     }
 
-    const response = await runSearch(guardedPlan, false);
+    const response = checkResponse(await runSearch(guardedPlan, false));
 
     let budget = await loadBudget();
     if (guardedPlan.provider === 'google' && response.meta.apiCalls) {
@@ -1702,7 +1895,7 @@ async function handleSearch(req, res) {
     sendJson(res, 200, {
       action: 'search',
       plan: guardedPlan,
-      response,
+      response: forClient(response),
       meta: {
         sessionId,
         translatorMode: translated.translatorMode,
@@ -1802,9 +1995,59 @@ function parseClientLocation(value) {
   return { lat, lng };
 }
 
-// Places carry the raw provider payload in `_raw`; the event stream drops it.
-function withoutRaw(response) {
-  return { ...response, places: (response.places || []).map(({ _raw, ...place }) => place) };
+// ---------------------------------------------------------------------------
+// What leaves the server. Places drop the raw provider payload (`_raw`) and
+// key-bearing photo URLs (photos go through GET /api/photo). Every result set
+// is checked and auto-fixed with the terminal pipeline's [5] rules
+// (scripts/validate-page-data.js); the outcome rides in meta.validation.
+// ---------------------------------------------------------------------------
+function clientPlace({ _raw, ...place }) {
+  if (place.photoUrl !== undefined) place.photoUrl = publicPhotoUrl(place.photoUrl);
+  if (Array.isArray(place.photos)) {
+    place.photos = place.photos.map(({ url, ...photo }) => ({ ...photo, url: publicPhotoUrl(url) }));
+  }
+  return place;
+}
+
+function forClient(response) {
+  return { ...response, places: (response.places || []).map(clientPlace) };
+}
+
+function checkResponse(response) {
+  const checked = {
+    ...response,
+    places: (response.places || []).map((p) => ({ ...p })),
+    searchParams: response.searchParams ? { ...response.searchParams } : response.searchParams
+  };
+  const fixes = autoFixAppData(checked);
+  const result = validateAppData(checked, { template: false });
+  checked.meta = {
+    ...checked.meta,
+    validation: {
+      valid: result.isValid,
+      fixes,
+      errors: result.errors.map(({ field, message }) => ({ field, message })),
+      warnings: result.warnings.slice(0, 20).map(({ field, message }) => ({ field, message })),
+      warningCount: result.warnings.length
+    }
+  };
+  if (!result.isValid) {
+    console.warn(`[validation] ${result.errors.length} error(s): ${result.errors.slice(0, 3).map((e) => e.field).join(', ')}`);
+  }
+  return checked;
+}
+
+function handlePhoto(req, res, url) {
+  return servePhoto(res, url, {
+    cacheDir: PHOTO_CACHE_DIR,
+    apiKey: process.env.GOOGLE_PLACES_API_KEY,
+    reserve: async () => {
+      const budget = await loadBudget();
+      if ((budget.photoCalls || 0) >= GOOGLE_DAILY_PHOTO_CAP) return false;
+      await addBudgetUsage('photoCalls', 1);
+      return true;
+    }
+  });
 }
 
 // A settled turn (answer, clarify or error already sent) only loses its
@@ -1831,7 +2074,11 @@ function searchFailureMessage(err) {
 
 async function runTurn(turn, session, input) {
   const { signal } = turn.controller;
-  const emit = (type, data) => turns.emit(turn, type, data);
+  let understoodSent = false;
+  const emit = (type, data) => {
+    if (type === 'understood') understoodSent = true;
+    return turns.emit(turn, type, data);
+  };
   const working = new Set();
   const stage = (name, status, message) => {
     if (status === 'working') working.add(name); else working.delete(name);
@@ -1873,6 +2120,14 @@ async function runTurn(turn, session, input) {
 
     const echo = buildEcho(message);
     emit('echo', echo);
+    // Map pre-move: the same chips again with `anchor`, unless the plan
+    // (understood) already said where to look.
+    resolveAnchor(echo.chips, { clientLocation, keywordSearch, geocode }).then(
+      (anchor) => {
+        if (anchor && !understoodSent && !signal.aborted) emit('echo', { ...echo, anchor });
+      },
+      () => {}
+    );
     stage('understand', 'working', '무엇을 찾는지 살펴보는 중');
     stage('recommend', 'working', '놓친 조건이 없는지 보는 중');
 
@@ -1973,13 +2228,13 @@ async function runTurn(turn, session, input) {
       stage('route', 'skipped');
       stage('search', 'skipped');
       const filtered = filterPlaces(session.lastResponse.places, translated.filter || {});
-      response = {
+      response = checkResponse({
         ...session.lastResponse,
         places: filtered,
         totalCount: filtered.length,
         meta: { ...session.lastResponse.meta, apiCalls: 0, cacheHits: 0 }
-      };
-      emit('places', { response: withoutRaw(response) });
+      });
+      emit('places', { response: forClient(response) });
     } else {
       const settled = settleLocations(translated.plan, { message, session, clientLocation, decision });
       if (settled.missing) {
@@ -2019,7 +2274,8 @@ async function runTurn(turn, session, input) {
         budget = await addBudgetUsage('textSearchCalls', response.meta.apiCalls);
       }
       signal.throwIfAborted();
-      emit('places', { response: withoutRaw(response) });
+      response = checkResponse(response);
+      emit('places', { response: forClient(response) });
       if (travels) stage('route', 'done');
       stage('search', 'done', `${response.places.length}곳을 찾았어요`);
       translated.plan = guardedPlan;
@@ -2145,8 +2401,43 @@ function handleTurnCancel(req, res, turnId) {
   sendJson(res, 200, { turnId, cancelled: true });
 }
 
+// ---------------------------------------------------------------------------
+// POST /api/client-report — the screen's self-check results (frontend brief
+// §7): {turnId, checks[{id, expected, actual, ok}], errors[]}. Appended to
+// .cache/client-reports/<date>.jsonl; failures are also logged here.
+// ---------------------------------------------------------------------------
+function clipValue(value) {
+  if (value === null || typeof value === 'number' || typeof value === 'boolean') return value;
+  if (typeof value === 'string') return value.slice(0, 500);
+  return JSON.stringify(value)?.slice(0, 500) ?? null;
+}
+
+async function handleClientReport(req, res) {
+  const body = await readJsonObject(req, res);
+  if (!body) return;
+  const checks = (Array.isArray(body.checks) ? body.checks : []).slice(0, 50)
+    .filter((c) => c && typeof c === 'object')
+    .map((c) => ({ id: clipValue(c.id), expected: clipValue(c.expected), actual: clipValue(c.actual), ok: c.ok === true }));
+  const errors = (Array.isArray(body.errors) ? body.errors : []).slice(0, 20).map(clipValue);
+  const entry = {
+    at: new Date().toISOString(),
+    turnId: typeof body.turnId === 'string' ? body.turnId.slice(0, 80) : null,
+    page: typeof body.page === 'string' ? body.page.slice(0, 200) : null,
+    checks,
+    errors
+  };
+  await mkdir(CLIENT_REPORT_DIR, { recursive: true });
+  await appendFile(path.join(CLIENT_REPORT_DIR, `${todayKst()}.jsonl`), JSON.stringify(entry) + '\n', 'utf-8');
+  const failed = checks.filter((c) => !c.ok);
+  if (failed.length || errors.length) {
+    console.warn(`[client-report] ${entry.turnId || '-'}: ${failed.length} failed check(s) ${failed.map((c) => c.id).join(', ')}; ${errors.length} error(s)`);
+  }
+  sendJson(res, 200, { ok: true, received: { checks: checks.length, errors: errors.length } });
+}
+
 const DEV_TURNS_PAGE = path.join(__dirname, 'dev', 'turns.html');
 const TURN_ROUTE = /^\/api\/turn\/([\w-]+)\/(events|cancel)$/;
+const GUIDE_EVENTS_ROUTE = /^\/api\/guide\/([\w-]+)\/events$/;
 
 // Every handler is async: a thrown error answers 500 instead of becoming an
 // unhandled rejection that ends the process.
@@ -2193,6 +2484,10 @@ const server = http.createServer((req, res) => {
     if (req.method === 'POST' && action === 'cancel') return guarded(handleTurnCancel, req, res, turnId);
   }
   if (req.method === 'GET' && pathname === '/dev/turns') return guarded(serveDevTurns, req, res);
+  if (req.method === 'GET' && pathname === '/api/photo') return guarded(handlePhoto, req, res, url);
+  if (req.method === 'POST' && pathname === '/api/client-report') return guarded(handleClientReport, req, res);
+  const guideEvents = req.method === 'GET' && pathname.match(GUIDE_EVENTS_ROUTE);
+  if (guideEvents) return guarded(handleGuideEvents, req, res, guideEvents[1], url);
   if (req.method === 'POST' && pathname.startsWith('/api/search')) return guarded(handleSearch, req, res);
   if (req.method === 'POST' && pathname.startsWith('/api/guide')) return guarded(handleGuide, req, res);
   if (req.method === 'GET' && pathname.startsWith('/api/guide/status')) return guarded(handleGuideStatus, req, res, url);

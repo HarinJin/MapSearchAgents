@@ -21,10 +21,11 @@ export class TurnRegistry {
     this.turns = new Map();
   }
 
-  create({ sessionId, message }) {
+  /** `prefix` tells stream kinds apart in ids: t_ for turns, g_ for guide jobs. */
+  create({ sessionId, message, prefix = 't' }) {
     this.cleanup();
     const turn = {
-      id: `t_${randomUUID()}`,
+      id: `${prefix}_${randomUUID()}`,
       sessionId,
       message,
       startedAt: Date.now(),

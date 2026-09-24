@@ -4,9 +4,9 @@
  * within milliseconds while the decision/interpretation calls are running.
  *
  * Deliberately conservative: a chip that is missing costs nothing, a wrong
- * chip looks like the app misheard. `anchor` (map pre-move) stays null until
- * place-name geocoding is added — a Kakao lookup of a bare token can land on
- * a same-named shop in Seoul for an overseas query.
+ * chip looks like the app misheard. The first `echo` goes out with
+ * `anchor: null`; resolveAnchor() then looks the first place chip up and the
+ * server sends `echo` again with the map pre-move point filled in.
  */
 
 export const PLACE_STOPWORDS = new Set([
@@ -66,4 +66,45 @@ export function buildEcho(message) {
     if (chips.length >= 6) break;
   }
   return { chips, anchor: null };
+}
+
+// Where the map may move before the plan exists. Only a subway station or an
+// administrative area counts: a bare token can also be a same-named shop in
+// Seoul ("시부야" the restaurant), which would move the map wrongly for an
+// overseas question.
+const REGION_SUFFIX = /(?:동|구|시|군|읍|면)$/;
+const REGION_TYPES = new Set(['REGION', 'REGION_ADDR']);
+
+async function stationPoint(name, keywordSearch) {
+  const found = await keywordSearch(name, { size: 5 });
+  const hit = (found?.results || []).find((r) => r.category_code === 'SW8' && r.place_name.startsWith(name));
+  return hit ? { lat: hit.y, lng: hit.x, name, source: 'station' } : null;
+}
+
+async function regionPoint(name, geocode) {
+  const found = await geocode(name);
+  const hit = found?.success ? found.results.find((r) => REGION_TYPES.has(r.type)) : null;
+  return hit ? { lat: hit.y, lng: hit.x, name, source: 'region' } : null;
+}
+
+/**
+ * @param {Array<{kind: string, text: string}>} chips from buildEcho()
+ * @param {{clientLocation?: {lat: number, lng: number}, keywordSearch: Function, geocode: Function, timeoutMs?: number}} deps
+ * @returns {Promise<{lat, lng, name, source: 'station'|'region'|'device'} | null>}
+ */
+export async function resolveAnchor(chips, { clientLocation = null, keywordSearch, geocode, timeoutMs = 1500 }) {
+  const place = chips.find((c) => c.kind === 'place')?.text.replace(/\s+/g, '');
+  if (!place) return clientLocation ? { lat: clientLocation.lat, lng: clientLocation.lng, name: '내 위치', source: 'device' } : null;
+  const lookup = async () => {
+    if (place.endsWith('역')) return stationPoint(place, keywordSearch);
+    if (REGION_SUFFIX.test(place)) return regionPoint(place, geocode);
+    return (await stationPoint(`${place}역`, keywordSearch)) || regionPoint(place, geocode);
+  };
+  let timer;
+  const timeout = new Promise((resolve) => { timer = setTimeout(resolve, timeoutMs, null); });
+  try {
+    return await Promise.race([lookup().catch(() => null), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
