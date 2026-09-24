@@ -853,15 +853,19 @@ async function callAnswerSynthesisLLM(input, { signal } = {}) {
 // "보여주세요" is the user being polite; "볼까요", "찾아볼게요" is the app talking.
 const ASKING_VOICE = /(?:까요|(?<!주)세요|시겠어요|습니다|해요|어때요|드릴게요|볼게요|할게요|볼래요|할래요|볼까|할까)[?.!\s]*$/;
 const NOT_RUNNABLE = /(?:리뷰|후기|평점|별점|주차(?!장)|노키즈|콘센트|예약|유료)/;
-// Narrowing ("…만 보여줘") only knows distance, category and name keywords.
-const NARROWING = /만\s*(?:보여|남겨|골라)/;
-const NOT_NARROWABLE = /(?:반려|애견|강아지|동반|영업|문\s?연|24시|조용|분위기)/;
+// Narrowing ("…만 보여줘") only knows distance, category and name keywords,
+// so a narrowing chip passes only in one of those three shapes.
+const NARROWING = /만\s*(?:보여|남겨|골라|알려|추려)/;
 
 // A narrowing chip must change the list: "500m 안쪽만" when every place is
 // already within 200m, or a name keyword every place (or none) has, does nothing.
 const DISTANCE_CHIP = /(\d+(?:\.\d+)?)\s*(km|킬로|m|미터)\s*(?:안쪽|안|이내)/;
 const NAME_KEYWORD_CHIP = /이름에\s*['"‘“]?(.+?)['"’”]?\s*(?:이|가)?\s*들어간/;
-const ONLY_KEYWORD_CHIP = /^(\S+?)만\s*(?:남겨|보여)/;
+const ONLY_KEYWORD_CHIP = /^(\S+?)만\s*(?:남겨|보여|골라|알려|추려)/;
+
+function runnableNarrowing(text) {
+  return DISTANCE_CHIP.test(text) || NAME_KEYWORD_CHIP.test(text) || ONLY_KEYWORD_CHIP.test(text);
+}
 
 function narrowsNothing(text, places) {
   // A new search ("강남역에서 1km 안 카페만 찾아줘") is not judged by this list.
@@ -891,7 +895,7 @@ function sendableSuggestions(list, response = null) {
   for (const item of list) {
     const text = typeof item === 'string' ? item.trim() : '';
     if (!text || text.length > 45 || ASKING_VOICE.test(text) || NOT_RUNNABLE.test(text) || kept.includes(text)) continue;
-    if (NARROWING.test(text) && !NAME_KEYWORD_CHIP.test(text) && NOT_NARROWABLE.test(text)) continue;
+    if (NARROWING.test(text) && !/찾아/.test(text) && !runnableNarrowing(text)) continue;
     if (narrowsNothing(text, places)) continue;
     kept.push(text);
     if (kept.length === 3) break;
@@ -1602,10 +1606,15 @@ async function runGuideJob(job, session, placesCount, stream) {
     const query = session.lastResponse.query;
     let url = null;
     try {
+      // generate-page fetches every photo straight from Google: count them
+      // first, and leave them out when the day's photo budget can't cover it.
+      const photoCount = enrichedPlaces.filter((p) => p.photoUrl).length;
+      const withPhotos = ((await loadBudget()).photoCalls || 0) + photoCount <= GOOGLE_DAILY_PHOTO_CAP;
+      if (withPhotos && photoCount) budget = await addBudgetUsage('photoCalls', photoCount);
       const appData = {
         query,
         provider: session.lastResponse.provider,
-        places: enrichedPlaces,
+        places: withPhotos ? enrichedPlaces : enrichedPlaces.map(({ photoUrl, ...place }) => place),
         searchParams: session.lastResponse.searchParams,
         scenarios: [],
         ...(session.lastResponse.route ? { route: session.lastResponse.route } : {}),
@@ -1622,12 +1631,11 @@ async function runGuideJob(job, session, placesCount, stream) {
         `--title=${query} - 여행 가이드`
       ], { timeout: 60000, maxBuffer: 10 * 1024 * 1024 });
       url = `/guides/${slug}.html`;
-      // generate-page embeds each photo, fetched straight from Google.
-      budget = await addBudgetUsage('photoCalls', enrichedPlaces.filter((p) => p.photoUrl).length);
     } catch (pageErr) {
       console.error(`[guide:${job.id}] page failed: ${shortError(pageErr)}`);
       emit('error', { stage: 'guide.page', message: '새 탭으로 여는 가이드 페이지를 만들지 못했어요', recoverable: Boolean(guide) });
     }
+    emit('budget', budgetMetaFor(budget));
 
     job.url = url;
     job.degraded = degraded || !url;

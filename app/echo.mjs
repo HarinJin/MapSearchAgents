@@ -103,7 +103,17 @@ export async function resolveAnchor(chips, { clientLocation = null, keywordSearc
     if (place.endsWith('역')) return stationPoint(place, keywordSearch);
     // "홍대입구", "건대입구" end in 구 but are stations.
     if (place.endsWith('입구')) return stationPoint(`${place}역`, keywordSearch);
-    if (REGION_SUFFIX.test(place)) return regionPoint(place, geocode);
+    // "합정동" (마포·평택), "판교동" (성남·서천): an ambiguous 동 falls back to
+    // its station — "합정역", or "목동역" when the short form is too short.
+    if (REGION_SUFFIX.test(place)) {
+      const region = await regionPoint(place, geocode);
+      if (region || !place.endsWith('동')) return region;
+      for (const station of [...(place.length > 2 ? [`${place.slice(0, -1)}역`] : []), `${place}역`]) {
+        const hit = await stationPoint(station, keywordSearch);
+        if (hit) return hit;
+      }
+      return null;
+    }
     return (await stationPoint(`${place}역`, keywordSearch)) || regionPoint(place, geocode);
   };
   let timer;
