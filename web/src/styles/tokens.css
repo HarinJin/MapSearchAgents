@@ -1,0 +1,453 @@
+/* ────────────────────────────────────────────────────────────────
+ * 생성물입니다. 손으로 고치지 마세요.
+ * 원본: web/src/tokens/tokens.ts
+ * 생성기: web/scripts/checks/build-tokens.mjs (npm run tokens)
+ * ──────────────────────────────────────────────────────────────── */
+
+/* motion.spring 값(motion.spring.sheet, motion.spring.cardFly, motion.spring.characterEnter)은 CSS 변수로 만들 수 없어 여기 없다.
+   컴포넌트에서 import { tokens } from '@/tokens/tokens'로 tokens.motion.spring.*을 직접 쓴다. */
+
+:root {
+  --material-ultra-thin-blur: 10px;
+  --material-ultra-thin-background: rgba(255, 255, 255, 0.55);
+  --material-ultra-thin-border: rgba(255, 255, 255, 0.35);
+  --material-thin-blur: 16px;
+  --material-thin-background: rgba(255, 255, 255, 0.65);
+  --material-thin-border: rgba(255, 255, 255, 0.37);
+  --material-regular-blur: 24px;
+  --material-regular-background: rgba(255, 255, 255, 0.78);
+  --material-regular-border: rgba(255, 255, 255, 0.4);
+  --material-thick-blur: 34px;
+  --material-thick-background: rgba(255, 255, 255, 0.88);
+  --material-thick-border: rgba(255, 255, 255, 0.45);
+  --material-low-power-blur: 0px;
+  --material-low-power-background: #F2F2F7;
+  --material-low-power-border: #C6C6C8;
+  --material-max-panels-per-screen: 6;
+  --type-large-title-size: 34px;
+  --type-large-title-line-height: 41px;
+  --type-large-title-tracking: 0.37px;
+  --type-large-title-weight: 400;
+  --type-title1-size: 28px;
+  --type-title1-line-height: 34px;
+  --type-title1-tracking: 0.36px;
+  --type-title1-weight: 400;
+  --type-title2-size: 22px;
+  --type-title2-line-height: 28px;
+  --type-title2-tracking: 0.35px;
+  --type-title2-weight: 400;
+  --type-title3-size: 20px;
+  --type-title3-line-height: 25px;
+  --type-title3-tracking: 0.38px;
+  --type-title3-weight: 400;
+  --type-headline-size: 17px;
+  --type-headline-line-height: 22px;
+  --type-headline-tracking: -0.41px;
+  --type-headline-weight: 600;
+  --type-body-size: 17px;
+  --type-body-line-height: 22px;
+  --type-body-tracking: -0.41px;
+  --type-body-weight: 400;
+  --type-callout-size: 16px;
+  --type-callout-line-height: 21px;
+  --type-callout-tracking: -0.32px;
+  --type-callout-weight: 400;
+  --type-subheadline-size: 15px;
+  --type-subheadline-line-height: 20px;
+  --type-subheadline-tracking: -0.24px;
+  --type-subheadline-weight: 400;
+  --type-footnote-size: 13px;
+  --type-footnote-line-height: 18px;
+  --type-footnote-tracking: -0.08px;
+  --type-footnote-weight: 400;
+  --type-caption1-size: 12px;
+  --type-caption1-line-height: 16px;
+  --type-caption1-tracking: 0px;
+  --type-caption1-weight: 400;
+  --type-caption2-size: 11px;
+  --type-caption2-line-height: 13px;
+  --type-caption2-tracking: 0.06px;
+  --type-caption2-weight: 400;
+  --type-input-min-size: 16px;
+  --type-font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, sans-serif;
+  --space-xs: 4px;
+  --space-s: 8px;
+  --space-m: 12px;
+  --space-l: 16px;
+  --space-xl: 20px;
+  --space-xxl: 24px;
+  --space-xxxl: 32px;
+  --space-float-gap: 10px;
+  --space-float-inset: 10px;
+  --size-hit-min: 44px;
+  --size-dock-w: 560px;
+  --size-list-w: 340px;
+  --size-list-w-md: 300px;
+  --size-card-w: 320px;
+  --size-card-h: 380px;
+  --size-card-w-sm: 290px;
+  --size-card-h-sm: 300px;
+  --size-char-lg: 132px;
+  --size-char-lg-sm: 88px;
+  --size-char-sm: 44px;
+  --size-agent-overlap: 18px;
+  --size-marker-size: 28px;
+  --size-marker-cluster-size: 36px;
+  --size-route-line-width: 4px;
+  --size-radius-ring-width: 2px;
+  --motion-duration-short: 200ms;
+  --motion-duration-medium: 300ms;
+  --motion-duration-long: 450ms;
+  --motion-duration-card-fly: 500ms;
+  --motion-duration-card-return: 350ms;
+  --motion-easing-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-easing-fly-out: cubic-bezier(0.5, 0, 0.3, 1);
+  --motion-easing-ease-in: ease-in;
+  --motion-swipe-threshold: 110px;
+  --z-map: 0;
+  --z-float: 10;
+  --z-sheet: 20;
+  --z-popover: 30;
+  --z-notice: 40;
+  --character-eye-w: 7.35%;
+  --character-eye-h: 11.6%;
+  --character-eye-gap: 23%;
+  --character-wobble-tilt: 6deg;
+  --character-wobble-bob-amplitude: 1.2%;
+  --character-expression-transition-ms: 330ms;
+  --character-expression-blink-ms: 130ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+  --material-ultra-thin-blur: 10px;
+  --material-ultra-thin-background: rgba(28, 28, 30, 0.45);
+  --material-ultra-thin-border: rgba(255, 255, 255, 0.08);
+  --material-thin-blur: 16px;
+  --material-thin-background: rgba(28, 28, 30, 0.55);
+  --material-thin-border: rgba(255, 255, 255, 0.09);
+  --material-regular-blur: 24px;
+  --material-regular-background: rgba(28, 28, 30, 0.72);
+  --material-regular-border: rgba(255, 255, 255, 0.1);
+  --material-thick-blur: 34px;
+  --material-thick-background: rgba(28, 28, 30, 0.85);
+  --material-thick-border: rgba(255, 255, 255, 0.12);
+  --material-low-power-blur: 0px;
+  --material-low-power-background: #1C1C1E;
+  --material-low-power-border: #38383A;
+  }
+}
+
+[data-theme='dark'],
+.dark {
+  --material-ultra-thin-blur: 10px;
+  --material-ultra-thin-background: rgba(28, 28, 30, 0.45);
+  --material-ultra-thin-border: rgba(255, 255, 255, 0.08);
+  --material-thin-blur: 16px;
+  --material-thin-background: rgba(28, 28, 30, 0.55);
+  --material-thin-border: rgba(255, 255, 255, 0.09);
+  --material-regular-blur: 24px;
+  --material-regular-background: rgba(28, 28, 30, 0.72);
+  --material-regular-border: rgba(255, 255, 255, 0.1);
+  --material-thick-blur: 34px;
+  --material-thick-background: rgba(28, 28, 30, 0.85);
+  --material-thick-border: rgba(255, 255, 255, 0.12);
+  --material-low-power-blur: 0px;
+  --material-low-power-background: #1C1C1E;
+  --material-low-power-border: #38383A;
+}
+
+[data-glass='off'] {
+  --material-ultra-thin-blur: 0px;
+  --material-ultra-thin-background: #F2F2F7;
+  --material-ultra-thin-border: #C6C6C8;
+  --material-thin-blur: 0px;
+  --material-thin-background: #F2F2F7;
+  --material-thin-border: #C6C6C8;
+  --material-regular-blur: 0px;
+  --material-regular-background: #F2F2F7;
+  --material-regular-border: #C6C6C8;
+  --material-thick-blur: 0px;
+  --material-thick-background: #F2F2F7;
+  --material-thick-border: #C6C6C8;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+  --material-ultra-thin-blur: 0px;
+  --material-ultra-thin-background: #F2F2F7;
+  --material-ultra-thin-border: #C6C6C8;
+  --material-thin-blur: 0px;
+  --material-thin-background: #F2F2F7;
+  --material-thin-border: #C6C6C8;
+  --material-regular-blur: 0px;
+  --material-regular-background: #F2F2F7;
+  --material-regular-border: #C6C6C8;
+  --material-thick-blur: 0px;
+  --material-thick-background: #F2F2F7;
+  --material-thick-border: #C6C6C8;
+  }
+}
+
+/* Tailwind v4 테마. --color-*, --radius-*, --shadow-*, --breakpoint-*는 이름이 이미 Tailwind
+   네임스페이스와 같아서 여기 직접 선언한다(다크 값은 위 선택자들이 같은 변수 이름을 덮어쓴다).
+   나머지는 :root의 원래 토큰을 var()로 그대로 연결한다. */
+@theme {
+  --color-system-blue: #007AFF;
+  --color-system-red: #FF3B30;
+  --color-system-green: #34C759;
+  --color-system-orange: #FF9500;
+  --color-system-yellow: #FFCC00;
+  --color-system-pink: #FF2D55;
+  --color-system-indigo: #5856D6;
+  --color-system-teal: #30B0C7;
+  --color-label-primary: rgba(0, 0, 0, 1);
+  --color-label-secondary: rgba(60, 60, 67, 0.6);
+  --color-label-tertiary: rgba(60, 60, 67, 0.3);
+  --color-label-quaternary: rgba(60, 60, 67, 0.18);
+  --color-separator: rgba(60, 60, 67, 0.29);
+  --color-opaque-separator: #C6C6C8;
+  --color-fill-primary: rgba(120, 120, 128, 0.2);
+  --color-fill-secondary: rgba(120, 120, 128, 0.16);
+  --color-fill-tertiary: rgba(118, 118, 128, 0.12);
+  --color-fill-quaternary: rgba(116, 116, 128, 0.08);
+  --color-background-system: #FFFFFF;
+  --color-background-secondary: #F2F2F7;
+  --color-background-tertiary: #FFFFFF;
+  --color-background-grouped-system: #F2F2F7;
+  --color-background-grouped-secondary: #FFFFFF;
+  --color-background-grouped-tertiary: #F2F2F7;
+  --color-agent-interpreter: #64AAF4;
+  --color-agent-inspector: #F7CB39;
+  --color-agent-advisor: #F88267;
+  --color-agent-recorder: #B3EBB9;
+  --color-category-restaurant: #EF4444;
+  --color-category-cafe: #10B981;
+  --color-category-attraction: #0EA5E9;
+  --color-category-culture: #8B5CF6;
+  --color-category-lodging: #F59E0B;
+  --color-category-default: #94A3B8;
+  --color-condition-met-bg: #ECFDF5;
+  --color-condition-met-text: #047857;
+  --color-condition-met-border: #A7F3D0;
+  --color-condition-met-dot: #10B981;
+  --color-condition-partial-bg: #FFFBEB;
+  --color-condition-partial-text: #92400E;
+  --color-condition-partial-border: #FDE68A;
+  --color-condition-partial-dot: #F59E0B;
+  --color-condition-unknown-bg: #F1F5F9;
+  --color-condition-unknown-text: #475569;
+  --color-condition-unknown-border: #E2E8F0;
+  --color-condition-unknown-dot: #94A3B8;
+  --color-condition-unmet-bg: #FEF2F2;
+  --color-condition-unmet-text: #B91C1C;
+  --color-condition-unmet-border: #FECACA;
+  --color-condition-unmet-dot: #EF4444;
+  --color-map-style-water: #AAD3DF;
+  --color-map-style-park: #C8E6C0;
+  --color-map-style-land: #F2EFE9;
+  --color-map-style-road: #FFFFFF;
+  --color-map-style-road-major: #E4DCC8;
+  --color-map-style-building: #E3E0D8;
+  --color-map-style-label: #3C3C43;
+  --color-map-style-label-halo: #FFFFFF;
+  --radius-chip: 999px;
+  --radius-button: 12px;
+  --radius-field: 12px;
+  --radius-panel: 16px;
+  --radius-photo: 14px;
+  --radius-card: 20px;
+  --radius-sheet: 16px;
+  --radius-bubble-tail: 16px 16px 16px 4px;
+  --shadow-elevation1: 0 1px 2px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
+  --shadow-elevation2: 0 4px 12px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.06);
+  --shadow-elevation3: 0 12px 28px rgba(0, 0, 0, 0.18), 0 4px 8px rgba(0, 0, 0, 0.08);
+  --breakpoint-sm: 390px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1440px;
+
+  /* space -> spacing (그룹명이 달라서 별칭 연결) */
+  --spacing-xs: var(--space-xs);
+  --spacing-s: var(--space-s);
+  --spacing-m: var(--space-m);
+  --spacing-l: var(--space-l);
+  --spacing-xl: var(--space-xl);
+  --spacing-xxl: var(--space-xxl);
+  --spacing-xxxl: var(--space-xxxl);
+  --spacing-float-gap: var(--space-float-gap);
+  --spacing-float-inset: var(--space-float-inset);
+  /* type -> font/text (와이어프레임 h3=title3, body=body, annotation=footnote, caption=caption1) */
+  --font-sans: var(--type-font-family);
+  --text-large-title: var(--type-large-title-size);
+  --text-large-title--line-height: var(--type-large-title-line-height);
+  --text-large-title--letter-spacing: var(--type-large-title-tracking);
+  --text-title1: var(--type-title1-size);
+  --text-title1--line-height: var(--type-title1-line-height);
+  --text-title1--letter-spacing: var(--type-title1-tracking);
+  --text-title2: var(--type-title2-size);
+  --text-title2--line-height: var(--type-title2-line-height);
+  --text-title2--letter-spacing: var(--type-title2-tracking);
+  --text-title3: var(--type-title3-size);
+  --text-title3--line-height: var(--type-title3-line-height);
+  --text-title3--letter-spacing: var(--type-title3-tracking);
+  --text-headline: var(--type-headline-size);
+  --text-headline--line-height: var(--type-headline-line-height);
+  --text-headline--letter-spacing: var(--type-headline-tracking);
+  --text-body: var(--type-body-size);
+  --text-body--line-height: var(--type-body-line-height);
+  --text-body--letter-spacing: var(--type-body-tracking);
+  --text-callout: var(--type-callout-size);
+  --text-callout--line-height: var(--type-callout-line-height);
+  --text-callout--letter-spacing: var(--type-callout-tracking);
+  --text-subheadline: var(--type-subheadline-size);
+  --text-subheadline--line-height: var(--type-subheadline-line-height);
+  --text-subheadline--letter-spacing: var(--type-subheadline-tracking);
+  --text-footnote: var(--type-footnote-size);
+  --text-footnote--line-height: var(--type-footnote-line-height);
+  --text-footnote--letter-spacing: var(--type-footnote-tracking);
+  --text-caption1: var(--type-caption1-size);
+  --text-caption1--line-height: var(--type-caption1-line-height);
+  --text-caption1--letter-spacing: var(--type-caption1-tracking);
+  --text-caption2: var(--type-caption2-size);
+  --text-caption2--line-height: var(--type-caption2-line-height);
+  --text-caption2--letter-spacing: var(--type-caption2-tracking);
+  /* motion.easing -> ease */
+  --ease-standard: var(--motion-easing-standard);
+  --ease-fly-out: var(--motion-easing-fly-out);
+  --ease-ease-in: var(--motion-easing-ease-in);
+  /* z -> z-index (Tailwind v4 z-index 테마 네임스페이스) */
+  --z-index-map: var(--z-map);
+  --z-index-float: var(--z-float);
+  --z-index-sheet: var(--z-sheet);
+  --z-index-popover: var(--z-popover);
+  --z-index-notice: var(--z-notice);
+  /* material.<등급>.blur -> blur / backdrop-blur 유틸리티 */
+  --blur-ultra-thin: var(--material-ultra-thin-blur);
+  --blur-thin: var(--material-thin-blur);
+  --blur-regular: var(--material-regular-blur);
+  --blur-thick: var(--material-thick-blur);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+  --color-system-blue: #0A84FF;
+  --color-system-red: #FF453A;
+  --color-system-green: #30D158;
+  --color-system-orange: #FF9F0A;
+  --color-system-yellow: #FFD60A;
+  --color-system-pink: #FF375F;
+  --color-system-indigo: #5E5CE6;
+  --color-system-teal: #40C8E0;
+  --color-label-primary: rgba(255, 255, 255, 1);
+  --color-label-secondary: rgba(235, 235, 245, 0.6);
+  --color-label-tertiary: rgba(235, 235, 245, 0.3);
+  --color-label-quaternary: rgba(235, 235, 245, 0.16);
+  --color-separator: rgba(84, 84, 88, 0.6);
+  --color-opaque-separator: #38383A;
+  --color-fill-primary: rgba(120, 120, 128, 0.36);
+  --color-fill-secondary: rgba(120, 120, 128, 0.32);
+  --color-fill-tertiary: rgba(118, 118, 128, 0.24);
+  --color-fill-quaternary: rgba(118, 118, 128, 0.18);
+  --color-background-system: #000000;
+  --color-background-secondary: #1C1C1E;
+  --color-background-tertiary: #2C2C2E;
+  --color-background-grouped-system: #000000;
+  --color-background-grouped-secondary: #1C1C1E;
+  --color-background-grouped-tertiary: #2C2C2E;
+  --color-category-restaurant: #F87171;
+  --color-category-cafe: #34D399;
+  --color-category-attraction: #38BDF8;
+  --color-category-culture: #A78BFA;
+  --color-category-lodging: #FBBF24;
+  --color-category-default: #CBD5E1;
+  --color-condition-met-bg: rgba(16, 185, 129, 0.16);
+  --color-condition-met-text: #34D399;
+  --color-condition-met-border: rgba(16, 185, 129, 0.4);
+  --color-condition-met-dot: #34D399;
+  --color-condition-partial-bg: rgba(245, 158, 11, 0.16);
+  --color-condition-partial-text: #FBBF24;
+  --color-condition-partial-border: rgba(245, 158, 11, 0.4);
+  --color-condition-partial-dot: #FBBF24;
+  --color-condition-unknown-bg: rgba(148, 163, 184, 0.16);
+  --color-condition-unknown-text: #CBD5E1;
+  --color-condition-unknown-border: rgba(148, 163, 184, 0.4);
+  --color-condition-unknown-dot: #CBD5E1;
+  --color-condition-unmet-bg: rgba(239, 68, 68, 0.16);
+  --color-condition-unmet-text: #F87171;
+  --color-condition-unmet-border: rgba(239, 68, 68, 0.4);
+  --color-condition-unmet-dot: #F87171;
+  --color-map-style-water: #0E1E2B;
+  --color-map-style-park: #16241A;
+  --color-map-style-land: #17181A;
+  --color-map-style-road: #2C2E33;
+  --color-map-style-road-major: #2E2B22;
+  --color-map-style-building: #1F2023;
+  --color-map-style-label: #EBEBF5;
+  --color-map-style-label-halo: #000000;
+  --shadow-elevation1: 0 1px 2px rgba(0, 0, 0, 0.5), 0 1px 1px rgba(0, 0, 0, 0.3);
+  --shadow-elevation2: 0 4px 12px rgba(0, 0, 0, 0.6), 0 2px 4px rgba(0, 0, 0, 0.35);
+  --shadow-elevation3: 0 12px 28px rgba(0, 0, 0, 0.7), 0 4px 8px rgba(0, 0, 0, 0.4);
+  }
+}
+
+[data-theme='dark'],
+.dark {
+  --color-system-blue: #0A84FF;
+  --color-system-red: #FF453A;
+  --color-system-green: #30D158;
+  --color-system-orange: #FF9F0A;
+  --color-system-yellow: #FFD60A;
+  --color-system-pink: #FF375F;
+  --color-system-indigo: #5E5CE6;
+  --color-system-teal: #40C8E0;
+  --color-label-primary: rgba(255, 255, 255, 1);
+  --color-label-secondary: rgba(235, 235, 245, 0.6);
+  --color-label-tertiary: rgba(235, 235, 245, 0.3);
+  --color-label-quaternary: rgba(235, 235, 245, 0.16);
+  --color-separator: rgba(84, 84, 88, 0.6);
+  --color-opaque-separator: #38383A;
+  --color-fill-primary: rgba(120, 120, 128, 0.36);
+  --color-fill-secondary: rgba(120, 120, 128, 0.32);
+  --color-fill-tertiary: rgba(118, 118, 128, 0.24);
+  --color-fill-quaternary: rgba(118, 118, 128, 0.18);
+  --color-background-system: #000000;
+  --color-background-secondary: #1C1C1E;
+  --color-background-tertiary: #2C2C2E;
+  --color-background-grouped-system: #000000;
+  --color-background-grouped-secondary: #1C1C1E;
+  --color-background-grouped-tertiary: #2C2C2E;
+  --color-category-restaurant: #F87171;
+  --color-category-cafe: #34D399;
+  --color-category-attraction: #38BDF8;
+  --color-category-culture: #A78BFA;
+  --color-category-lodging: #FBBF24;
+  --color-category-default: #CBD5E1;
+  --color-condition-met-bg: rgba(16, 185, 129, 0.16);
+  --color-condition-met-text: #34D399;
+  --color-condition-met-border: rgba(16, 185, 129, 0.4);
+  --color-condition-met-dot: #34D399;
+  --color-condition-partial-bg: rgba(245, 158, 11, 0.16);
+  --color-condition-partial-text: #FBBF24;
+  --color-condition-partial-border: rgba(245, 158, 11, 0.4);
+  --color-condition-partial-dot: #FBBF24;
+  --color-condition-unknown-bg: rgba(148, 163, 184, 0.16);
+  --color-condition-unknown-text: #CBD5E1;
+  --color-condition-unknown-border: rgba(148, 163, 184, 0.4);
+  --color-condition-unknown-dot: #CBD5E1;
+  --color-condition-unmet-bg: rgba(239, 68, 68, 0.16);
+  --color-condition-unmet-text: #F87171;
+  --color-condition-unmet-border: rgba(239, 68, 68, 0.4);
+  --color-condition-unmet-dot: #F87171;
+  --color-map-style-water: #0E1E2B;
+  --color-map-style-park: #16241A;
+  --color-map-style-land: #17181A;
+  --color-map-style-road: #2C2E33;
+  --color-map-style-road-major: #2E2B22;
+  --color-map-style-building: #1F2023;
+  --color-map-style-label: #EBEBF5;
+  --color-map-style-label-halo: #000000;
+  --shadow-elevation1: 0 1px 2px rgba(0, 0, 0, 0.5), 0 1px 1px rgba(0, 0, 0, 0.3);
+  --shadow-elevation2: 0 4px 12px rgba(0, 0, 0, 0.6), 0 2px 4px rgba(0, 0, 0, 0.35);
+  --shadow-elevation3: 0 12px 28px rgba(0, 0, 0, 0.7), 0 4px 8px rgba(0, 0, 0, 0.4);
+}

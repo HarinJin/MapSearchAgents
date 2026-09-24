@@ -1,27 +1,69 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import './tokens.css'; /* 생성물(web/scripts/checks/build-tokens.mjs). 원본은 src/tokens/tokens.ts */
 
-/* shadcn/ui 기본 변수 자리. shadcn CLI(new-york, neutral)가 이 파일을 채운다.
-   애플 HIG 토큰 연결은 토큰장인(fe-tokens)이 src/tokens/tokens.ts에서 생성한 값으로 덮어쓴다. */
+/* shadcn/ui(new-york, neutral) 변수를 애플 HIG 토큰(tokens.css)에 연결한다.
+   값 자체를 여기 새로 적지 않고 전부 var()로 이어서, 다크 모드는 tokens.css 쪽 선택자가
+   애플 토큰을 바꿔치면 자동으로 따라온다. 연결표: web/src/tokens/tokens.ts의 shadcnMappings
+   (스토리북 토큰 페이지 "shadcn 변수 연결" 표와 같은 원본). */
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: var(--color-background-system);
+  --foreground: var(--color-label-primary);
+  --card: var(--color-background-tertiary);
+  --card-foreground: var(--color-label-primary);
+  --popover: var(--color-background-tertiary);
+  --popover-foreground: var(--color-label-primary);
+  --primary: var(--color-system-blue);
+  --primary-foreground: #ffffff; /* 시스템 파랑 위 흰 글자, 파생 — 대비 항상 통과 */
+  --secondary: var(--color-background-secondary);
+  --secondary-foreground: var(--color-label-primary);
+  --muted: var(--color-background-secondary);
+  --muted-foreground: var(--color-label-secondary);
+  --accent: var(--color-fill-tertiary);
+  --accent-foreground: var(--color-label-primary);
+  --destructive: var(--color-system-red);
+  --destructive-foreground: #ffffff;
+  --border: var(--color-separator);
+  --input: var(--color-opaque-separator);
+  --ring: var(--color-system-blue);
+  --radius: var(--radius-panel);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-}
+/* .dark 클래스(shadcn 관례)와 [data-theme="dark"](이 프로젝트 관례)를 둘 다 받는다.
+   실제 색은 tokens.css의 [data-theme="dark"], .dark 선택자가 애플 토큰 자체를 바꿔서
+   여기서는 따로 값을 다시 쓰지 않는다. */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
+  font-family: var(--font-sans);
 }

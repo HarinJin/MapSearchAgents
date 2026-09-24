@@ -1,0 +1,124 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { color, tokens, flattenNode } from './tokens'
+import {
+  TokenCount,
+  ColorGroupTable,
+  SpacingBars,
+  TypeSpecimen,
+  TypeRoleTable,
+  GlassSpecimen,
+  RadiusSpecimen,
+  ShadowSpecimen,
+  MotionSpecimen,
+  SizeSpecimen,
+  ShadcnMappingTable,
+  LeafTable,
+} from './TokenTable'
+
+<Meta title="토큰/전체" />
+
+# 애플 HIG 토큰
+
+`web/src/tokens/tokens.ts`가 원본이다. 이 페이지는 손으로 쓴 표가 하나도 없고,
+전부 그 파일을 읽어서 자동으로 그린다 — 토큰을 추가하면 이 페이지도 같이 늘어난다.
+
+<TokenCount />
+
+값마다 붙는 출처 태그: <b style={{color:'#007AFF'}}>HIG</b>(애플 지침서 실제 값),
+<b style={{color:'#FF3B30'}}>하린</b>(하린이 시안·발주서에서 못박은 값, 바꾸지 않음),
+<b style={{color:'#8E8E93'}}>파생</b>(위 둘에 없어서 기존 자산을 계승하거나 새로 판단한 값).
+
+## 색 — 시스템 색
+
+<ColorGroupTable path="color.system" node={color.system} />
+
+## 색 — 텍스트(label) 1~4단
+
+<ColorGroupTable path="color.label" node={color.label} />
+
+## 색 — 구분선
+
+<ColorGroupTable path="color" node={{ separator: color.separator, opaqueSeparator: color.opaqueSeparator }} />
+
+## 색 — 채움(systemFill) 1~4단
+
+<ColorGroupTable path="color.fill" node={color.fill} />
+
+## 색 — 배경
+
+<ColorGroupTable path="color.background" node={color.background} />
+
+## 색 — 캐릭터 강조색
+
+에이전트 PNG(`web/public/agents/*.png`)에서 알파 200 이상·채도 40 이상인 픽셀의 평균으로 뽑았다(파생).
+
+<ColorGroupTable path="color.agent" node={color.agent} />
+
+## 색 — 카테고리
+
+`app/public/app.css`의 `--cat-*` 값을 계승했다(파생). 다크는 명도를 올려 새로 판단.
+
+<ColorGroupTable path="color.category" node={color.category} />
+
+## 색 — 조건 배지(충족/부분/확인 필요/불충족)
+
+<ColorGroupTable path="color.condition" node={color.condition} />
+
+## 색 — 지도 스타일
+
+OpenFreeMap positron을 애플 지도처럼 차분하게 덮어쓸 값. 전부 새로 판단(파생) — 판단 필요 목록 참조.
+
+<ColorGroupTable path="color.mapStyle" node={color.mapStyle} />
+
+## 재질(유리 패널)
+
+<GlassSpecimen />
+
+## 글자 — iOS 텍스트 단계
+
+<TypeSpecimen />
+
+### 와이어프레임 역할 매핑
+
+<TypeRoleTable />
+
+## 간격 (4px 격자)
+
+<SpacingBars />
+
+## 모서리
+
+<RadiusSpecimen />
+
+## 그림자·높이
+
+<ShadowSpecimen />
+
+## 크기
+
+<SizeSpecimen />
+
+## 화면 폭 기준점
+
+<LeafTable leaves={flattenNode(tokens.breakpoint, 'breakpoint')} />
+
+## 움직임
+
+<MotionSpecimen />
+
+## 겹침 순서(z)
+
+<LeafTable leaves={flattenNode(tokens.z, 'z')} />
+
+## 캐릭터
+
+<LeafTable leaves={flattenNode(tokens.character, 'character')} />
+
+---
+
+## shadcn 변수 연결
+
+shadcn(new-york, neutral)이 원래 쓰는 변수를 애플 토큰에 연결한 표. `web/src/styles/globals.css`가
+이 연결을 그대로 코드로 옮긴 것이다(다크 모드는 애플 토큰 쪽이 알아서 바뀌므로 shadcn 변수는 값을 다시 쓰지 않는다).
+
+<ShadcnMappingTable />
