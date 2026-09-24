@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>눈 연출 시연</title>
+<!-- 캐릭터 방향 시험 v2: 큰 세로 눈 두 개만으로 표현 (입·홍조 없음). 몸은 앵커 구름에서 얼굴만 지운 임시 몸이다. -->
+<style>
+  body { margin: 0; min-height: 100vh; background: #d1d1d6; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Pretendard Variable", sans-serif; color: #1c1c1e; display: grid; place-items: center; }
+  main { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 32px 16px; }
+  .note { max-width: 520px; text-align: center; color: #3a3a3c; font-size: 13px; }
+  .hero { width: 280px; height: 280px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  button { font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 999px; border: 1px solid #8e8e93; background: #fff; cursor: pointer; }
+  button.on { background: #1c1c1e; color: #fff; border-color: #1c1c1e; }
+  .sizes { display: flex; gap: 28px; align-items: flex-end; margin-top: 8px; }
+  .sizes figure { margin: 0; text-align: center; font-size: 11px; color: #555; }
+</style>
+</head>
+<body>
+<main>
+  <p class="note">표정은 눈 두 개로만 한다. 눈이 몸 위를 옮겨 다니면서 가장자리로 갈수록 좁아져 몸이 돌아가는 것처럼 보인다(유사 3D).<br>몸은 임시(앵커 구름에서 얼굴만 지움) — 실제 캐릭터 몸은 방향이 확정되면 발주한다.</p>
+  <div class="hero" id="hero"></div>
+  <div class="row" id="buttons"></div>
+  <div class="row"><button id="followBtn">마우스 따라보기</button></div>
+  <div class="sizes">
+    <figure><div id="s1" style="width:120px;height:120px"></div>검색창 옆 (크게)</figure>
+    <figure><div id="s2" style="width:64px;height:64px"></div>같이 일하는 중 (작게)</figure>
+    <figure><div id="s3" style="width:40px;height:40px"></div>쉬는 중 (아바타)</figure>
+  </div>
+</main>
+<script src="eye-rig.js"></script>
+<script>
+  const body = 'assets/body-faceless-demo.png';
+  const hero = createEyeRig(document.getElementById('hero'), { body });
+  const small = [
+    createEyeRig(document.getElementById('s1'), { body }),
+    createEyeRig(document.getElementById('s2'), { body }),
+    createEyeRig(document.getElementById('s3'), { body }),
+  ];
+  small[1].set('work'); small[2].set('skipped');
+  const labels = { idle: '쉬는 중', think: '생각 중 (통역사)', work: '두리번 (탐정)', pleased: '다 됐어요', sheepish: '머쓱 (실패)', skipped: '흐리게 (건너뜀)' };
+  const box = document.getElementById('buttons');
+  let active;
+  for (const s of hero.states) {
+    const b = document.createElement('button');
+    b.textContent = labels[s];
+    b.onclick = () => { hero.set(s); small[0].set(s); active && active.classList.remove('on'); b.classList.add('on'); active = b; follow(false); };
+    box.appendChild(b);
+    if (s === 'idle') { b.classList.add('on'); active = b; }
+  }
+  const fb = document.getElementById('followBtn');
+  let following = false;
+  const onMove = e => { hero.follow({ x: e.clientX, y: e.clientY }); small[0].follow({ x: e.clientX, y: e.clientY }); };
+  function follow(on) {
+    following = on; fb.classList.toggle('on', on);
+    if (on) addEventListener('pointermove', onMove); else { removeEventListener('pointermove', onMove); }
+  }
+  fb.onclick = () => { follow(!following); if (!following) { hero.set('idle'); small[0].set('idle'); } };
+</script>
+</body>
+</html>

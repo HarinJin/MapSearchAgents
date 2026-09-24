@@ -1,4 +1,5 @@
 EXECUTION
-- Use your built-in image generation tool exactly once to create this one image. Do not write code, scripts, or files yourself.
+- Call your built-in image generation tool exactly once to create this one image. Do not write code, scripts, or files yourself.
+- The image tool's prompt must be the text between BRIEF START and BRIEF END, copied word for word. Do not rewrite, shorten, translate, or add to it.
 - Pass every reference image path listed below to the image tool as referenced images, in the listed order.
 - After the image is generated, reply with the absolute path of the saved PNG on one line starting with OUTPUT_PATH= and nothing else.

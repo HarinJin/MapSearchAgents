@@ -108,10 +108,15 @@ const refs = [styleAnchor, ...args.refs.map(r => {
 })];
 
 const block = name => readFileSync(path.join(BLOCK_DIR, name), 'utf-8').trim();
-const prompt = [
+// codex rewrites prompts in its own words unless told not to (seen 2026-09-24),
+// so the brief is fenced and must reach the image tool verbatim.
+const brief = [
   block('anchor-lock.txt'),
   block(`format-${args.sheet}.txt`),
   readFileSync(subjectFile, 'utf-8').trim(),
+].join('\n\n');
+const prompt = [
+  `BRIEF START\n${brief}\nBRIEF END`,
   block('retrieval.txt'),
   'REFERENCE IMAGE PATHS (in order):\n' + refs.map((r, i) => `${i + 1}. ${r}`).join('\n'),
 ].join('\n\n');
