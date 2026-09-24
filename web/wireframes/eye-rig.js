@@ -31,8 +31,8 @@
 
   window.createEyeRig = function (host, opts) {
     const face = Object.assign({ cx: 50, cy: 50, rx: 19, ry: 11 }, opts.face);
-    // size matched to the anchor's original eyes (about 6% x 6% dots, centers 23.6% apart), kept as a slightly tall oval
-    const eye = Object.assign({ w: 5.2, h: 8.2, gap: 22 }, opts.eye);
+    // 하린: twice the area of the anchor-sized eye (5.2 x 8.2) -> each side x sqrt(2); slightly tall oval
+    const eye = Object.assign({ w: 7.35, h: 11.6, gap: 23 }, opts.eye);
 
     host.classList.add('eye-rig');
     host.style.position = host.style.position || 'relative';
