@@ -1,5 +1,5 @@
 {
-  "_note": "제안 계약 예시 — 백엔드는 아직 이 이벤트를 보내지 않는다(구현 예정). data 내용은 2026-09-24 실제 실행 결과에서 가져왔고, t(ms, 턴 시작 기준)는 측정 범위 안에서 고른 예시 값이다. echo·clarify는 신규 기능이라 예시로 구성했다.",
+  "_note": "제안 계약 예시 — 백엔드가 정하고 먼저 구현한다(아직 미구현). 2026-09-24 오후 변경: agent.status{agent} → stage.status{stage}. stage는 시스템 단계 이름이고 캐릭터 연결은 화면 쪽 표(README 5절)가 정한다. data 내용은 2026-09-24 실제 실행 결과에서 가져왔고, t(ms, 턴 시작 기준)는 측정 범위 안에서 고른 예시 값이다. echo·clarify는 신규 기능이라 예시로 구성했다.",
   "scenarios": [
     {
       "id": "route-search",
@@ -47,9 +47,9 @@
         {
           "seq": 3,
           "t": 130,
-          "type": "agent.status",
+          "type": "stage.status",
           "data": {
-            "agent": "planner",
+            "stage": "understand",
             "status": "working",
             "message": "무엇을 찾는지 이해하는 중"
           }
@@ -57,9 +57,9 @@
         {
           "seq": 4,
           "t": 140,
-          "type": "agent.status",
+          "type": "stage.status",
           "data": {
-            "agent": "recommender",
+            "stage": "recommend",
             "status": "working",
             "message": "놓친 조건이 없는지 보는 중"
           }
@@ -103,18 +103,18 @@
         {
           "seq": 6,
           "t": 21000,
-          "type": "agent.status",
+          "type": "stage.status",
           "data": {
-            "agent": "planner",
+            "stage": "understand",
             "status": "done"
           }
         },
         {
           "seq": 7,
           "t": 21010,
-          "type": "agent.status",
+          "type": "stage.status",
           "data": {
-            "agent": "mapper",
+            "stage": "route",
             "status": "working",
             "message": "강남→판교 길을 그리는 중"
           }
@@ -122,9 +122,9 @@
         {
           "seq": 8,
           "t": 21010,
-          "type": "agent.status",
+          "type": "stage.status",
           "data": {
-            "agent": "searcher",
+            "stage": "search",
             "status": "working",
             "message": "길 위를 따라 찾는 중"
           }
@@ -159,9 +159,9 @@
         {
           "seq": 10,
           "t": 24880,
-          "type": "agent.status",
+          "type": "stage.status",
           "data": {
-            "agent": "recommender",
+            "stage": "recommend",
             "status": "done"
           }
         },
@@ -1695,18 +1695,18 @@
         {
           "seq": 12,
           "t": 25500,
-          "type": "agent.status",
+          "type": "stage.status",
           "data": {
-            "agent": "mapper",
+            "stage": "route",
             "status": "done"
           }
         },
         {
           "seq": 13,
           "t": 25500,
-          "type": "agent.status",
+          "type": "stage.status",
           "data": {
-            "agent": "searcher",
+            "stage": "search",
             "status": "done",
             "message": "15곳을 찾았어요"
           }
@@ -1714,9 +1714,9 @@
         {
           "seq": 14,
           "t": 25510,
-          "type": "agent.status",
+          "type": "stage.status",
           "data": {
-            "agent": "checker",
+            "stage": "verify",
             "status": "working",
             "message": "조건을 확인하는 중"
           }
@@ -1887,9 +1887,9 @@
         {
           "seq": 16,
           "t": 43000,
-          "type": "agent.status",
+          "type": "stage.status",
           "data": {
-            "agent": "checker",
+            "stage": "verify",
             "status": "done"
           }
         },
@@ -1953,9 +1953,9 @@
         {
           "seq": 3,
           "t": 110,
-          "type": "agent.status",
+          "type": "stage.status",
           "data": {
-            "agent": "planner",
+            "stage": "understand",
             "status": "working",
             "message": "무엇을 찾는지 이해하는 중"
           }
@@ -1963,9 +1963,9 @@
         {
           "seq": 4,
           "t": 120,
-          "type": "agent.status",
+          "type": "stage.status",
           "data": {
-            "agent": "recommender",
+            "stage": "recommend",
             "status": "working",
             "message": "놓친 조건이 없는지 보는 중"
           }
@@ -2004,9 +2004,9 @@
         {
           "seq": 6,
           "t": 18000,
-          "type": "agent.status",
+          "type": "stage.status",
           "data": {
-            "agent": "planner",
+            "stage": "understand",
             "status": "done",
             "message": "위치를 여쭤볼게요"
           }
@@ -2049,9 +2049,9 @@
         {
           "seq": 8,
           "t": 44000,
-          "type": "agent.status",
+          "type": "stage.status",
           "data": {
-            "agent": "recommender",
+            "stage": "recommend",
             "status": "done"
           }
         },
