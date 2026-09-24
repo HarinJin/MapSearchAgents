@@ -79,6 +79,9 @@ export interface ResultsSwipeDeckProps {
   distanceMethod?: 'straight-line' | null
   notesByPlaceId?: Record<string, string>
   evidenceByPlaceId?: Record<string, PlaceSwipeCardEvidenceEntry[]>
+  /** 답변(notesByPlaceId)이 아직 안 왔으면 카드에 이유 자리(스켈레톤)를 보여준다
+   * (PlaceSwipeCard의 awaitingNote 계약 — 2단계 통합, 연결공이 배선). */
+  awaitingNote?: boolean
   size?: 'md' | 'sm'
   className?: string
 }
@@ -93,6 +96,7 @@ export function ResultsSwipeDeck({
   onLike,
   onPass,
   onTopChange,
+  awaitingNote = false,
   getLikeTargetRect,
   onDragProgress,
   distributionCtx,
@@ -271,6 +275,7 @@ export function ResultsSwipeDeck({
                   place={place}
                   index={displayIndex}
                   note={notesByPlaceId?.[id]}
+                  awaitingNote={awaitingNote && !notesByPlaceId?.[id]}
                   evidence={evidenceByPlaceId?.[id]}
                   distributionCtx={distributionCtx}
                   distanceMethod={distanceMethod}

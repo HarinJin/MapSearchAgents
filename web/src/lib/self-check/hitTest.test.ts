@@ -73,4 +73,23 @@ describe('runHitTestCheck', () => {
     expect(runHitTestCheck()).toEqual([])
     expect(spy).not.toHaveBeenCalled()
   })
+
+  // 수정 발주 2단계 검증에서 재현한 버그: 찜 목록처럼 가로로 스크롤하는 줄 안에서 지금 당장
+  // 스크롤되어 화면 밖으로 밀려난 버튼(예: "여기로 결정")을 "다른 요소에 가려짐"으로 잘못
+  // 잡아 알림이 수십 개 쌓였다. 스크롤 컨테이너 밖으로 밀려난 경우는 실패로 치지 않는다.
+  it('가로 스크롤 줄 밖으로 밀려난 버튼은 실패로 잡지 않는다', () => {
+    document.body.innerHTML = `<div id="carousel"><button aria-label="여기로 결정">여기로 결정</button></div>`
+    const carousel = document.querySelector('#carousel') as HTMLElement
+    const btn = document.querySelector('button')!
+    vi.spyOn(carousel, 'getBoundingClientRect').mockReturnValue(fakeRect(0, 0, 300, 100))
+    Object.defineProperty(carousel, 'scrollWidth', { value: 1200, configurable: true })
+    Object.defineProperty(carousel, 'clientWidth', { value: 300, configurable: true })
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({ overflowX: 'auto', overflowY: 'visible' } as CSSStyleDeclaration)
+    // 버튼은 캐러셀이 가로로 900px 스크롤된 뒤에나 보이는 자리(화면 좌표로는 캐러셀 박스 밖).
+    vi.spyOn(btn, 'getBoundingClientRect').mockReturnValue(fakeRect(950, 10, 80, 40))
+    const spy = vi.spyOn(document, 'elementFromPoint')
+
+    expect(runHitTestCheck({ root: carousel })).toEqual([])
+    expect(spy).not.toHaveBeenCalled()
+  })
 })

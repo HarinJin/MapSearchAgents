@@ -39,7 +39,7 @@ export const entriesB: ComponentRegistryEntry[] = [
     file: 'components/results/ResultsListRow.tsx',
     parent: 'ResultsListPanel',
     slot: 'rows',
-    briefElement: 'v3 0절 목록 줄(번호·이름·유형·거리, ♥/✕/✓ 상태, 맨 위 카드 강조)',
+    briefElement: 'v3 0절 목록 줄(번호·이름·유형·거리, ♥/✕/✓ 상태, 맨 위 카드 강조). "목록↔지도 선택 연동"(v3 0절 23행 "목록 줄을 누르면 그 장소 카드가 카드 뭉치 맨 위로 온다, 지도 마커도 같이 강조") — 실제 배선은 MapScreen.handleSelectListRow/handleSelectMarker(양방향)가 한다',
     owner: 'B',
   },
   {

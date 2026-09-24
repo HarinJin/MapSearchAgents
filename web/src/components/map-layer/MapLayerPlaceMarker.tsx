@@ -22,6 +22,9 @@ export interface MapLayerPlaceMarkerProps {
   /** 목록 순번(1부터). 없으면 숫자 없이 점만. */
   number?: number | null
   state: PlaceMarkerState
+  /** 새 턴이 일하는 동안 이전 결과를 계속 보여줄 때 흐리게(발주서 9절 "이전 결과 흐리게").
+   * 2단계 통합 — 연결공이 배선. */
+  stale?: boolean
   onSelect?: (placeId: string) => void
 }
 
@@ -37,12 +40,13 @@ function categoryColorVar(categoryCode: string | null | undefined): string {
   return (categoryCode && CATEGORY_COLOR_VAR[categoryCode]) || 'var(--color-category-default)'
 }
 
-export function MapLayerPlaceMarker({ place, lat, lng, number, state, onSelect }: MapLayerPlaceMarkerProps) {
+export function MapLayerPlaceMarker({ place, lat, lng, number, state, stale = false, onSelect }: MapLayerPlaceMarkerProps) {
   const isTop = state === 'top'
   const isChosen = state === 'chosen'
   const isPassed = state === 'passed'
   const isLiked = state === 'liked'
   const emphasized = isTop || isChosen
+  const opacity = stale ? 0.45 : isPassed ? 0.35 : undefined
 
   const sizeVar = isChosen
     ? 'calc(var(--size-marker-size) * 1.6)'
@@ -67,7 +71,6 @@ export function MapLayerPlaceMarker({ place, lat, lng, number, state, onSelect }
           className={cn(
             'relative grid place-items-center rounded-full border-2 text-[var(--type-caption2-size)] font-bold transition-transform duration-200',
             'shadow-[var(--shadow-elevation2)]',
-            isPassed && 'opacity-35',
           )}
           style={{
             width: sizeVar,
@@ -76,6 +79,7 @@ export function MapLayerPlaceMarker({ place, lat, lng, number, state, onSelect }
             borderColor: categoryColorVar(place.categoryCode),
             color: emphasized ? 'white' : 'var(--color-label-primary)',
             boxShadow: isChosen ? '0 0 0 0.375rem var(--color-fill-secondary)' : undefined,
+            opacity,
           }}
         >
           {number ?? ''}

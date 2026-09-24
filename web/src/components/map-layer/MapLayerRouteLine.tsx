@@ -10,9 +10,11 @@ import type { LatLng } from '@/lib/geo'
 export interface MapLayerRouteLineProps {
   /** route.decodedPoints. 화면에서 좌표를 새로 만들거나 줄이지 않는다. */
   points: LatLng[]
+  /** 새 턴이 일하는 동안 이전 경로를 계속 보여줄 때 흐리게(발주서 9절). 2단계 통합 — 연결공이 배선. */
+  stale?: boolean
 }
 
-export function MapLayerRouteLine({ points }: MapLayerRouteLineProps) {
+export function MapLayerRouteLine({ points, stale = false }: MapLayerRouteLineProps) {
   const geojson = useMemo(
     () => ({
       type: 'Feature' as const,
@@ -38,7 +40,7 @@ export function MapLayerRouteLine({ points }: MapLayerRouteLineProps) {
         id="route-line-layer"
         type="line"
         layout={{ 'line-cap': 'round', 'line-join': 'round' }}
-        paint={{ 'line-color': lineColor, 'line-width': lineWidthPx, 'line-opacity': 0.9 }}
+        paint={{ 'line-color': lineColor, 'line-width': lineWidthPx, 'line-opacity': stale ? 0.4 : 0.9 }}
       />
     </Source>
   )

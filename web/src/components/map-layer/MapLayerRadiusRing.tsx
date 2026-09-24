@@ -13,6 +13,8 @@ export interface MapLayerRadiusRingProps {
   radiusMeters: number
   /** 원 둘레를 몇 각형으로 근사할지. 기본 64각형이면 육안으로 원처럼 보인다. */
   segments?: number
+  /** 새 턴이 일하는 동안 이전 반경 원을 계속 보여줄 때 흐리게(발주서 9절). 2단계 통합 — 연결공이 배선. */
+  stale?: boolean
 }
 
 /** 중심점 기준 반경(m)의 원을 위경도 다각형 좌표로 근사한다. */
@@ -29,7 +31,7 @@ export function computeCirclePolygon(center: LatLng, radiusMeters: number, segme
   return coords
 }
 
-export function MapLayerRadiusRing({ center, radiusMeters, segments = 64 }: MapLayerRadiusRingProps) {
+export function MapLayerRadiusRing({ center, radiusMeters, segments = 64, stale = false }: MapLayerRadiusRingProps) {
   const geojson = useMemo(
     () => ({
       type: 'Feature' as const,
@@ -49,8 +51,8 @@ export function MapLayerRadiusRing({ center, radiusMeters, segments = 64 }: MapL
 
   return (
     <Source id="radius-ring" type="geojson" data={geojson}>
-      <Layer id="radius-ring-fill" type="fill" paint={{ 'fill-color': ringColor, 'fill-opacity': 0.08 }} />
-      <Layer id="radius-ring-line" type="line" paint={{ 'line-color': ringColor, 'line-width': ringWidth, 'line-opacity': 0.5 }} />
+      <Layer id="radius-ring-fill" type="fill" paint={{ 'fill-color': ringColor, 'fill-opacity': stale ? 0.04 : 0.08 }} />
+      <Layer id="radius-ring-line" type="line" paint={{ 'line-color': ringColor, 'line-width': ringWidth, 'line-opacity': stale ? 0.25 : 0.5 }} />
     </Source>
   )
 }

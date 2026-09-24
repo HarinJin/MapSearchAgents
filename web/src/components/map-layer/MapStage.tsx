@@ -137,6 +137,13 @@ export function MapStage({ children, focus, fitPoints, onMapClick, padding, dark
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapInstance, focus?.lat, focus?.lng, focus?.zoom])
 
+  // 수정 발주 2단계 검증에서 재현: padding을 의존값에서 뺐더니(예전 comment) fitPoints가
+  // 바뀐 "그 순간"의 padding(떠 있는 모듈이 ResizeObserver로 아직 못 잰 값, 대개 더 작음)으로
+  // 딱 한 번만 fitBounds가 실행되어, 카드 뭉치 크기가 한 프레임 뒤늦게 반영되면서 마커 일부가
+  // 카드 밑에 가려진 채로 남았다. padding 숫자(top/right/bottom/left)를 의존값에 넣어, 같은
+  // 결과(fitPoints)에 대해 padding이 나중에 더 정확해지면 다시 맞춘다 — 이미 사용자가 지도를
+  // 옮겼어도 "전체 보기"의 취지(결과가 안 가려지게)가 더 중요하다고 판단했다(MapControlFitResults로
+  // 언제든 다시 맞출 수 있다).
   useEffect(() => {
     if (!mapInstance || !fitPoints || fitPoints.length === 0) return
     const bounds = fitPoints.reduce(
@@ -154,7 +161,7 @@ export function MapStage({ children, focus, fitPoints, onMapClick, padding, dark
       maxZoom: 16,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mapInstance, fitPoints])
+  }, [mapInstance, fitPoints, padding?.top, padding?.right, padding?.bottom, padding?.left])
 
   const handleClick = useCallback(
     (e: MapLayerMouseEvent) => {

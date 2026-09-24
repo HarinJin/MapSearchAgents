@@ -42,6 +42,7 @@ export const entriesA: ComponentRegistryEntry[] = [
     slot: null,
     briefElement: '5절 foundation — 시트(유리 재질)',
     owner: 'A',
+    positionNote: 'shadcn 원본 — 모달 시트의 전체 배경/패널은 fixed가 정상 용법(top-[50%] 등 퍼센트 중심 정렬 포함).',
   },
   {
     name: 'Drawer',
@@ -51,6 +52,7 @@ export const entriesA: ComponentRegistryEntry[] = [
     slot: null,
     briefElement: '5절 foundation — 드로어(유리 재질·vaul 스프링 드래그)',
     owner: 'A',
+    positionNote: 'shadcn 원본(vaul) — 드로어 전체 배경/패널은 fixed가 정상 용법.',
   },
   {
     name: 'Popover',
@@ -69,6 +71,7 @@ export const entriesA: ComponentRegistryEntry[] = [
     slot: null,
     briefElement: '5절 foundation — 다이얼로그(유리 재질, 가이드 비용 확인 등)',
     owner: 'A',
+    positionNote: 'shadcn 원본 — 화면 중앙 모달은 fixed top-[50%] left-[50%](퍼센트 중심 정렬)가 정상 용법.',
   },
   {
     name: 'Tooltip',
@@ -118,6 +121,7 @@ export const entriesA: ComponentRegistryEntry[] = [
     slot: 'overlay',
     briefElement: '4절 화면 배치 — ShellOverlayFrame(격자, 반응형 3단)',
     owner: 'A',
+    positionNote: '화면 전체 격자 틀 자체가 이 부품의 일 — fixed inset-0가 정상 용법(슬롯 부품).',
   },
   {
     name: 'ShellSheet',
@@ -125,7 +129,7 @@ export const entriesA: ComponentRegistryEntry[] = [
     file: 'components/shell/ShellSheet.tsx',
     parent: 'ShellOverlayFrame',
     slot: 'dock+list',
-    briefElement: '와이어프레임 0절 — ShellSheet(좁은 화면 명령창+목록 묶음)',
+    briefElement: '와이어프레임 0절 — ShellSheet(좁은 화면 명령창+목록 묶음). 발주서 3-1 "모바일 화면 전환"을 이 부품의 열고 닫기(grid-template-rows 0fr↔1fr)가 맡는다',
     owner: 'A',
   },
   {
@@ -145,6 +149,7 @@ export const entriesA: ComponentRegistryEntry[] = [
     slot: '떠서 열리는 것',
     briefElement: '와이어프레임 3절 — ShellNotice(흐름 안 막는 알림, 쌓임·자동 사라짐)',
     owner: 'A',
+    positionNote: '화면 맨 위에 흐름과 무관하게 떠야 하는 알림 — fixed inset-x-0 top-0(퍼센트/토큰 기반, 생 좌표 없음)가 정상 용법.',
   },
   {
     name: 'ShellSkeleton',
@@ -201,7 +206,7 @@ export const entriesA: ComponentRegistryEntry[] = [
     file: 'components/search/SearchUnderstoodPill.tsx',
     parent: 'MapScreen',
     slot: null,
-    briefElement: '3-2 이해 카드',
+    briefElement: '3-2 이해 카드 — "사용자 말풍선" 역할(발주서 3-1 상단 바는 AgentBubble + 이 부품이 맡는다: 사용자가 무엇을 물었는지 되비추는 줄)',
     owner: 'A',
   },
   {

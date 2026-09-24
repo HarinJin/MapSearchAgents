@@ -11,8 +11,9 @@ export const entriesC: ComponentRegistryEntry[] = [
     file: 'components/map-layer/MapStage.tsx',
     parent: 'MapScreen',
     slot: null,
-    briefElement: '3-4 지도(바탕). OpenFreeMap positron을 애플 지도 색으로 덮어씀',
+    briefElement: '3-4 지도(바탕). OpenFreeMap positron을 애플 지도 색으로 덮어씀. "에코 단계 선이동" — 최종 결과(places)를 기다리지 않고 turnStore의 echo 이벤트가 잡아낸 anchor로 focus를 먼저 옮긴다(lib/store/turnStore.ts의 case \'echo\' 참조, MapScreen이 turn.mapFocus로 그대로 넘긴다)',
     owner: 'C',
+    positionNote: '지도 캔버스 자체 — MapLibre가 내부적으로 absolute 레이어를 여러 장 겹치는 방식이라 CSS 픽셀 계산은 라이브러리 몫이다.',
   },
   {
     name: 'MapLayerAnchorPin',
@@ -58,6 +59,7 @@ export const entriesC: ComponentRegistryEntry[] = [
     slot: null,
     briefElement: '3-4 결과 마커(번호·카테고리 색), 와이어프레임 3절 카드↔지도 짝(기본·맨 위·넘김·찜·결정)',
     owner: 'C',
+    positionNote: 'react-map-gl Marker가 MapLibre의 실좌표 프로젝션으로 DOM에 직접 붙인다 — 위치 계산은 라이브러리 몫, 이 부품의 absolute/좌표 클래스는 마커 내부 장식(찜 하트 배지 등)뿐이다.',
   },
   {
     name: 'MapLayerClusterMarker',
@@ -67,6 +69,7 @@ export const entriesC: ComponentRegistryEntry[] = [
     slot: null,
     briefElement: '3-4 결과 마커 20m 이내 묶음, 와이어프레임 3절 묶음 마커 펼치기',
     owner: 'C',
+    positionNote: 'react-map-gl Marker가 실좌표를 프로젝션 — 위치 계산은 라이브러리 몫, 겹친 동전처럼 보이는 absolute 장식만 이 부품 안에서 쓴다.',
   },
   {
     name: 'MapLayerDeviationLine',
@@ -143,7 +146,7 @@ export const entriesC: ComponentRegistryEntry[] = [
     file: 'components/agent/AgentBubble.tsx',
     parent: 'AgentStage',
     slot: 'bubble',
-    briefElement: '3-1 상단 바 "지금 무엇을 하는지" 진행 문구 / 답변 요약 한 줄',
+    briefElement: '3-1 상단 바 "지금 무엇을 하는지" 진행 문구 / 답변 요약 한 줄. 발주서 3-1 상단 바는 이 부품 + SearchUnderstoodPill("사용자 말풍선" 역할, registry.a.ts) 둘이 나눠 맡는다',
     owner: 'C',
   },
   {

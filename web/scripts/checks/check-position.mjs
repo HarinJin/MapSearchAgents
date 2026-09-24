@@ -16,30 +16,28 @@
 //       (발주서 말대로 나중에 대장 비고로 개별 허용하기 전까지는 경고에 머문다).
 //   (c) style={{ position: 'fixed' | 'absolute', top/left/right/bottom: <숫자> }} 형태.
 //
-// 봐주는 것: *.stories.tsx, SLOT_ALLOWLIST(아래).
+// 봐주는 것: *.stories.tsx, 대장(registry.ts)에 positionNote가 적힌 부품(아래 loadAllowlist).
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { loadComponentRegistry } from './_registry-loader.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const WEB_ROOT = path.resolve(__dirname, '../..')
 const SCAN_ROOTS = ['src/components', 'src/screens']
 
-// 슬롯 부품 — 화면 전체 격자·시트 틀을 스스로 세우는 게 일이라 fixed+좌표가 정상이다.
-// 대장(registry.ts)에 "비고"로 이 허용을 표시하는 일은 2단계(부품공 registry 담당)로 미룬다 —
-// 이번 라운드는 web/src/lib·screens·scripts/checks만 고칠 수 있어 정적 목록으로 둔다.
-const SLOT_ALLOWLIST = [
-  'web/src/components/shell/ShellOverlayFrame.tsx',
-  'web/src/components/shell/ShellNotice.tsx',
-  // shadcn 원본(foundation) — 모달·시트의 화면 중앙/전체 오버레이는 fixed가 정상 용법이다.
-  'web/src/components/foundation/dialog.tsx',
-  'web/src/components/foundation/sheet.tsx',
-  'web/src/components/foundation/drawer.tsx',
-  // MapLibre가 실좌표를 프로젝션해 direct DOM에 붙이는 마커류 — absolute는 라이브러리 몫이다.
-  'web/src/components/map-layer/MapStage.tsx',
-  'web/src/components/map-layer/MapLayerPlaceMarker.tsx',
-  'web/src/components/map-layer/MapLayerClusterMarker.tsx',
-]
+/**
+ * 슬롯 부품 허용 목록을 대장(registry.ts)의 positionNote 필드에서 읽는다(수정 발주 2단계
+ * 8-b: "check-position 허용 목록은 대장 비고에서 읽도록"). registry.ts를 읽을 수 없으면(예:
+ * esbuild 번들 실패) 검사를 조용히 통과시키지 않고 이유를 밝히고 중단한다 — 허용 목록이
+ * 비면 정상 부품이 대거 실패로 잡혀 오히려 신뢰를 잃는다.
+ */
+async function loadAllowlist() {
+  const registry = await loadComponentRegistry()
+  const files = registry.filter((e) => e.positionNote).map((e) => 'web/src/' + e.file)
+  return new Set(files)
+}
 
 const PIXEL_BRACKET_RE = /-\[(-?\d+(?:\.\d+)?)(px)\]/ // top-[64px], left-[-8px] 등
 const SPACING_SCALE_RE = /^(top|right|bottom|left)-(\d+(\.\d+)?|px)$/ // top-4, left-2.5, top-px
@@ -107,6 +105,12 @@ function findStyleViolations(text) {
 }
 
 async function main() {
+  const allowlist = await loadAllowlist()
+  if (allowlist.size === 0) {
+    console.error('[check:position] 대장(registry.ts)에서 positionNote가 붙은 부품을 하나도 못 찾았다 — 허용 목록이 비면 정상 슬롯 부품까지 실패로 잡히므로 검사를 멈춘다.')
+    process.exit(1)
+  }
+
   let files = []
   for (const rel of SCAN_ROOTS) files = files.concat(await walk(path.join(WEB_ROOT, rel)))
 
@@ -116,7 +120,7 @@ async function main() {
   for (const abs of files) {
     const rel = 'web/' + path.relative(WEB_ROOT, abs)
     if (rel.endsWith('.stories.tsx')) continue
-    if (SLOT_ALLOWLIST.includes(rel)) continue
+    if (allowlist.has(rel)) continue
 
     const text = await readFile(abs, 'utf8')
     const isScreen = rel.includes('/src/screens/')

@@ -167,7 +167,12 @@ export function MapScreen() {
   const response = turn.response
   // "이전 결과 흐리게"(발주서 9절): response가 비는 동안(새 턴이 일하는 중) previousResponse로
   // 옛 카드·목록·마커를 계속 그리고, isStaleResults일 때만 흐리게 표시한다.
-  const displayResponse = response ?? (turn.phase === 'working' ? turn.previousResponse : null)
+  // 새 턴이 실패(phase:'error')해도 previousResponse는 계속 보여준다 — 검증 중 발견: 'working'
+  // 때만 보여주면, 다시 물은 질문이 실패하는 순간(clarify로 빠지거나 에러가 나는 등 phase가
+  // 'working'을 벗어나는 모든 경우) 방금까지 잘 보이던 이전 결과·마커가 이유 없이 통째로
+  // 사라지는 것처럼 보인다. "새 places가 와야 비로소 치운다"는 원래 취지(turnStore의 'places'
+  // 핸들러가 previousResponse를 null로 비움)를 지키려면 idle(완전히 새 세션)일 때만 뺀다.
+  const displayResponse = response ?? (turn.phase !== 'idle' ? turn.previousResponse : null)
   const isStaleResults = !response && Boolean(displayResponse)
   const places = displayResponse?.places ?? []
 
@@ -375,22 +380,12 @@ export function MapScreen() {
       if (!countResult.ok) errors.push(`카드·마커 개수가 장소 수와 달라요(카드 ${countResult.actualCards}/${countResult.expectedCards}, 마커 ${countResult.actualMarkers}/${countResult.expectedMarkers})`)
       if (!routeResult.ok) errors.push('경로가 있는데 경로선이 그려지지 않았어요')
 
-      if (import.meta.env.DEV) {
-        if (response.places[0]) {
-          const received = extractPresentFields(response.places[0] as unknown as Record<string, unknown>)
-          const coverage = computeDisplayCoverage(received, RENDERED_PLACE_FIELDS)
-          if (coverage.missing.length) {
-            // eslint-disable-next-line no-console
-            console.warn('[self-check] 화면에 안 그린 필드', coverage.missing)
-          }
-        }
-        // "누름 검사"(수정 발주 2단계) — 보이는 버튼·링크 중앙을 찍어 실제로 잡히는지 확인한다.
-        const hitFailures = runHitTestCheck()
-        if (hitFailures.length) {
+      if (import.meta.env.DEV && response.places[0]) {
+        const received = extractPresentFields(response.places[0] as unknown as Record<string, unknown>)
+        const coverage = computeDisplayCoverage(received, RENDERED_PLACE_FIELDS)
+        if (coverage.missing.length) {
           // eslint-disable-next-line no-console
-          console.warn('[self-check] 누름 검사 실패', hitFailures)
-          pushNotice(`개발 모드: 버튼 ${hitFailures.length}개가 다른 요소에 가려져 있어요`, 'warning')
-          errors.push(...hitFailures.map((f) => `누름 검사 실패: ${f.selector} (${f.reason})`))
+          console.warn('[self-check] 화면에 안 그린 필드', coverage.missing)
         }
       }
 
@@ -399,6 +394,38 @@ export function MapScreen() {
     return () => cancelAnimationFrame(raf)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [response, results.order, markerGroups, mapInstance])
+
+  // "누름 검사"(수정 발주 2단계 8-c)는 일부러 위 effect와 분리한다 — markerGroups는 지도가
+  // 움직이는 동안(move 이벤트마다) 계속 바뀌는데, 같이 묶으면 애니메이션 한 번에 검사가 수십
+  // 번 돌아 같은 내용의 알림이 쌓인다(실제 겪은 문제 — 찜 캐러셀 스크롤 밖 버튼이 전부 걸려
+  // 알림이 화면을 뒤덮었다). 대신 "상태가 실제로 바뀌었다고 볼 만한" 값에만 묶고, 일정 시간
+  // 조용해진 뒤 한 번만 검사하며, 실패 내용이 저번과 같으면 알림을 또 띄우지 않는다.
+  const lastHitTestSignatureRef = useRef<string>('')
+  useEffect(() => {
+    if (!import.meta.env.DEV || !turn.turnId) return
+    const timer = window.setTimeout(() => {
+      const hitFailures = runHitTestCheck()
+      const signature = hitFailures.map((f) => `${f.selector}:${f.reason}`).sort().join('|')
+      if (hitFailures.length === 0) {
+        lastHitTestSignatureRef.current = ''
+        return
+      }
+      if (signature === lastHitTestSignatureRef.current) return // 같은 실패를 또 알리지 않는다
+      lastHitTestSignatureRef.current = signature
+      // eslint-disable-next-line no-console
+      console.warn('[self-check] 누름 검사 실패', hitFailures)
+      pushNotice(`개발 모드: 버튼 ${hitFailures.length}개가 다른 요소에 가려져 있어요`, 'warning')
+      void runSelfCheckReport({
+        turnId: turn.turnId!,
+        page: window.location.pathname,
+        checks: [],
+        errors: hitFailures.map((f) => `누름 검사 실패: ${f.selector} (${f.reason})`),
+        devMode: true,
+      })
+    }, 800)
+    return () => window.clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [turn.turnId, results.queue.length, results.chosen, results.liked.length, results.passed.length, sheetOpen, listCollapsed, historyOpen])
 
   // ---------------------------------------------------------------------
   // 가이드를 실제로 열면 확인한다
@@ -804,6 +831,7 @@ export function MapScreen() {
           <ResultsSwipeDeck
             places={placesWithDeviation}
             queue={results.queue}
+            order={results.order}
             fan={Boolean(results.cluster)}
             clusterCount={results.cluster?.memberIds.length}
             onCloseFan={handleCloseClusterFan}
@@ -816,6 +844,7 @@ export function MapScreen() {
             distanceMethod={response.meta.distanceMethod}
             notesByPlaceId={notesByPlaceId}
             evidenceByPlaceId={evidenceByPlaceId}
+            awaitingNote={!turn.answer}
             size={isNarrow ? 'sm' : 'md'}
           />
           <ResultsDeckActions
@@ -866,6 +895,7 @@ export function MapScreen() {
     return (
       <div
         ref={listPanelRef}
+        data-slot="list"
         className="pointer-events-auto h-full"
         style={{ opacity: isStaleResults ? 0.55 : 1, transition: 'opacity 0.2s ease' }}
       >
@@ -919,10 +949,10 @@ export function MapScreen() {
             />
           ) : null}
           {displayResponse?.route && displayResponse.route.decodedPoints.length >= 2 ? (
-            <MapLayerRouteLine points={displayResponse.route.decodedPoints} />
+            <MapLayerRouteLine points={displayResponse.route.decodedPoints} stale={isStaleResults} />
           ) : null}
           {displayResponse && !displayResponse.route && displayResponse.meta.strategyUsed === 'radius' && anchorFallback ? (
-            <MapLayerRadiusRing center={anchorFallback} radiusMeters={displayResponse.searchParams.radius} />
+            <MapLayerRadiusRing center={anchorFallback} radiusMeters={displayResponse.searchParams.radius} stale={isStaleResults} />
           ) : null}
           {chosenPlace?.lat != null && chosenPlace?.lng != null && chosenDeviation ? (
             <MapLayerDeviationLine
@@ -943,6 +973,7 @@ export function MapScreen() {
                   lat={group.lat}
                   lng={group.lng}
                   count={group.members.length}
+                  stale={isStaleResults}
                   onOpen={() => handleOpenClusterMarker(group.members.map((m) => m.id))}
                 />
               )
@@ -959,6 +990,7 @@ export function MapScreen() {
                 lng={member.lng}
                 number={orderIndex >= 0 ? orderIndex + 1 : null}
                 state={markerStateFor(member.id)}
+                stale={isStaleResults}
                 onSelect={handleSelectMarker}
               />
             )
@@ -968,7 +1000,7 @@ export function MapScreen() {
         <ShellOverlayFrame
           understood={<SearchUnderstoodPill understood={turn.understood} loading={turn.phase === 'working' && !turn.understood && !turn.clarify} />}
           controls={
-            <div className="flex flex-col items-end gap-float-gap">
+            <div data-slot="controls" className="flex flex-col items-end gap-float-gap">
               <div className="flex flex-col gap-xs">
                 <MapControlZoom hidden={isNarrow} />
                 <MapControlFitResults points={fitPoints ?? []} padding={mapPadding} />
@@ -1000,23 +1032,27 @@ export function MapScreen() {
               ) : null}
 
               {mockFlow ? (
+                // 좁은 화면(수정 발주 2단계 검증에서 재현): 이 칩이 전체 이름을 다 보여주면
+                // ControlSlot(오른쪽 정렬, 내용 폭만큼 왼쪽으로 자란다)이 화면 절반 가까이
+                // 넓어져 지도 마커를 가렸다. 좁은 화면은 짧게, title로 전체 이름을 남긴다.
                 <div
-                  className="rounded-chip border px-2 py-1 text-caption2"
+                  className="max-w-[9rem] truncate rounded-chip border px-2 py-1 text-caption2"
                   style={{ borderColor: 'var(--color-separator)', backgroundColor: 'var(--color-background-tertiary)', color: 'var(--color-label-secondary)' }}
+                  title={`${mockFlow} (×${getMockSpeedFromUrl()})`}
                 >
-                  🧪 {mockFlow} (×{getMockSpeedFromUrl()})
+                  {isNarrow ? `🧪 ×${getMockSpeedFromUrl()}` : `🧪 ${mockFlow} (×${getMockSpeedFromUrl()})`}
                 </div>
               ) : null}
             </div>
           }
           list={renderListSlot()}
           deck={
-            <div ref={deckSlotRef} className="flex flex-col items-center gap-s">
+            <div ref={deckSlotRef} data-slot="deck" className="flex flex-col items-center gap-s">
               {renderDeckSlot()}
             </div>
           }
           dock={
-            <div ref={dockSlotRef} className="flex flex-col gap-s">
+            <div ref={dockSlotRef} data-slot="dock" className="flex flex-col gap-s">
               <SearchDock
                 grabber={hasResults ? { label: grabberLabel, open: sheetOpen, onToggle: () => setSheetOpen((v) => !v) } : undefined}
                 aboveSlot={

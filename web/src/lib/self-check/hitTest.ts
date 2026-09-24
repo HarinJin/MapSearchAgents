@@ -16,6 +16,28 @@ function describeElement(el: Element): string {
   return `${el.tagName.toLowerCase()}[${label}]`
 }
 
+/**
+ * 가로 스크롤 줄(추천 카드 줄, 찜 목록 캐러셀 등) 안에서 지금 당장 스크롤되어 안 보이는
+ * 버튼을 "가려짐"으로 잘못 잡는 문제(수정 발주 2단계 검증에서 재현 — 찜 13곳을 가로로 늘어
+ * 놓은 줄에서 스크롤 밖 버튼이 전부 실패로 잡혀 알림이 수십 개 쌓였다) 방지. 스크롤 가능한
+ * 조상(overflow가 보이는 전부를 못 담는) 중 하나라도 요소 중심점을 못 담으면 "지금은 스크롤로
+ * 가려짐 — 원래부터 안 보이는 게 목적"으로 보고 건너뛴다(elementFromPoint 검사 자체를 스킵).
+ */
+function isClippedByScrollableAncestor(el: HTMLElement, cx: number, cy: number): boolean {
+  let node: HTMLElement | null = el.parentElement
+  while (node) {
+    const style = getComputedStyle(node)
+    const scrollsX = /(auto|scroll)/.test(style.overflowX) && node.scrollWidth > node.clientWidth + 1
+    const scrollsY = /(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1
+    if (scrollsX || scrollsY) {
+      const r = node.getBoundingClientRect()
+      if (cx < r.left || cx > r.right || cy < r.top || cy > r.bottom) return true
+    }
+    node = node.parentElement
+  }
+  return false
+}
+
 export interface HitTestOptions {
   /** 검사 대상 선택자. 기본은 버튼·링크·role=button. */
   selector?: string
@@ -39,6 +61,7 @@ export function runHitTestCheck(options: HitTestOptions = {}): HitTestFailure[] 
     const cx = rect.left + rect.width / 2
     const cy = rect.top + rect.height / 2
     if (cx < 0 || cy < 0 || cx > window.innerWidth || cy > window.innerHeight) return
+    if (isClippedByScrollableAncestor(el, cx, cy)) return
 
     const hit = document.elementFromPoint(cx, cy)
     if (!hit) {

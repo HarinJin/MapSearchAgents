@@ -1,57 +1,108 @@
 <!doctype html>
 <!--
-  개발 전용 임시 확인 페이지. 좁은 화면(390×844)과 넓은 화면(1440×900)을 나란히 iframe으로
-  띄워 반응형 3단(발주서 4절)을 한 번에 비교한다. Aside는 브라우저 창 크기를 못 바꾸므로
-  web/wireframes/preview.html과 같은 방식을 새 화면에도 만들었다(연결공 fe-assembler 2차).
-  주소 뒤에 ?url=<dev 서버 주소 쿼리까지 포함>를 붙이면 그 주소를 두 iframe에 띄운다.
+  개발 전용 임시 확인 페이지. Aside는 브라우저 창 크기를 못 바꾸므로, 발주서 4절 반응형 3단
+  검증에 필요한 네 폭(390×844·768×1024·1024×768·1440×900)을 iframe으로 한 번에 띄운다
+  (연결공 fe-assembler 2차 통합, 수정 발주 2단계). 라이트/다크는 각 iframe의 문서 루트에
+  data-theme을 직접 얹어 강제한다(src/styles/tokens.css의 [data-theme='dark'|'light'] 관례).
+  주소 뒤 ?url=<쿼리까지 포함한 dev 서버 상대주소>를 붙이면 그 주소로 네 iframe을 띄운다.
   빌드에 들어가도 무해하지만, 개발이 끝나면 지워도 된다.
 -->
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <title>__preview (좁음/넓음 나란히 보기)</title>
+    <title>__preview (네 폭 나란히 보기)</title>
     <style>
       * { box-sizing: border-box; margin: 0; }
       body { font: 13px/1.4 -apple-system, sans-serif; background: #1c1c1e; color: #fff; padding: 16px; }
-      .row { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+      /* 네 폭을 한 줄에 다 못 넣으므로(390+768+1024+1440 > 대부분의 브라우저 창 너비) 세로로
+         쌓는다 — 가로 wrap이면 자동화 도구가 좌표를 계산할 때 어느 줄로 넘어갔는지 헷갈리기 쉽다. */
+      .row { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
       .col { display: flex; flex-direction: column; gap: 8px; }
       .label { font-weight: 700; }
-      iframe { border: 1px solid #48484a; border-radius: 8px; background: #000; }
-      input { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid #48484a; background: #2c2c2e; color: #fff; width: 480px; }
-      form { margin-bottom: 16px; display: flex; gap: 8px; }
+      /* content-box로 강제: width/height 속성이 실제 내부 뷰포트(window.innerWidth)와
+         정확히 같아야 폭 경계(768·1024 등)에서 반응형 분기가 어긋나지 않는다 — border를
+         border-box too에 넣으면 2px가 깎여 예를 들어 768이 766으로 잡혀 버린다(실제 겪은 문제). */
+      iframe { box-sizing: content-box; border: 1px solid #48484a; border-radius: 0; background: #000; }
+      input { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid #48484a; background: #2c2c2e; color: #fff; width: 420px; }
+      form { margin-bottom: 16px; display: flex; gap: 8px; align-items: center; }
       button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 0; background: #0a84ff; color: #fff; cursor: pointer; }
+      #themeBtn[data-theme="dark"] { background: #48484a; }
     </style>
   </head>
   <body>
     <form id="urlForm">
       <input id="urlInput" placeholder="예: /?mock=recorded/route-search&speed=4" />
-      <button type="submit">두 화면에 띄우기</button>
+      <button type="submit">네 화면에 띄우기</button>
+      <button type="button" id="themeBtn" data-theme="light">테마: 라이트</button>
     </form>
     <div class="row">
       <div class="col">
         <span class="label">좁음 390×844</span>
-        <iframe id="narrow" width="390" height="844"></iframe>
+        <iframe id="f390" width="390" height="844"></iframe>
+      </div>
+      <div class="col">
+        <span class="label">중간(세로) 768×1024</span>
+        <iframe id="f768" width="768" height="1024"></iframe>
+      </div>
+      <div class="col">
+        <span class="label">중간(가로) 1024×768</span>
+        <iframe id="f1024" width="1024" height="768"></iframe>
       </div>
       <div class="col">
         <span class="label">넓음 1440×900</span>
-        <iframe id="wide" width="1440" height="900"></iframe>
+        <iframe id="f1440" width="1440" height="900"></iframe>
       </div>
     </div>
     <script>
       const params = new URLSearchParams(location.search);
       const initial = params.get('url') || '/?mock=recorded/route-search&speed=4';
-      const narrow = document.getElementById('narrow');
-      const wide = document.getElementById('wide');
+      const frames = [
+        document.getElementById('f390'),
+        document.getElementById('f768'),
+        document.getElementById('f1024'),
+        document.getElementById('f1440'),
+      ];
       const input = document.getElementById('urlInput');
+      const themeBtn = document.getElementById('themeBtn');
       input.value = initial;
-      function load(url) {
-        narrow.src = url;
-        wide.src = url;
+
+      function applyTheme(iframe, theme) {
+        try {
+          iframe.contentDocument.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          // 아직 로드 전이면 load 이벤트에서 다시 시도한다.
+        }
       }
+
+      function currentTheme() {
+        return themeBtn.dataset.theme;
+      }
+
+      function load(url) {
+        for (const f of frames) {
+          f.onload = () => applyTheme(f, currentTheme());
+          f.src = url;
+        }
+      }
+
+      // Aside/콘솔에서 바로 쓸 수 있게 전역에도 건다.
+      window.__preview = {
+        load,
+        setTheme(theme) {
+          themeBtn.dataset.theme = theme;
+          themeBtn.textContent = '테마: ' + (theme === 'dark' ? '다크' : '라이트');
+          for (const f of frames) applyTheme(f, theme);
+        },
+        frames,
+      };
+
       load(initial);
       document.getElementById('urlForm').addEventListener('submit', (e) => {
         e.preventDefault();
         load(input.value);
+      });
+      themeBtn.addEventListener('click', () => {
+        window.__preview.setTheme(currentTheme() === 'dark' ? 'light' : 'dark');
       });
     </script>
   </body>

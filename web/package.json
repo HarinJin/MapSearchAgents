@@ -20,7 +20,7 @@
     "check:tokens": "node scripts/checks/check-tokens.mjs",
     "check:position": "node scripts/checks/check-position.mjs",
     "check:js-literals": "node scripts/checks/check-js-literals.mjs",
-    "check": "npm run typecheck && npm run test && npm run check:orphans && npm run check:tokens && npm run check:position"
+    "check": "npm run typecheck && npm run test && npm run check:orphans && npm run check:tokens && npm run check:position && npm run check:js-literals"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

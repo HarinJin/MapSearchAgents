@@ -14,10 +14,12 @@ export interface MapLayerClusterMarkerProps {
   lng: number
   /** 묶여 있는 장소 수(2 이상). */
   count: number
+  /** 새 턴이 일하는 동안 이전 결과를 계속 보여줄 때 흐리게(발주서 9절). 2단계 통합 — 연결공이 배선. */
+  stale?: boolean
   onOpen?: () => void
 }
 
-export function MapLayerClusterMarker({ lat, lng, count, onOpen }: MapLayerClusterMarkerProps) {
+export function MapLayerClusterMarker({ lat, lng, count, stale = false, onOpen }: MapLayerClusterMarkerProps) {
   return (
     <Marker longitude={lng} latitude={lat} anchor="center">
       <button
@@ -27,7 +29,10 @@ export function MapLayerClusterMarker({ lat, lng, count, onOpen }: MapLayerClust
         style={{ minWidth: 'var(--size-hit-min)', minHeight: 'var(--size-hit-min)' }}
         aria-label={`같은 자리에 ${count}곳 · 눌러서 펼치기`}
       >
-        <span className="relative grid place-items-center" style={{ width: 'var(--size-marker-cluster-size)', height: 'var(--size-marker-cluster-size)' }}>
+        <span
+          className="relative grid place-items-center"
+          style={{ width: 'var(--size-marker-cluster-size)', height: 'var(--size-marker-cluster-size)', opacity: stale ? 0.45 : undefined }}
+        >
           {/* 겹친 동전처럼 뒤로 두 장 더 있는 느낌 — 실제 값이 아니라 장식이라 Tailwind 스케일만 쓴다. */}
           <span
             aria-hidden

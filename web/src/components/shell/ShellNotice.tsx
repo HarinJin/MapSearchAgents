@@ -29,6 +29,11 @@ export interface ShellNoticeProps {
   className?: string
 }
 
+// check:js-literals 지적(2026-09-25) — 단위 없는 생 숫자 대신 motion.duration 토큰에서 읽는다
+// (프레이머 모션 transition은 초 단위라 ms 토큰을 1000으로 나눈다). "즉각 반응"이 reduced-motion
+// 대체 페이드의 취지와 맞아 short 토큰을 쓴다.
+const REDUCED_MOTION_FADE_S = parseFloat(String(motionTokens.duration.short.value)) / 1000
+
 const TONE_ICON: Record<ShellNoticeTone, React.ComponentType<{ className?: string }>> = {
   info: Info,
   warning: AlertTriangle,
@@ -61,7 +66,7 @@ function NoticeRow({ item, onDismiss }: { item: ShellNoticeItem; onDismiss: (id:
       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.96 }}
-      transition={reduceMotion ? { duration: 0.12 } : motionTokens.spring.characterEnter.value}
+      transition={reduceMotion ? { duration: REDUCED_MOTION_FADE_S } : motionTokens.spring.characterEnter.value}
     >
       <ShellGlassPanel
         tier="thick"

@@ -31,6 +31,12 @@ export interface ComponentRegistryEntry {
   briefElement: string
   /** 담당 (A | B | C) */
   owner: 'A' | 'B' | 'C'
+  /**
+   * 비고 — 이 값이 있으면 scripts/checks/check-position.mjs의 "슬롯 부품 허용 목록"에 이
+   * 부품이 자동으로 들어간다(수정 발주 2단계 8-b: "check-position 허용 목록은 대장 비고에서
+   * 읽도록"). fixed/absolute + 픽셀 좌표를 이 부품이 왜 정상적으로 쓰는지 적는다.
+   */
+  positionNote?: string
 }
 
 export const componentRegistry: ComponentRegistryEntry[] = [...entriesA, ...entriesB, ...entriesC]

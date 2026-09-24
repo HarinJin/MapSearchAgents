@@ -7,6 +7,11 @@ import * as React from 'react'
 import { ChevronDown, ChevronUp, Heart } from 'lucide-react'
 import { Button } from '@/components/foundation/button'
 import { cn } from '@/lib/utils'
+import { tokens } from '@/tokens/tokens'
+
+// check:js-literals 지적(2026-09-25) — 단위 없는 생 숫자 대신 motion.duration 토큰에서 읽는다.
+// "카드가 여기 막 도착했다" 배경색 반짝임이라 시트/카드 opacity와 같은 길이(medium)를 쓴다.
+const HIT_FLASH_MS = parseFloat(String(tokens.motion.duration.medium.value))
 
 export interface ResultsLikeZonePlace {
   id: string
@@ -27,7 +32,7 @@ export function ResultsLikeZone({ places, onChoose, className }: ResultsLikeZone
   React.useEffect(() => {
     if (places.length > prevLength.current) {
       setHit(true)
-      const timer = setTimeout(() => setHit(false), 300)
+      const timer = setTimeout(() => setHit(false), HIT_FLASH_MS)
       prevLength.current = places.length
       return () => clearTimeout(timer)
     }
