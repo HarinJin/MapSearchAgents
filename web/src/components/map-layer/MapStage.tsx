@@ -130,15 +130,10 @@ export function MapStage({ children, focus, fitPoints, onMapClick, padding, dark
 
   useEffect(() => {
     if (!mapInstance || !focus) return
+    // padding은 아래 setPadding 효과가 지도에 한 번 걸어 둔 값을 그대로 쓴다(여기서 또 넘기지 않는다).
     mapInstance.flyTo({
       center: [focus.lng, focus.lat],
       zoom: focus.zoom ?? mapInstance.getZoom(),
-      padding: {
-        top: padding?.top ?? 0,
-        right: padding?.right ?? 0,
-        bottom: padding?.bottom ?? 0,
-        left: padding?.left ?? 0,
-      },
       duration: readMotionDurationMs(MOVE_DURATION_MS),
       essential: true,
     })
@@ -152,19 +147,29 @@ export function MapStage({ children, focus, fitPoints, onMapClick, padding, dark
   // 결과(fitPoints)에 대해 padding이 나중에 더 정확해지면 다시 맞춘다 — 이미 사용자가 지도를
   // 옮겼어도 "전체 보기"의 취지(결과가 안 가려지게)가 더 중요하다고 판단했다(MapControlFitResults로
   // 언제든 다시 맞출 수 있다).
+  // 떠 있는 모듈 여백은 지도 자체에 한 번만 건다(setPadding). MapLibre는 flyTo/easeTo에 넘긴
+  // padding을 지도에 남겨 두고, fitBounds는 그 남은 padding에 자기 padding을 더한다 — 그래서
+  // 이동마다 padding을 따로 넘기면 여백이 두 번 쌓여 결과가 목록창 뒤로 밀렸다(감독 확인
+  // 2026-09-25). 이제 모든 이동(flyTo·fitBounds·easeTo)은 이 값 위에서 움직인다.
+  useEffect(() => {
+    if (!mapInstance) return
+    mapInstance.setPadding({
+      top: padding?.top ?? 0,
+      right: padding?.right ?? 0,
+      bottom: padding?.bottom ?? 0,
+      left: padding?.left ?? 0,
+    })
+  }, [mapInstance, padding?.top, padding?.right, padding?.bottom, padding?.left])
+
   useEffect(() => {
     if (!mapInstance || !fitPoints || fitPoints.length === 0) return
     const bounds = fitPoints.reduce(
       (b, p) => b.extend([p.lng, p.lat]),
       new maplibregl.LngLatBounds([fitPoints[0].lng, fitPoints[0].lat], [fitPoints[0].lng, fitPoints[0].lat]),
     )
+    // 위 setPadding 값에 결과 둘레 숨 쉴 틈(40)만 더한다.
     mapInstance.fitBounds(bounds, {
-      padding: {
-        top: (padding?.top ?? 0) + 40,
-        right: (padding?.right ?? 0) + 40,
-        bottom: (padding?.bottom ?? 0) + 40,
-        left: (padding?.left ?? 0) + 40,
-      },
+      padding: 40,
       duration: readMotionDurationMs(MOVE_DURATION_MS),
       maxZoom: 16,
     })

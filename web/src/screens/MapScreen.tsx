@@ -284,6 +284,20 @@ export function MapScreen() {
     dockSlotRect?.height ?? 0,
   )
 
+  // 줌 보정(아래 두 효과)은 화면 한가운데가 아니라 "맞춘 결과의 가운데"를 고정점으로 한다.
+  // fitBounds는 결과를 padding이 만든 빈 영역 가운데에 놓는데, zoomIn/zoomOut은 화면 가운데를
+  // 기준으로 확대해서, 빈 영역이 한쪽(예: 목록창과 카드 사이)에 있으면 확대할수록 결과가
+  // 목록창 뒤로 밀려났다(감독 확인 2026-09-25, 1440에서 마커 0개 보임).
+  const fitCenter = useMemo<[number, number] | null>(() => {
+    if (!fitPoints || fitPoints.length === 0) return null
+    let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity
+    for (const p of fitPoints) {
+      minLat = Math.min(minLat, p.lat); maxLat = Math.max(maxLat, p.lat)
+      minLng = Math.min(minLng, p.lng); maxLng = Math.max(maxLng, p.lng)
+    }
+    return [(minLng + maxLng) / 2, (minLat + maxLat) / 2]
+  }, [fitPoints])
+
   // 맨 위 카드가 바뀌면 그 마커가 "카드 밖 보이는 영역"에 있는지 확인하고, 가려져 있을
   // 때만 easeTo로 옮긴다(이미 보이면 안 움직인다 — 수정 발주 2단계).
   useEffect(() => {
@@ -300,7 +314,7 @@ export function MapScreen() {
     const visibleBottom = container.bottom - mapPadding.bottom
     const alreadyVisible = screenX >= visibleLeft && screenX <= visibleRight && screenY >= visibleTop && screenY <= visibleBottom
     if (!alreadyVisible) {
-      mapInstance.easeTo({ center: [place.lng, place.lat], padding: mapPadding, duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) })
+      mapInstance.easeTo({ center: [place.lng, place.lat], duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [topCardId, mapInstance])
@@ -351,7 +365,7 @@ export function MapScreen() {
       if (cancelled || round > 2) return
       if (!isTooClustered()) return // 이미 나뉘어 보인다 — 끝
       if (!topCardInSafeArea()) return // 더 줌인하면 맨 위 카드가 가려질 위험 — 멈춘다
-      mapInstance.zoomIn({ duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) })
+      mapInstance.easeTo({ zoom: mapInstance.getZoom() + 1, ...(fitCenter ? { around: fitCenter } : {}), duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) })
       window.setTimeout(() => attempt(round + 1), readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) + 200)
     }
 
@@ -397,14 +411,14 @@ export function MapScreen() {
       if (before === 0) return // 다 보인다 — 끝
 
       const zoomBeforeNudge = mapInstance.getZoom()
-      mapInstance.zoomOut({ duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) })
+      mapInstance.easeTo({ zoom: zoomBeforeNudge - 1, ...(fitCenter ? { around: fitCenter } : {}), duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) })
 
       pendingTimer = window.setTimeout(() => {
         if (cancelled) return
         const after = countOccluded()
         if (after >= before) {
           // 나아지지 않았다(같거나 더 나빠짐) — 줌아웃을 되돌린다(감독 지시: 줄어들 때만 적용).
-          mapInstance.easeTo({ zoom: zoomBeforeNudge, duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) })
+          mapInstance.easeTo({ zoom: zoomBeforeNudge, ...(fitCenter ? { around: fitCenter } : {}), duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) })
         }
         if (after > 0) {
           void runSelfCheckReport({
