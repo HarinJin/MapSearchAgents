@@ -42,3 +42,6 @@ _quarantine-dropbox-spec/
 
 # Browser automation logs (local only)
 .playwright-mcp/
+
+# Claude subscription research (contains account-specific raw logs; repo is PUBLIC)
+docs/research/claude-subscription-mobile/
