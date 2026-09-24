@@ -238,11 +238,14 @@ export function MapScreen() {
   // 좌표는 그대로인 갱신에 매번 지도를 다시 맞추지 않는다.
   const fitPoints = useMemo(() => {
     if (!response) return null
+    // 수정 발주 5단계 — "결과 전체 보기"는 반경 원이 아니라 결과 마커들(+기준점)의 경계
+    // 상자에 맞춘다(애플 지도 방식). radius를 안 넘기면 computeFitContentPoints가 반경 원
+    // 둘레 점을 안 더하니 반경 원은 화면 밖으로 잘려도 된다 — 원 자체(MapLayerRadiusRing)는
+    // 그대로 그려지고, fitBounds가 맞추는 범위만 바뀐다.
     const { points } = computeFitContentPoints({
       places: markerPoints,
       route: response.route ? { decodedPoints: response.route.decodedPoints } : null,
       anchor: anchorFallback ? { lat: anchorFallback.lat, lng: anchorFallback.lng } : null,
-      radius: response.searchParams.radius,
       strategyUsed: response.meta.strategyUsed,
     })
     return points.length ? points : null
@@ -310,40 +313,55 @@ export function MapScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [results.chosen])
 
-  // 반경 검색이면 "개별 마커가 구분되는 줌"을 보장한다(수정 발주 4단계, 감독 지시: 반경 원
-  // 지름이 빈 직사각형 짧은 변의 80% 안팎). fitBounds는 "반경 원 전체가 꼭 맞게 들어가는"
-  // 가장 축소된 줌을 고르는데, 목록창·카드 뭉치가 화면을 넓게 차지해 빈 공간이 좁으면(실제
-  // 겪은 문제: "합정역 근처 조용한 북카페" 2km 반경이 화면에서 130px) 그 줌이 지나치게
-  // 멀어진다. 반경 원이 가장자리에서 살짝 잘리더라도 장소가 서로 구분되는 쪽을 우선한다 —
-  // 같은 중심에서 줌만 올리므로 카드 오른쪽 빈 곳에 두는 방향 자체는 그대로 유지된다.
+  // 결과 전체 보기 뒤 "묶음이 너무 뭉쳐 있으면" 줌인(수정 발주 5단계, 감독 지시로 반경 80%
+  // 보정을 대체) — "결과 전체 보기"는 이제 반경 원이 아니라 결과 마커(+기준점) 경계 상자에
+  // 맞춘다(위 fitPoints 계산, 반경 원은 잘려도 된다). 그런데 장소가 좁은 곳에 몰려 있으면
+  // 경계 상자 자체가 작아 fitBounds가 필요 이상으로 넉넉하게 줌아웃할 수 있다 — 36px 화면
+  // 묶음 기준으로 장소 5곳 이상인데 묶음이 2개 이하로 뭉쳐 보이면 한 단계씩 줌인해서 나뉘게
+  // 한다(최대 +2). 단, 맨 위 카드 마커가 "카드 밖 보이는 영역"을 벗어나면 더 줌인하지 않는다
+  // (감독 지시: 맨 위 카드 마커는 반드시 빈 직사각형 안에).
   useEffect(() => {
-    if (!mapInstance || !displayResponse || displayResponse.route) return
-    if (displayResponse.meta.strategyUsed !== 'radius' || !anchorFallback) return
-    const radiusMeters = displayResponse.searchParams.radius
-    if (!radiusMeters) return
+    if (!mapInstance || !fitPoints || fitPoints.length === 0) return
+    if (markerPoints.length < 5) return
     let cancelled = false
-    const timer = window.setTimeout(() => {
-      if (cancelled) return
-      const container = mapInstance.getContainer()
-      const usableWidth = container.clientWidth - mapPadding.left - mapPadding.right
-      const usableHeight = container.clientHeight - mapPadding.top - mapPadding.bottom
-      const shortSidePx = Math.max(80, Math.min(usableWidth, usableHeight))
-      const targetDiameterPx = shortSidePx * 0.8
-      const metersPerPixelTarget = (radiusMeters * 2) / targetDiameterPx
-      // MapLibre GL의 줌 정의는 512px 타일 기준이라, 흔히 쓰는 256px 기준 상수(156543)의
-      // 절반(78271.5)을 쓴다 — 위경도 1픽셀당 실제 거리를 위도로 보정한다.
-      const metersPerPixelAtZoom0 = 78271.5169 * Math.cos((anchorFallback.lat * Math.PI) / 180)
-      const targetZoom = Math.min(16, Math.log2(metersPerPixelAtZoom0 / metersPerPixelTarget))
-      if (Number.isFinite(targetZoom) && mapInstance.getZoom() < targetZoom - 0.15) {
-        mapInstance.easeTo({ zoom: targetZoom, duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) })
-      }
-    }, readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) + 300)
+
+    const isTooClustered = () => {
+      const project = (p: LatLng) => mapInstance.project([p.lng, p.lat])
+      const groups = groupByScreenProximity(markerPoints, project, 36, 20)
+      return groups.length <= 2
+    }
+
+    const topCardInSafeArea = () => {
+      if (!topCardId) return true
+      const place = placesById.get(topCardId)
+      if (place?.lat == null || place?.lng == null) return true
+      const point = mapInstance.project([place.lng, place.lat])
+      const container = mapInstance.getContainer().getBoundingClientRect()
+      const screenX = container.left + point.x
+      const screenY = container.top + point.y
+      return (
+        screenX >= container.left + mapPadding.left &&
+        screenX <= container.right - mapPadding.right &&
+        screenY >= container.top + mapPadding.top &&
+        screenY <= container.bottom - mapPadding.bottom
+      )
+    }
+
+    const attempt = (round: number) => {
+      if (cancelled || round > 2) return
+      if (!isTooClustered()) return // 이미 나뉘어 보인다 — 끝
+      if (!topCardInSafeArea()) return // 더 줌인하면 맨 위 카드가 가려질 위험 — 멈춘다
+      mapInstance.zoomIn({ duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) })
+      window.setTimeout(() => attempt(round + 1), readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) + 200)
+    }
+
+    const timer = window.setTimeout(() => attempt(1), readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) + 300)
     return () => {
       cancelled = true
       window.clearTimeout(timer)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mapInstance, turn.placesRevision])
+  }, [mapInstance, fitPoints])
 
   // 결과 전체 보기(fitBounds) 뒤 보정(수정 발주 3단계 5번, 4단계에서 반경 검색 제외로 조정) —
   // 경로 전체를 같이 맞추다 보면(route-search처럼 경로가 길수록) 결과 마커 일부가 우연히
