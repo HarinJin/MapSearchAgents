@@ -6,7 +6,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import turnEvents from '@fixtures/turn-events.recorded.json'
 import { STAGE_DEFAULT_MESSAGE } from '@/lib/cast'
 
-import { AgentTipCard } from './AgentTipCard'
 import { AgentWorkStage } from './AgentWorkStage'
 
 import type { AgentStagesMap } from './AgentStage'
@@ -62,11 +61,6 @@ export const Compact: Story = {
   name: '좁은 화면(390)',
   args: { ...Verifying.args, compact: true },
   parameters: { viewport: { defaultViewport: 'mobile1' } },
-}
-
-export const WithTip: Story = {
-  name: '넓은 화면 — 아래에 질문 방식 팁',
-  args: { ...MapSearching.args, footer: <AgentTipCard activeIndex={0} /> },
 }
 
 // --- t 순서 재생 -------------------------------------------------------------------------

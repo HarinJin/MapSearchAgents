@@ -158,13 +158,5 @@ export const entriesC: ComponentRegistryEntry[] = [
     briefElement: '3-1 상단 바 "지금 무엇을 하는지" 진행 문구 / 답변 요약 한 줄. 발주서 3-1 상단 바는 이 부품 + SearchUnderstoodPill("사용자 말풍선" 역할, registry.a.ts) 둘이 나눠 맡는다',
     owner: 'C',
   },
-  {
-    name: 'AgentTipCard',
-    group: 'agent',
-    file: 'components/agent/AgentTipCard.tsx',
-    parent: 'MapScreen',
-    slot: 'waiting',
-    briefElement: '6절 4번 "기다리는 동안 보여줄 콘텐츠: 질문 방식 팁 카드"(recommend-playbook.md 1절)',
-    owner: 'C',
-  },
+
 ]

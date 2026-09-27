@@ -31,8 +31,6 @@ const DEFAULT_VIEW = { longitude: 127.0276, latitude: 37.4979, zoom: 11 }
 
 /** 지도 이동(flyTo/fitBounds) 길이. "지도 이동"은 이 토큰의 명시된 용례다(tokens.ts 참조). */
 const MOVE_DURATION_MS = String(tokens.motion.duration.long.value)
-/** 잠깐 떠 있는 것을 피해 결과에 맞출 때 최소한 남겨 둘 칸(px) — 이보다 좁으면 마커가 한 점으로 뭉친다. */
-const FIT_MIN_FREE_PX = 220
 
 export interface MapStageFocus {
   lat: number
@@ -59,12 +57,6 @@ export interface MapStageProps {
   /** 늘 떠 있는 모듈(목록창·명령창·조작 열)이 가리는 만큼 안쪽 여백 — 지도에 한 번 걸어 둔다(setPadding). */
   padding?: MapStagePadding
   /**
-   * 잠깐만 떠 있는 것(답변 전 작업 무대 등)이 가리는 여백 — "결과에 맞추는 그 순간"에만 fitBounds에
-   * 더한다. 지도에 걸어 두지 않으므로 그것이 사라져도 지도가 움찔 옮겨 가지 않는다. 바뀌어도
-   * 다시 맞추지 않는다(맞출 때 읽기만 한다).
-   */
-  fitObstaclePadding?: MapStagePadding
-  /**
    * 선택 사항. MapStage는 이제 prefers-color-scheme·data-theme 변화를 스스로 감지해 지도
    * 색을 다시 입히므로 보통은 안 줘도 된다. 스토리·시험처럼 자동 감지가 안 통하는 곳(예:
    * html 루트가 아니라 안쪽 요소에만 data-theme를 준 경우)에서 강제로 다시 입히고 싶을 때만 쓴다.
@@ -81,10 +73,8 @@ export interface MapStageProps {
   onMapReady?: (map: maplibregl.Map | null) => void
 }
 
-export function MapStage({ children, focus, fitPoints, onMapClick, padding, fitObstaclePadding, dark, className, onMapReady }: MapStageProps) {
+export function MapStage({ children, focus, fitPoints, onMapClick, padding, dark, className, onMapReady }: MapStageProps) {
   const mapRef = useRef<MapRef | null>(null)
-  const obstacleRef = useRef<MapStagePadding | undefined>(fitObstaclePadding)
-  obstacleRef.current = fitObstaclePadding
   const [mapInstance, setMapInstance] = useState<maplibregl.Map | null>(null)
   const [styleSpec, setStyleSpec] = useState<StyleSpecification | null>(null)
 
@@ -177,20 +167,9 @@ export function MapStage({ children, focus, fitPoints, onMapClick, padding, fitO
       (b, p) => b.extend([p.lng, p.lat]),
       new maplibregl.LngLatBounds([fitPoints[0].lng, fitPoints[0].lat], [fitPoints[0].lng, fitPoints[0].lat]),
     )
-    // 위 setPadding 값에 결과 둘레 숨 쉴 틈(40)과, 지금 잠깐 떠 있는 것의 여백만 더한다.
-    // (fitBounds의 padding은 지도에 남지 않는다 — MapLibre _fitInternal이 지운다.)
-    // 잠깐 떠 있는 것이 너무 커서 남는 칸이 모자라면(여백 합이 화면보다 크면 MapLibre가 맞추기를
-    // 포기하고 첫 화면 그대로 둔다 — 검증 중 재현) 결과가 들어갈 최소 칸(FIT_MIN_FREE_PX)을 남기도록 줄인다.
-    const raw = obstacleRef.current
-    const container = mapInstance.getContainer()
-    const freeH = container.clientHeight - (padding?.top ?? 0) - (padding?.bottom ?? 0) - 80
-    const freeW = container.clientWidth - (padding?.left ?? 0) - (padding?.right ?? 0) - 80
-    const cap = (v: number | undefined, free: number) => Math.max(0, Math.min(v ?? 0, free - FIT_MIN_FREE_PX))
-    const extra = raw
-      ? { top: cap(raw.top, freeH), bottom: cap(raw.bottom, freeH - cap(raw.top, freeH)), left: cap(raw.left, freeW), right: cap(raw.right, freeW - cap(raw.left, freeW)) }
-      : undefined
+    // 위 setPadding 값에 결과 둘레 숨 쉴 틈(40)만 더한다(fitBounds의 padding은 지도에 남지 않는다).
     mapInstance.fitBounds(bounds, {
-      padding: { top: 40 + (extra?.top ?? 0), right: 40 + (extra?.right ?? 0), bottom: 40 + (extra?.bottom ?? 0), left: 40 + (extra?.left ?? 0) },
+      padding: 40,
       duration: readMotionDurationMs(MOVE_DURATION_MS),
       maxZoom: 16,
     })
@@ -233,7 +212,8 @@ export function MapStage({ children, focus, fitPoints, onMapClick, padding, fitO
           attributionControl={false}
           style={{ position: 'absolute', inset: 0 }}
         >
-          <AttributionControl compact customAttribution="OpenFreeMap · © OpenStreetMap 기여자" />
+          {/* 목록창이 오른쪽으로 옮겨 가(2026-09-27) 오른쪽 아래 기본 자리는 목록창에 가린다 — 왼쪽 아래로. */}
+          <AttributionControl compact position="bottom-left" customAttribution="OpenFreeMap · © OpenStreetMap 기여자" />
           <MapInstanceContext.Provider value={mapInstance}>{children}</MapInstanceContext.Provider>
         </MapGL>
       ) : null}

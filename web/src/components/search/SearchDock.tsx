@@ -43,6 +43,9 @@ export interface SearchDockProps {
   /** 캐릭터 자리(부품공 C의 AgentStage) — 자기 키만큼 실제 자리를 차지하고, 명령창 유리판
    * 위쪽 18px만 걸친다. */
   agentSlot?: React.ReactNode
+  /** 답변 전 작업 무대(AgentWorkStage)처럼 캐릭터 자리가 캐릭터 한 명 키보다 클 때 — 자리 높이를
+   * 내용만큼 늘리고 가운데 정렬한다. 캐릭터는 여전히 명령창 윗변에 18px 걸친다. */
+  agentSlotTall?: boolean
   className?: string
 }
 
@@ -57,6 +60,7 @@ export function SearchDock({
   onOpenHistory,
   busy = false,
   agentSlot,
+  agentSlotTall = false,
   className,
 }: SearchDockProps) {
   const canSend = value.trim().length > 0
@@ -67,8 +71,8 @@ export function SearchDock({
 
       {agentSlot && (
         <div
-          className="relative z-float flex items-end pl-1.5"
-          style={{ height: 'var(--size-char-lg-sm)', marginBottom: 'calc(-1 * var(--size-agent-overlap))' }}
+          className={cn('relative z-float flex items-end', agentSlotTall ? 'justify-center' : 'pl-1.5')}
+          style={{ height: agentSlotTall ? undefined : 'var(--size-char-lg-sm)', marginBottom: 'calc(-1 * var(--size-agent-overlap))' }}
         >
           {agentSlot}
         </div>

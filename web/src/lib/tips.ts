@@ -19,7 +19,7 @@ export interface WaitingTip {
   text: string
 }
 
-/** ShellSkeleton과 함께 뜨는 AgentTipCard 문구(6절 4번 "질문 방식 팁 카드"). */
+/** 질문 방식 팁 문구(6절 4번). 2026-09-27 AgentTipCard를 화면에서 뺀 뒤로는 화면에서 쓰지 않는다 — 문구 원본으로만 둔다. */
 export const WAITING_TIPS: WaitingTip[] = [
   {
     lens: 'situation',

@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
-import { AnimatePresence, motion, useAnimate } from 'motion/react'
+import { motion, useAnimate } from 'motion/react'
 
 import { getMockFlowFromUrl, getMockSpeedFromUrl } from '@/lib/api/client'
 import { getReviews } from '@/lib/api/reviewsClient'
@@ -38,7 +38,6 @@ import { useResultsStore } from '@/lib/store/resultsStore'
 import { useTurnStore } from '@/lib/store/turnStore'
 
 import { AgentStage } from '@/components/agent/AgentStage'
-import { AgentTipCard } from '@/components/agent/AgentTipCard'
 import { AgentWorkStage } from '@/components/agent/AgentWorkStage'
 import { AnswerErrorCard } from '@/components/answer/AnswerErrorCard'
 import { AnswerSheet } from '@/components/answer/AnswerSheet'
@@ -152,8 +151,6 @@ export function MapScreen() {
   // 화면 가운데로 커져 나온다(하린 지시 2026-09-27). deckSeq는 "새로 열기" 횟수 — 이미 열려 있을
   // 때 다른 마커를 눌러도 그 마커에서 다시 날아오게 한다.
   const [deckOpen, setDeckOpen] = useState(false)
-  // 답변 전 작업 무대가 치워지면 한 번 더 결과에 맞춘다(무대를 피해 위로 몰아 뒀던 마커를 넓게 편다).
-  const [refitTick, setRefitTick] = useState(0)
   const [deckSeq, setDeckSeq] = useState(0)
   const [swipeRequest, setSwipeRequest] = useState<{ id: string; dir: 1 | -1; seq: number } | null>(null)
   const deckOriginRef = useRef<{ x: number; y: number } | null>(null)
@@ -177,6 +174,7 @@ export function MapScreen() {
   const savedHistoryTurnIdRef = useRef<string | null>(null)
   const notifiedErrorsRef = useRef(new Set<string>())
   const lastNotifiedCapturedErrorCount = useRef(0)
+  const lastSelfCheckSignatureRef = useRef('')
 
   // 768~1023으로 "막" 넘어온 순간에만 접힌 기본값으로 되돌린다(그 이후 펼치기는 유지).
   useEffect(() => {
@@ -268,7 +266,7 @@ export function MapScreen() {
     })
     return points.length ? points : null
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [turn.placesRevision, refitTick])
+  }, [turn.placesRevision])
 
   const focus: MapStageFocus | null = turn.mapFocus ? { lat: turn.mapFocus.lat, lng: turn.mapFocus.lng } : null
 
@@ -277,7 +275,6 @@ export function MapScreen() {
   // (수정 발주 2단계 "치명" — 고정값이었을 때는 카드 뒤로 마커·경로선이 숨었다).
   // ---------------------------------------------------------------------
   const listRect = useElementRect(listPanelRef)
-  const deckSlotRect = useElementRect(deckSlotRef)
   const dockSlotRect = useElementRect(dockSlotRef)
 
   const mapPadding = useMemo(
@@ -583,6 +580,11 @@ export function MapScreen() {
         }
       }
 
+      // 지도가 움직일 때마다(마커 묶음이 바뀔 때마다) 이 효과가 다시 돈다 — 같은 턴에 같은 결과면
+      // 다시 보내지 않는다(검증 중 발견: 서버 기록에 같은 보고가 900번 넘게 쌓였다).
+      const signature = `${turn.turnId}|${JSON.stringify(checks)}|${errors.join('/')}`
+      if (signature === lastSelfCheckSignatureRef.current) return
+      lastSelfCheckSignatureRef.current = signature
       void runSelfCheckReport({ turnId: turn.turnId!, page: window.location.pathname, checks, errors, devMode: import.meta.env.DEV })
     })
     return () => cancelAnimationFrame(raf)
@@ -1039,7 +1041,9 @@ export function MapScreen() {
   // ---------------------------------------------------------------------
 
   // 답변 전 작업 무대(하린 지시 2026-09-27): 질문을 보낸 뒤 답변이 오기 전까지 캐릭터를 크게
-  // 띄운다. 사용자가 카드를 열면(지도를 쓰기 시작하면) 비켜 주고 명령창 위 작은 자리로 돌아간다.
+  // 띄운다 — 판으로 감싸지 않고 명령창 윗변에 걸터앉힌다(명령창의 캐릭터 자리). 명령창 높이가
+  // 늘어난 만큼 지도 여백도 저절로 늘고(늘 재는 dock 실측), 무대가 빠지면 여백이 줄어 MapStage가
+  // 결과에 다시 맞춘다. 사용자가 카드를 열면(지도를 쓰기 시작하면) 작은 캐릭터로 돌아간다.
   const blockingError = turn.errors.understand ?? turn.errors.search ?? turn.errors.route
   const showWorkStage =
     turn.phase === 'working' && !turn.answer && !turn.clarify && !deckOpen && !(blockingError && !response)
@@ -1047,20 +1051,6 @@ export function MapScreen() {
     const labels = turn.echoChips.filter((c) => c.kind === 'place' || c.kind === 'route' || c.kind === 'category').map((c) => c.text)
     return labels.slice(0, 2).join(' · ') || null
   }, [turn.echoChips])
-
-  // 답변이 와서 작업 무대가 치워지면(사용자가 카드를 연 게 아니라면) 결과에 다시 맞춘다.
-  const prevWorkStageRef = useRef(false)
-  useEffect(() => {
-    if (prevWorkStageRef.current && !showWorkStage && !deckOpen && response) setRefitTick((t) => t + 1)
-    prevWorkStageRef.current = showWorkStage
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showWorkStage])
-
-  // 작업 무대가 떠 있는 채로 결과에 맞출 때만 그 높이를 아래 여백에 더한다(지도에 걸어 두지 않음).
-  const fitObstaclePadding = useMemo(() => {
-    if (!showWorkStage || !deckSlotRect || !dockSlotRect || deckSlotRect.height === 0) return undefined
-    return { bottom: Math.max(0, dockSlotRect.top - deckSlotRect.top) }
-  }, [showWorkStage, deckSlotRect, dockSlotRect])
 
   /** 가운데 자리에 "사용자가 고른 것" — 마커·목록 줄을 눌렀을 때만 뜬다. */
   function renderDeckContent(): ReactNode {
@@ -1145,30 +1135,6 @@ export function MapScreen() {
 
     return (
       <>
-        <AnimatePresence initial={false}>
-          {showWorkStage ? (
-            <motion.div
-              key="work-stage"
-              className="flex flex-col items-center"
-              initial={{ opacity: 0, scale: 0.9, y: 24 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              // 명령창 위 작은 자리로 들어가듯 작아지며 사라진다.
-              exit={{ opacity: 0, scale: 0.5, y: 80, transition: { duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) / 1000 } }}
-              transition={{ duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) / 1000 }}
-            >
-              <AgentWorkStage
-                stages={turn.stages}
-                planLabel={planLabel}
-                placesCount={response ? response.places.length : null}
-                recommendationsCount={turn.recommendations.length}
-                compact={isNarrow}
-                // 팁은 장소가 오기 전(지도에 아직 볼 것이 없을 때)만 — 장소가 오면 무대를 낮춰 마커 자리를 넓힌다.
-                footer={isNarrow || response ? undefined : <AgentTipCard />}
-              />
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
-
         {deckOpen && response ? (
           <div ref={deckScope} className="flex flex-col items-center gap-s">
             <div className="flex w-full justify-end">
@@ -1269,7 +1235,6 @@ export function MapScreen() {
           focus={focus}
           fitPoints={fitPoints}
           padding={mapPadding}
-          fitObstaclePadding={fitObstaclePadding}
           onMapReady={setMapInstance}
           onMapClick={deckOpen ? closeDeck : undefined}
         >
@@ -1413,15 +1378,32 @@ export function MapScreen() {
                 onSubmit={handleSubmit}
                 onOpenHistory={() => setHistoryOpen(true)}
                 busy={turn.phase === 'working'}
+                agentSlotTall={showWorkStage}
                 agentSlot={
-                  <AgentStage
-                    stages={turn.stages}
-                    bubble={bubble}
-                    onBubbleClick={bubble?.clickable ? () => setAnswerSheetOpen(true) : undefined}
-                    lookAt={lookAt}
-                    primarySize={isNarrow ? 'lg-sm' : 'lg'}
-                    away={showWorkStage}
-                  />
+                  showWorkStage ? (
+                    <motion.div
+                      key="work-stage"
+                      initial={{ opacity: 0, y: 24 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) / 1000 }}
+                    >
+                      <AgentWorkStage
+                        stages={turn.stages}
+                        planLabel={planLabel}
+                        placesCount={response ? response.places.length : null}
+                        recommendationsCount={turn.recommendations.length}
+                        compact={isNarrow}
+                      />
+                    </motion.div>
+                  ) : (
+                    <AgentStage
+                      stages={turn.stages}
+                      bubble={bubble}
+                      onBubbleClick={bubble?.clickable ? () => setAnswerSheetOpen(true) : undefined}
+                      lookAt={lookAt}
+                      primarySize={isNarrow ? 'lg-sm' : 'lg'}
+                    />
+                  )
                 }
               />
             </div>

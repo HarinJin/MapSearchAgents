@@ -81,8 +81,7 @@ MapScreen
     │   └─ ResultsListRow ×N (♥ 찜 / ✕ 넘김 / ✓ 결정, 맨 위 카드와 같은 줄 강조)
     ├─ DeckSlot (가운데, 명령창 바로 위) — 2026-09-27 하린 지시: 결과가 와도 평소엔 비워 두고(지도엔 마커만),
     │   마커·목록 줄·"카드로 넘겨 보기"를 눌렀을 때만 그 마커 자리에서 카드가 커져 나온다(✕·Esc·빈 지도 누르면 마커로 돌아감)
-    │   ├─ 첫 화면: SearchStarterChips (7가지 질문 방식 예시, 위치 포함)
-    │   ├─ 답변 전: AgentWorkStage (캐릭터를 크게 — 통역사 →지도 검색 꾸러미→ 검수원 · 조언가, 말풍선으로 일 넘겨주기) + 장소 오기 전엔 AgentTipCard
+    │   ├─ 첫 화면: SearchStarterChips (평소엔 추천 한 줄, 누르면 7가지 질문 방식 예시 목록이 펼쳐짐 — 2026-09-27)
     │   ├─ 되묻기: SearchClarifyCard
     │   ├─ 결과: ResultsSwipeDeck(PlaceSwipeCard ×N, 묶음 마커면 부채꼴) + ResultsDeckActions
     │   ├─ 다 넘김: PlaceShortlist
@@ -90,6 +89,8 @@ MapScreen
     │   └─ 실패: AnswerErrorCard
     └─ DockSlot (가운데 아래)
         ├─ AgentStage (명령창 윗변 왼쪽에 18px 걸침): AgentCharacter 크게 + 작게 0~2 + AgentBubble
+        │   답변 전에는 같은 자리에 AgentWorkStage (캐릭터를 크게 — 통역사 →지도 검색 꾸러미→ 검수원 · 조언가, 말풍선으로 일 넘겨주기).
+        │   캐릭터를 감싸는 판·테두리는 두지 않는다(2026-09-27 하린 지시)
         └─ SearchDock: SearchChipRow(에코 → 추천·결과 조정 칩) + 입력줄(🕘 HistoryPanel 열기 · SearchQueryField · 보내기)
   떠서 열리는 것: HistoryPanel(넓음 왼쪽 / 좁음 아래 시트) · AnswerSheet(말풍선 누르면 답변 전체) · GuideView(앱 안 가이드) · ShellNotice(흐름 안 막는 알림)
 ```

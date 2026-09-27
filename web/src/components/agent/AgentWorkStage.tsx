@@ -24,7 +24,6 @@ import { usePrefersReducedMotion } from './usePrefersReducedMotion'
 import type { CastId, CastMember } from '@/lib/cast'
 import type { AgentStageStatus, AgentStagesMap } from './AgentStage'
 import type { EyeRigStateName } from './eyeRig'
-import type { ReactNode } from 'react'
 
 const WORK_LOOP_S = parseFloat(String(tokens.motion.duration.workLoop.value)) / 1000
 const HANDOFF_S = parseFloat(String(tokens.motion.duration.handoff.value)) / 1000
@@ -41,8 +40,6 @@ export interface AgentWorkStageProps {
   recommendationsCount?: number
   /** 좁은 화면(390 폭)용 크기. */
   compact?: boolean
-  /** 무대 아래에 붙일 것(넓은 화면의 질문 방식 팁 카드 등). */
-  footer?: ReactNode
   className?: string
 }
 
@@ -68,7 +65,7 @@ const STATUS_LABEL: Record<AgentStageStatus, string> = {
   skipped: '쉬어요',
 }
 
-export function AgentWorkStage({ stages, planLabel, placesCount, recommendationsCount = 0, compact = false, footer, className }: AgentWorkStageProps) {
+export function AgentWorkStage({ stages, planLabel, placesCount, recommendationsCount = 0, compact = false, className }: AgentWorkStageProps) {
   const reducedMotion = usePrefersReducedMotion()
   const interpreter = castById('interpreter')!
   const inspector = castById('inspector')!
@@ -127,7 +124,15 @@ export function AgentWorkStage({ stages, planLabel, placesCount, recommendations
     const widthVar = `var(--size-char-${size})`
     const text = bubbleFor(cast.id, status, stageKey)
     return (
-      <div key={cast.id} className="flex min-w-0 flex-col items-center gap-xs" style={{ width: widthVar }} data-agent-column={cast.id}>
+      // 이름·상태는 말풍선(이름 줄)과 캐릭터 눈(상태)이 이미 말한다 — 발밑 이름표는 두지 않아
+      // 캐릭터가 명령창 윗변에 바로 걸터앉는다(하린 지시 2026-09-27).
+      <div
+        key={cast.id}
+        className="flex min-w-0 flex-col items-center justify-end gap-xs"
+        style={{ width: widthVar }}
+        data-agent-column={cast.id}
+        aria-label={`${cast.name}: ${STATUS_LABEL[status]}`}
+      >
         {/* 말풍선 자리는 항상 비워 둬서 말풍선이 생기고 사라져도 캐릭터 줄이 들썩이지 않는다. */}
         <div className="flex min-h-[var(--size-hit-min)] w-full items-end justify-center">
           {text ? (
@@ -145,10 +150,6 @@ export function AgentWorkStage({ stages, planLabel, placesCount, recommendations
         >
           <AgentCharacter cast={cast} state={eyeStateFor(cast.id, status, isPleased(cast.id))} size={size} dimShadow />
         </motion.div>
-        <div className="flex flex-col items-center leading-tight">
-          <span className="text-[var(--type-caption1-size)] font-semibold text-[var(--color-label-primary)]">{cast.name}</span>
-          <span className="text-[var(--type-caption2-size)] text-[var(--color-label-secondary)]">{STATUS_LABEL[status]}</span>
-        </div>
       </div>
     )
   }
@@ -157,21 +158,16 @@ export function AgentWorkStage({ stages, planLabel, placesCount, recommendations
   const parcelLabel = handoff === 'places' ? `${placesCount ?? 0}곳` : handoff === 'failed' ? '못 찾았어요' : planLabel || '검색 계획'
 
   return (
-    // 지도 위에서도 이름·말풍선이 읽히도록 얇은 유리판을 깐다.
-    <section
-      aria-label="에이전트들이 일하는 중"
-      className={cn(
-        'pointer-events-auto flex max-w-full flex-col items-center gap-s rounded-[var(--radius-card)] border border-[var(--material-thin-border)] bg-[var(--material-thin-background)] shadow-[var(--shadow-elevation1)] backdrop-blur-[var(--material-thin-blur)]',
-        compact ? 'p-xs' : 'p-s',
-        className,
-      )}
-    >
-      <div className="flex items-stretch gap-xs">
+    // 캐릭터를 감싸는 판(테두리·배경)은 두지 않는다(하린 지시 2026-09-27: 화면만 가리고 가치가
+    // 없다). 캐릭터는 명령창 윗변에 걸터앉고, 이름 글자는 지도 위에서도 읽히게 글자 둘레에만
+    // 바탕색 테두리(halo)를 두른다.
+    <section aria-label="에이전트들이 일하는 중" className={cn('pointer-events-none flex max-w-full items-end', className)}>
+      <div className="flex items-stretch gap-xs [&_[data-agent-column]>*]:pointer-events-auto">
         {column(interpreter, understand, 'understand')}
 
         {/* 지도 검색(코드 단계) — 캐릭터 없이 꾸러미가 선을 따라 건너간다. */}
         <div
-          className="flex shrink-0 flex-col items-center justify-center gap-xs"
+          className="flex shrink-0 flex-col items-center justify-center gap-xs [text-shadow:0_0_3px_var(--color-background-system),0_0_6px_var(--color-background-system)]"
           style={{ width: compact ? 'calc(var(--size-hit-min) * 0.64)' : 'calc(var(--size-char-peer) * 0.8)' }}
           aria-label={mapSearchWorking ? `지도 검색: ${searchMessage ?? '장소를 찾는 중'}` : undefined}
         >
@@ -201,7 +197,8 @@ export function AgentWorkStage({ stages, planLabel, placesCount, recommendations
                     : 'border-[var(--color-separator)] bg-[var(--color-background-tertiary)] text-[var(--color-label-primary)]',
                 )}
                 initial={{ left: '0%', opacity: 0 }}
-                animate={{ left: handoff === 'places' ? '100%' : '50%', opacity: 1 }}
+                // 좁은 화면은 선이 짧아 끝(100%)까지 가면 검수원에 가려 글자가 잘린다 — 조금 앞에서 멈춘다.
+                animate={{ left: handoff === 'places' ? (compact ? '70%' : '100%') : '50%', opacity: 1 }}
                 transition={{ duration: reducedMotion ? 0 : HANDOFF_S, ease: 'easeInOut' }}
               >
                 {handoff === 'places' ? <MapPin className="size-3" aria-hidden /> : <FileText className="size-3" aria-hidden />}
@@ -218,7 +215,6 @@ export function AgentWorkStage({ stages, planLabel, placesCount, recommendations
         <div className={cn('w-px shrink-0 self-center border-l border-dashed border-[var(--color-separator)]', !compact && 'mx-xs')} style={{ height: 'var(--size-char-peer-sm)' }} aria-hidden />
         {column(advisor, recommend, 'recommend')}
       </div>
-      {footer}
     </section>
   )
 }
