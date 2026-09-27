@@ -13,7 +13,8 @@ import type { EyeRigHandle, EyeRigStateName, FollowPoint } from './eyeRig'
 
 export type { EyeRigStateName as AgentEyeState } from './eyeRig'
 
-export type AgentCharacterSize = 'lg' | 'lg-sm' | 'sm'
+/** lg·lg-sm·sm은 명령창 위 자리, work·peer(+-sm)는 답변 전 작업 무대(AgentWorkStage) 자리. */
+export type AgentCharacterSize = 'lg' | 'lg-sm' | 'sm' | 'work' | 'work-sm' | 'peer' | 'peer-sm'
 
 export interface AgentCharacterProps {
   /** lib/cast.ts CAST에서 고른 캐릭터 하나(id·이름·머리 그림·얼굴 자리 값). */
@@ -35,6 +36,10 @@ const SIZE_VAR: Record<AgentCharacterSize, string> = {
   lg: 'var(--size-char-lg)',
   'lg-sm': 'var(--size-char-lg-sm)',
   sm: 'var(--size-char-sm)',
+  work: 'var(--size-char-work)',
+  'work-sm': 'var(--size-char-work-sm)',
+  peer: 'var(--size-char-peer)',
+  'peer-sm': 'var(--size-char-peer-sm)',
 }
 
 /** 걸터앉는 자리의 그림자 흐림 정도(검수 지시: "끄거나 opacity 0.15"). */
@@ -80,7 +85,8 @@ export function AgentCharacter({ cast, state, size = 'lg', lookAt, dimShadow = f
       aria-label={`${cast.name}(${cast.object}) — ${cast.job}`}
       data-agent-id={cast.id}
       data-agent-state={state}
-      className={cn('relative shrink-0 select-none overflow-visible', className)}
+      // 작업 무대에서 "지금 일하는 캐릭터"가 바뀌면 크기가 부드럽게 바뀐다(동작 줄이기면 바로).
+      className={cn('relative shrink-0 select-none overflow-visible', !reducedMotion && 'transition-[width,height] duration-[var(--motion-duration-medium)] ease-standard', className)}
       style={{
         width: SIZE_VAR[size],
         height: SIZE_VAR[size],

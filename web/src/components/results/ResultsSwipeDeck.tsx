@@ -83,6 +83,9 @@ export interface ResultsSwipeDeckProps {
    * (PlaceSwipeCard의 awaitingNote 계약 — 2단계 통합, 연결공이 배선). */
   awaitingNote?: boolean
   size?: 'md' | 'sm'
+  /** 카드 밖 버튼(ResultsDeckActions의 ✕·♥)으로 넘길 때 — 끌어서 넘길 때와 같은 방향으로 날아가게
+   * 이 부품에 요청한다(seq가 바뀔 때마다 한 번). dir 1 = 찜(오른쪽 목록창으로), -1 = 다음(왼쪽 밖으로). */
+  swipeRequest?: { id: string; dir: 1 | -1; seq: number } | null
   className?: string
 }
 
@@ -104,12 +107,17 @@ export function ResultsSwipeDeck({
   notesByPlaceId,
   evidenceByPlaceId,
   size = 'md',
+  swipeRequest,
   className,
 }: ResultsSwipeDeckProps) {
   const prefersReducedMotion = useReducedMotion()
   const placesById = React.useMemo(() => new Map(places.map((p) => [p.id, p])), [places])
   const deckRef = React.useRef<HTMLDivElement>(null)
   const exitTargets = React.useRef(new Map<string, ExitTarget>())
+  // 방금 넘긴 카드의 목적지. AnimatePresence의 custom으로 "사라지는 그 순간" 카드에 전해진다 —
+  // exit 값을 렌더 때 읽어 두면 카드가 빠지는 렌더에 목적지가 아직 안 실려 늘 기본값(왼쪽)으로
+  // 날아갔다(2026-09-27 검증 중 발견: 찜이 오른쪽 목록 대신 왼쪽으로 날아감).
+  const lastExitRef = React.useRef<ExitTarget | null>(null)
   const pointerIdRef = React.useRef<number | null>(null)
   const startXRef = React.useRef(0)
   const [dragX, setDragX] = React.useState(0)
@@ -149,7 +157,9 @@ export function ResultsSwipeDeck({
 
   const trigger = React.useCallback(
     (id: string, dir: 1 | -1) => {
-      exitTargets.current.set(id, dir > 0 ? computeLikeExitTarget() : { x: -640, y: 0, rotate: -18, scale: 1 })
+      const target = dir > 0 ? computeLikeExitTarget() : { x: -640, y: 0, rotate: -18, scale: 1 }
+      exitTargets.current.set(id, target)
+      lastExitRef.current = target
       setPendingId(id)
       setIsDragging(false)
       setDragX(0)
@@ -160,6 +170,13 @@ export function ResultsSwipeDeck({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [onLike, onPass, onDragProgress],
   )
+
+  React.useEffect(() => {
+    if (!swipeRequest || swipeRequest.id !== topId || pendingId) return
+    trigger(swipeRequest.id, swipeRequest.dir)
+    // seq가 새 요청의 표시다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [swipeRequest?.seq])
 
   React.useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -229,7 +246,7 @@ export function ResultsSwipeDeck({
         role="group"
         aria-label="AI가 고른 장소 카드. 오른쪽으로 넘기면 찜, 왼쪽은 다음"
       >
-        <AnimatePresence>
+        <AnimatePresence custom={lastExitRef.current}>
           {visibleIds.map((id, depthFromTop) => {
             const place = placesById.get(id)
             if (!place) return null
@@ -254,18 +271,21 @@ export function ResultsSwipeDeck({
                       ? { duration: 0 }
                       : { duration: DURATION_RETURN, ease: EASE_STANDARD }
                 }
-                exit={
-                  prefersReducedMotion
-                    ? { opacity: 0, transition: { duration: 0 } }
-                    : {
-                        x: (exitTarget?.x ?? -640) as number,
-                        y: (exitTarget?.y ?? 0) as number,
-                        rotate: (exitTarget?.rotate ?? -18) as number,
-                        scale: (exitTarget?.scale ?? 1) as number,
-                        opacity: 0.4,
-                        transition: { duration: DURATION_FLY, ease: EASE_FLY_OUT },
-                      }
-                }
+                custom={exitTarget ?? lastExitRef.current}
+                variants={{
+                  gone: (target: ExitTarget | null) =>
+                    prefersReducedMotion
+                      ? { opacity: 0, transition: { duration: 0 } }
+                      : {
+                          x: target?.x ?? -640,
+                          y: target?.y ?? 0,
+                          rotate: target?.rotate ?? -18,
+                          scale: target?.scale ?? 1,
+                          opacity: 0.4,
+                          transition: { duration: DURATION_FLY, ease: EASE_FLY_OUT },
+                        },
+                }}
+                exit="gone"
                 onPointerDown={isTop ? onPointerDown : undefined}
                 onPointerMove={isTop ? onPointerMove : undefined}
                 onPointerUp={isTop ? endDrag : undefined}

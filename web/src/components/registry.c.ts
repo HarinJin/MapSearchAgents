@@ -132,6 +132,15 @@ export const entriesC: ComponentRegistryEntry[] = [
     owner: 'C',
   },
   {
+    name: 'AgentWorkStage',
+    group: 'agent',
+    file: 'components/agent/AgentWorkStage.tsx',
+    parent: 'MapScreen',
+    slot: 'waiting',
+    briefElement: '하린 지시(2026-09-27) 답변 전 작업 무대 — 캐릭터를 크게(카드 넓이의 약 30%) 띄우고 일 넘겨주기를 말풍선·꾸러미로 보여준다. 답변이 오거나 사용자가 카드를 열면 치운다',
+    owner: 'C',
+  },
+  {
     name: 'AgentCharacter',
     group: 'agent',
     file: 'components/agent/AgentCharacter.tsx',

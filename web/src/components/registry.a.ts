@@ -142,6 +142,15 @@ export const entriesA: ComponentRegistryEntry[] = [
     owner: 'A',
   },
   {
+    name: 'ShellThemeToggle',
+    group: 'shell',
+    file: 'components/shell/ShellThemeToggle.tsx',
+    parent: 'MapScreen',
+    slot: null,
+    briefElement: '하린 지시(2026-09-27) 밝게/어둡게 전환 버튼 — ControlSlot 지도 조작 아래',
+    owner: 'A',
+  },
+  {
     name: 'ShellNotice',
     group: 'shell',
     file: 'components/shell/ShellNotice.tsx',

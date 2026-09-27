@@ -44,6 +44,8 @@ export interface AgentStageProps {
   lookAt?: FollowPoint | null
   /** 좁은 화면에서는 char-lg-sm을 쓴다(와이어프레임 4절 AgentStage 표). 기본 lg. */
   primarySize?: Extract<AgentCharacterSize, 'lg' | 'lg-sm'>
+  /** 캐릭터들이 답변 전 작업 무대(AgentWorkStage)로 나가 있는 동안 — 이 자리는 비워 둔다(같은 캐릭터가 두 번 보이지 않게). */
+  away?: boolean
   className?: string
 }
 
@@ -60,7 +62,7 @@ function eyeStateFor(castId: CastId, status: AgentStageStatus): EyeRigStateName 
 
 const STATUS_PRIORITY: Record<AgentStageStatus, number> = { working: 0, failed: 1, done: 2, skipped: 3, idle: 4 }
 
-export function AgentStage({ stages, bubble, onBubbleClick, lookAt, primarySize = 'lg', className }: AgentStageProps) {
+export function AgentStage({ stages, bubble, onBubbleClick, lookAt, primarySize = 'lg', away = false, className }: AgentStageProps) {
   const [pleasedUntil, setPleasedUntil] = useState<Partial<Record<CastId, number>>>({})
   const prevStatusRef = useRef<Partial<Record<CastId, AgentStageStatus>>>({})
   const lastActiveIdRef = useRef<CastId>(CAST[0].id)
@@ -122,6 +124,8 @@ export function AgentStage({ stages, bubble, onBubbleClick, lookAt, primarySize 
   // 첫 화면(한 번도 안 움직였을 때)만 작게, 결과가 온 뒤 쉬는 중이면 그대로 크게 두고
   // 맨 위 카드를 본다(검수 지시 5번).
   const restingSize: AgentCharacterSize = hasEverBeenActiveRef.current ? primarySize : 'sm'
+
+  if (away) return <div className={cn('flex items-end', className)} aria-hidden data-agent-stage="away" />
 
   return (
     // ShellOverlayFrame(부품공 A)이 조상에 pointer-events:none을 두므로 뿌리에서 다시 켠다(검수 지시 1번).

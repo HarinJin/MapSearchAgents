@@ -58,6 +58,13 @@ describe('목록 줄 선택(selectRow)', () => {
     expect(useResultsStore.getState().order).toEqual(['a', 'b', 'c', 'd'])
   })
 
+  it('이미 넘긴 카드를 다시 고르면 그 카드가 다시 맨 위로 온다', () => {
+    useResultsStore.getState().pass('a')
+    useResultsStore.getState().selectRow('a')
+    expect(useResultsStore.getState().topId()).toBe('a')
+    expect(useResultsStore.getState().queue).toEqual(['a', 'b', 'c', 'd'])
+  })
+
   it('이미 결정된 뒤에는 선택해도 바뀌지 않는다', () => {
     useResultsStore.getState().like('a')
     useResultsStore.getState().choose('a')

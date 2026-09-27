@@ -1,95 +1,91 @@
 // 지도 여백 계산 시험 (수정 발주 2단계 "치명" 항목 — 고정값 대신 떠 있는 모듈 실측으로
-// padding을 계산해야 카드 뒤로 마커·경로선이 숨지 않는다).
+// padding을 계산해야 모듈 뒤로 마커·경로선이 숨지 않는다). 2026-09-27: 목록창이 오른쪽으로
+// 옮겨 가고 카드 뭉치는 마커를 눌렀을 때만 뜨게 바뀌어 다시 썼다.
 
 import { describe, expect, it } from 'vitest'
 
-import { computeMapPadding, computeNarrowListMaxHeight } from './mapScreen.helpers'
+import { computeFreeSpotBesideDeck, computeMapPadding, computeNarrowListMaxHeight, isPointInRect } from './mapScreen.helpers'
 
 const VIEWPORT_HEIGHT = 900
 const VIEWPORT_WIDTH = 1440
 
-describe('computeMapPadding — 넓은 화면', () => {
-  it('카드가 목록창 바로 옆이면(사이 틈이 좁으면) 카드 오른쪽 띠를 기준으로 왼쪽 여백을 잡는다', () => {
+describe('computeMapPadding — 넓은 화면(목록창 오른쪽)', () => {
+  it('오른쪽 목록창과 그 왼쪽 조작 열만큼 오른쪽 여백을, 명령창만큼 아래 여백을 잡는다', () => {
     const padding = computeMapPadding({
       breakpoint: 'wide',
-      listCollapsed: false,
       viewportHeight: VIEWPORT_HEIGHT,
       viewportWidth: VIEWPORT_WIDTH,
       controlsWidth: 44,
-      list: { top: 10, right: 350, bottom: 890, left: 10 },
-      deck: { top: 400, right: 700, bottom: 780, left: 380 }, // 목록창(350)~카드(380) 틈이 30px뿐
-      dock: { top: 800, right: 700, bottom: 880, left: 380 },
+      list: { top: 10, right: 1430, bottom: 890, left: 1090 },
+      dock: { top: 800, right: 820, bottom: 880, left: 260 },
     })
-    // 틈(30)보다 카드 오른쪽 띠(1440-700-44=696)가 훨씬 넓으므로 그 쪽을 기준으로 잡는다.
-    expect(padding.left).toBe(700 + 16)
+    expect(padding.right).toBe(1440 - 1090 + 44 + 24)
+    expect(padding.left).toBe(16)
     expect(padding.bottom).toBe(VIEWPORT_HEIGHT - 800 + 16)
   })
 
-  it('목록창과 카드 사이 빈 틈이 카드 오른쪽 띠보다 넓으면 그 틈을 쓴다(실제 겪은 버그 재현)', () => {
-    // 검증 지적(2026-09-25) — 실제 서버로 "합정역 근처 조용한 북카페"(반경 2km)를 재생하니
-    // 카드가 화면 가운데쯤(목록창에서 385px 떨어져) 떠 있는데, 예전 방식은 "카드 오른쪽까지
-    // 전부 제외"만 써서 카드~화면 끝의 좁은 띠(약 235px)에 4km를 욱여넣어 지도가 서울 전역이
-    // 보일 만큼 지나치게 줌아웃됐다. 이 틈(385px)이 오른쪽 띠(235px)보다 넓으므로 틈을 써야 한다.
-    const padding = computeMapPadding({
-      breakpoint: 'wide',
-      listCollapsed: false,
-      viewportHeight: VIEWPORT_HEIGHT,
-      viewportWidth: VIEWPORT_WIDTH,
-      controlsWidth: 150,
-      list: { top: 10, right: 350, bottom: 890, left: 10 },
-      deck: { top: 228, right: 1055, bottom: 534, left: 735 }, // 목록창(350)~카드(735) 틈 385px
-      dock: { top: 617, right: 1175, bottom: 890, left: 615 },
-    })
-    // 틈(385) > 오른쪽 띠(1440-1055-150=235) → 틈을 쓴다: 왼쪽은 목록창만, 오른쪽은 카드
-    // 왼쪽 끝(735)부터 화면 끝까지 전부 제외.
-    expect(padding.left).toBe(350 + 16)
-    expect(padding.right).toBe(1440 - 735 + 16)
-  })
-
-  it('목록창이 접혀 있으면(listCollapsed) 목록창 폭을 0으로 친다', () => {
-    const padding = computeMapPadding({
-      breakpoint: 'wide',
-      listCollapsed: true,
+  it('카드 뭉치는 여백에 넣지 않는다 — 카드를 열고 닫을 때 지도가 옮겨 가지 않게(하린 지시 2026-09-27)', () => {
+    const input = {
+      breakpoint: 'wide' as const,
       viewportHeight: VIEWPORT_HEIGHT,
       viewportWidth: VIEWPORT_WIDTH,
       controlsWidth: 44,
-      list: { top: 10, right: 350, bottom: 60, left: 10 }, // 접혀서 머리줄만 있어도 접힘이면 무시
-      deck: { top: 400, right: 700, bottom: 780, left: 380 },
-      dock: { top: 800, right: 700, bottom: 880, left: 380 },
-    })
-    expect(padding.left).toBe(700 + 16)
+      list: { top: 10, right: 1430, bottom: 890, left: 1090 },
+      dock: { top: 800, right: 820, bottom: 880, left: 260 },
+    }
+    expect(computeMapPadding({ ...input, deck: { top: 300, right: 700, bottom: 700, left: 380 } } as never)).toEqual(computeMapPadding(input))
   })
 
-  it('아직 측정 전(rect가 null)이면 0을 기준으로 잡아 최소한 안 죽는다', () => {
+  it('아직 측정 전(rect가 null)이면 조작 열만 피해 최소한 안 죽는다', () => {
     const padding = computeMapPadding({
       breakpoint: 'wide',
-      listCollapsed: false,
       viewportHeight: VIEWPORT_HEIGHT,
       viewportWidth: VIEWPORT_WIDTH,
       controlsWidth: 44,
       list: null,
-      deck: null,
       dock: null,
     })
-    expect(padding).toEqual({ top: 72, right: 44 + 24, bottom: 0 + 16, left: 0 + 16 })
+    expect(padding).toEqual({ top: 72, right: 44 + 24, bottom: 16, left: 16 })
   })
 })
 
 describe('computeMapPadding — 좁은 화면', () => {
-  it('카드·명령창·목록(열려 있으면) 중 가장 위에서 시작하는 것 기준으로 아래 여백을 잡는다', () => {
+  it('명령창·목록(열려 있으면) 중 더 위에서 시작하는 것 기준으로 아래 여백을 잡는다', () => {
     const padding = computeMapPadding({
       breakpoint: 'narrow',
-      listCollapsed: false,
       viewportHeight: VIEWPORT_HEIGHT,
       viewportWidth: 390,
       controlsWidth: 44,
-      list: { top: 500, right: 390, bottom: 900, left: 0 }, // 시트가 열려 카드보다 위에서 시작
-      deck: { top: 600, right: 390, bottom: 750, left: 0 },
+      list: { top: 500, right: 390, bottom: 900, left: 0 },
       dock: { top: 780, right: 390, bottom: 860, left: 0 },
     })
     expect(padding.bottom).toBe(VIEWPORT_HEIGHT - 500 + 12)
     expect(padding.left).toBe(16)
     expect(padding.right).toBe(16)
+  })
+})
+
+describe('computeFreeSpotBesideDeck — 카드가 떠 있을 때 마커를 둘 빈자리', () => {
+  const viewport = { top: 0, left: 0, right: 1440, bottom: 900 }
+  const padding = { top: 72, right: 408, bottom: 116, left: 16 }
+  it('카드 왼쪽 띠가 더 넓으면 그 가운데', () => {
+    const spot = computeFreeSpotBesideDeck(viewport, padding, { top: 200, bottom: 700, left: 600, right: 920 }, false)
+    expect(spot.x).toBe((16 + 600) / 2)
+  })
+  it('카드 오른쪽 띠(목록창·조작 열 왼쪽까지)가 더 넓으면 그 가운데', () => {
+    const spot = computeFreeSpotBesideDeck(viewport, padding, { top: 200, bottom: 700, left: 200, right: 520 }, false)
+    expect(spot.x).toBe((520 + 1032) / 2)
+  })
+  it('좁은 화면은 카드 위 띠 가운데', () => {
+    const spot = computeFreeSpotBesideDeck({ top: 0, left: 0, right: 390, bottom: 844 }, { top: 72, right: 16, bottom: 200, left: 16 }, { top: 300, bottom: 640, left: 50, right: 340 }, true)
+    expect(spot).toEqual({ x: 195, y: (72 + 288) / 2 })
+  })
+})
+
+describe('isPointInRect', () => {
+  it('여유(margin)만큼 바깥도 안으로 친다', () => {
+    expect(isPointInRect({ x: 95, y: 50 }, { top: 0, left: 100, right: 200, bottom: 100 }, 8)).toBe(true)
+    expect(isPointInRect({ x: 80, y: 50 }, { top: 0, left: 100, right: 200, bottom: 100 }, 8)).toBe(false)
   })
 })
 

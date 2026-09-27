@@ -6,7 +6,9 @@
 // 수정 발주 2단계(감독 지적) 반영: 지도 여백은 떠 있는 모듈의 실측 크기로 계산하고,
 // 마커 묶음은 화면 픽셀 기준으로 줌마다 다시 계산하며, 자가 점검은 실제 그려진 DOM을 센다.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { X } from 'lucide-react'
+import { AnimatePresence, motion, useAnimate } from 'motion/react'
 
 import { getMockFlowFromUrl, getMockSpeedFromUrl } from '@/lib/api/client'
 import { getReviews } from '@/lib/api/reviewsClient'
@@ -37,6 +39,7 @@ import { useTurnStore } from '@/lib/store/turnStore'
 
 import { AgentStage } from '@/components/agent/AgentStage'
 import { AgentTipCard } from '@/components/agent/AgentTipCard'
+import { AgentWorkStage } from '@/components/agent/AgentWorkStage'
 import { AnswerErrorCard } from '@/components/answer/AnswerErrorCard'
 import { AnswerSheet } from '@/components/answer/AnswerSheet'
 import { Button } from '@/components/foundation/button'
@@ -76,7 +79,7 @@ import { SearchUnderstoodPill } from '@/components/search/SearchUnderstoodPill'
 import { ShellBudgetBadge } from '@/components/shell/ShellBudgetBadge'
 import { ShellNotice } from '@/components/shell/ShellNotice'
 import { ShellOverlayFrame } from '@/components/shell/ShellOverlayFrame'
-import { ShellSkeleton } from '@/components/shell/ShellSkeleton'
+import { ShellThemeToggle } from '@/components/shell/ShellThemeToggle'
 import { tokens } from '@/tokens/tokens'
 
 import {
@@ -86,8 +89,10 @@ import {
   buildNotesByPlaceId,
   computeAgentBubble,
   computeChosenDeviation,
+  computeFreeSpotBesideDeck,
   computeMapPadding,
   computeNarrowListMaxHeight,
+  isPointInRect,
   RENDERED_PLACE_FIELDS,
   toRouteSummaryDeviation,
   useBreakpoint,
@@ -112,6 +117,10 @@ const GUIDE_STAGE_ORDER = ['guide.collect', 'guide.write', 'guide.page'] as cons
 /** 맨 위 카드가 가려져 있을 때 지도를 옮기는 길이 — "지도 이동"은 이 토큰의 명시된 용례다
  * (tokens.ts 참조, MapStage.tsx의 MOVE_DURATION_MS와 같은 값·같은 패턴). */
 const TOP_CARD_PAN_DURATION_MS = String(tokens.motion.duration.long.value)
+/** 카드가 마커에서 화면 가운데로 커져 나오고, 닫으면 마커로 돌아가 작아지는 시간 — "카드가 날아가는 동작" 토큰. */
+const DECK_REVEAL_DURATION_MS = String(tokens.motion.duration.cardFly.value)
+/** 카드가 마커 자리에 있을 때의 크기(가운데 크기 대비). */
+const DECK_AT_MARKER_SCALE = 0.15
 type LikedPlace = { id: string; displayName: string }
 
 export function MapScreen() {
@@ -139,7 +148,16 @@ export function MapScreen() {
   const [notices, setNotices] = useState<ShellNoticeItem[]>([])
   const [mapInstance, setMapInstance] = useState<MaplibreMap | null>(null)
   const [mapMoveTick, setMapMoveTick] = useState(0)
-  const [manualFocus, setManualFocus] = useState<MapStageFocus | null>(null)
+  // 카드 뭉치는 평소에는 닫혀 있고(지도에는 마커만), 마커·목록 줄을 누르면 그 마커 자리에서
+  // 화면 가운데로 커져 나온다(하린 지시 2026-09-27). deckSeq는 "새로 열기" 횟수 — 이미 열려 있을
+  // 때 다른 마커를 눌러도 그 마커에서 다시 날아오게 한다.
+  const [deckOpen, setDeckOpen] = useState(false)
+  // 답변 전 작업 무대가 치워지면 한 번 더 결과에 맞춘다(무대를 피해 위로 몰아 뒀던 마커를 넓게 편다).
+  const [refitTick, setRefitTick] = useState(0)
+  const [deckSeq, setDeckSeq] = useState(0)
+  const [swipeRequest, setSwipeRequest] = useState<{ id: string; dir: 1 | -1; seq: number } | null>(null)
+  const deckOriginRef = useRef<{ x: number; y: number } | null>(null)
+  const [deckScope, animateDeck] = useAnimate<HTMLDivElement>()
   const [lastKnownLocation, setLastKnownLocation] = useState<LatLng | null>(null)
   const [dragDx, setDragDx] = useState(0)
   const [topCardId, setTopCardId] = useState<string | null>(null)
@@ -250,9 +268,9 @@ export function MapScreen() {
     })
     return points.length ? points : null
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [turn.placesRevision])
+  }, [turn.placesRevision, refitTick])
 
-  const focus: MapStageFocus | null = manualFocus ?? (turn.mapFocus ? { lat: turn.mapFocus.lat, lng: turn.mapFocus.lng } : null)
+  const focus: MapStageFocus | null = turn.mapFocus ? { lat: turn.mapFocus.lat, lng: turn.mapFocus.lng } : null
 
   // ---------------------------------------------------------------------
   // 지도 여백 — 떠 있는 모듈(목록창·카드 뭉치·명령창)의 실측 크기로 계산한다
@@ -266,15 +284,13 @@ export function MapScreen() {
     () =>
       computeMapPadding({
         breakpoint,
-        listCollapsed,
         viewportHeight: typeof window === 'undefined' ? 900 : window.innerHeight,
         viewportWidth: typeof window === 'undefined' ? 1440 : window.innerWidth,
         controlsWidth: readCssVarNumber('--size-hit-min', 44),
         list: listRect,
-        deck: deckSlotRect,
         dock: dockSlotRect,
       }),
-    [breakpoint, listCollapsed, listRect, deckSlotRect, dockSlotRect],
+    [breakpoint, listRect, dockSlotRect],
   )
 
   // 좁은 화면 시트 안 목록의 최대 높이(검증 지적 2026-09-25 1번) — dockSlotRect.height는
@@ -298,32 +314,73 @@ export function MapScreen() {
     return [(minLng + maxLng) / 2, (minLat + maxLat) / 2]
   }, [fitPoints])
 
-  // 맨 위 카드가 바뀌면 그 마커가 "카드 밖 보이는 영역"에 있는지 확인하고, 가려져 있을
-  // 때만 easeTo로 옮긴다(이미 보이면 안 움직인다 — 수정 발주 2단계).
-  useEffect(() => {
-    if (!topCardId || !mapInstance) return
-    const place = placesById.get(topCardId)
-    if (place?.lat == null || place?.lng == null) return
-    const point = mapInstance.project([place.lng, place.lat])
-    const container = mapInstance.getContainer().getBoundingClientRect()
-    const screenX = container.left + point.x
-    const screenY = container.top + point.y
-    const visibleLeft = container.left + mapPadding.left
-    const visibleRight = container.right - mapPadding.right
-    const visibleTop = container.top + mapPadding.top
-    const visibleBottom = container.bottom - mapPadding.bottom
-    const alreadyVisible = screenX >= visibleLeft && screenX <= visibleRight && screenY >= visibleTop && screenY <= visibleBottom
-    if (!alreadyVisible) {
-      mapInstance.easeTo({ center: [place.lng, place.lat], duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) })
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [topCardId, mapInstance])
+  // 마커의 화면 좌표(페이지 기준). 좌표가 없거나 지도가 아직 없으면 null.
+  const markerScreenPoint = useCallback(
+    (id: string): { x: number; y: number } | null => {
+      const place = placesById.get(id)
+      if (!mapInstance || place?.lat == null || place?.lng == null) return null
+      const point = mapInstance.project([place.lng, place.lat])
+      const container = mapInstance.getContainer().getBoundingClientRect()
+      return { x: container.left + point.x, y: container.top + point.y }
+    },
+    [mapInstance, placesById],
+  )
 
-  // 결정하면 줌 16으로(수정 발주 2단계).
+  // 카드가 떠 있는 동안 그 카드의 마커를 카드 옆 빈자리로 옮긴다(가운데로 옮기면 카드 뒤에 숨는다).
+  // onlyIfHidden이면 이미 보이는 마커는 안 움직인다.
+  const panToFreeArea = useCallback(
+    (id: string, opts: { zoom?: number; onlyIfHidden?: boolean } = {}) => {
+      const place = placesById.get(id)
+      if (!mapInstance || place?.lat == null || place?.lng == null) return
+      const container = mapInstance.getContainer().getBoundingClientRect()
+      const deckRect = deckScope.current?.getBoundingClientRect() ?? deckSlotRef.current?.getBoundingClientRect() ?? null
+      const point = markerScreenPoint(id)
+      if (opts.onlyIfHidden && point && opts.zoom == null) {
+        const inView = isPointInRect(point, {
+          top: container.top + mapPadding.top,
+          bottom: container.bottom - mapPadding.bottom,
+          left: container.left + mapPadding.left,
+          right: container.right - mapPadding.right,
+        })
+        const underDeck = deckRect ? isPointInRect(point, deckRect, 24) : false
+        if (inView && !underDeck) return
+      }
+      const spot = deckRect
+        ? computeFreeSpotBesideDeck(container, mapPadding, deckRect, isNarrow)
+        : {
+            x: container.left + mapPadding.left + (container.width - mapPadding.left - mapPadding.right) / 2,
+            y: container.top + mapPadding.top + (container.height - mapPadding.top - mapPadding.bottom) / 2,
+          }
+      // easeTo의 offset은 "여백을 뺀 영역의 가운데"에서 잰다(setPadding이 걸어 둔 여백).
+      const centerX = container.left + mapPadding.left + (container.width - mapPadding.left - mapPadding.right) / 2
+      const centerY = container.top + mapPadding.top + (container.height - mapPadding.top - mapPadding.bottom) / 2
+      mapInstance.easeTo({
+        center: [place.lng, place.lat],
+        ...(opts.zoom != null ? { zoom: opts.zoom } : {}),
+        offset: [spot.x - centerX, spot.y - centerY],
+        duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS),
+      })
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [mapInstance, placesById, mapPadding, isNarrow, markerScreenPoint],
+  )
+
+  // 카드가 떠 있을 때 맨 위 카드가 바뀌면(넘기거나 다른 마커를 누르면) 그 마커가 카드에 가려져
+  // 있는지 보고, 가려져 있을 때만 옮긴다. 카드가 막 커져 나오는 중에는 다 커진 뒤에 잰다.
+  useEffect(() => {
+    if (!deckOpen || !topCardId || results.chosen) return
+    const timer = window.setTimeout(() => panToFreeArea(topCardId, { onlyIfHidden: true }), readMotionDurationMs(DECK_REVEAL_DURATION_MS))
+    return () => window.clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [topCardId, deckOpen, deckSeq])
+
+  // 결정하면 줌 16으로, 결정 카드 옆 빈자리에 그 장소를 둔다(수정 발주 2단계 + 2026-09-27).
   useEffect(() => {
     if (!results.chosen) return
-    const place = placesById.get(results.chosen)
-    if (place?.lat != null && place?.lng != null) setManualFocus({ lat: place.lat, lng: place.lng, zoom: 16 })
+    setDeckOpen(true)
+    const id = results.chosen
+    const timer = window.setTimeout(() => panToFreeArea(id, { zoom: 16 }), readMotionDurationMs(DECK_REVEAL_DURATION_MS))
+    return () => window.clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [results.chosen])
 
@@ -346,7 +403,7 @@ export function MapScreen() {
     }
 
     const topCardInSafeArea = () => {
-      if (!topCardId) return true
+      if (!deckOpen || !topCardId) return true
       const place = placesById.get(topCardId)
       if (place?.lat == null || place?.lng == null) return true
       const point = mapInstance.project([place.lng, place.lat])
@@ -541,7 +598,11 @@ export function MapScreen() {
   useEffect(() => {
     if (!import.meta.env.DEV || !turn.turnId) return
     const timer = window.setTimeout(() => {
-      const hitFailures = runHitTestCheck()
+      // 지도 마커는 뺀다 — 카드·작업 무대가 떠 있는 동안 그 밑 마커가 가려지는 것은 설계대로다
+      // (하린 지시 2026-09-27: 고르면 그때 화면을 가린다). 카드 옆 마커는 panToFreeArea가 따로 챙긴다.
+      const hitFailures = runHitTestCheck({
+        selector: 'button:not(.maplibregl-marker *), a[href]:not(.maplibregl-marker *), [role="button"]:not(.maplibregl-marker *)',
+      })
       const signature = hitFailures.map((f) => `${f.selector}:${f.reason}`).sort().join('|')
       if (hitFailures.length === 0) {
         lastHitTestSignatureRef.current = ''
@@ -713,51 +774,109 @@ export function MapScreen() {
   // ---------------------------------------------------------------------
   // 지도 마커 상호작용
   // ---------------------------------------------------------------------
-  const handleSelectMarker = useCallback(
-    (placeId: string) => {
-      results.selectRow(placeId)
-      const place = placesById.get(placeId)
-      if (place?.lat != null && place?.lng != null) setManualFocus({ lat: place.lat, lng: place.lng })
+  // 카드 열기 — 누른 마커 자리에서 가운데로 커져 나온다(아래 useLayoutEffect가 움직임을 맡는다).
+  const openDeckAt = useCallback(
+    (placeId: string | null) => {
+      if (placeId) results.selectRow(placeId)
+      const originId = placeId ?? results.chosen ?? results.queue[0] ?? null
+      deckOriginRef.current = originId ? markerScreenPoint(originId) : null
+      setDeckOpen(true)
+      setDeckSeq((n) => n + 1)
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [placesById],
+    [markerScreenPoint, results.chosen, results.queue],
+  )
+
+  // 카드 닫기 — 맨 위 카드(결정했으면 결정한 곳)의 마커로 작아지며 돌아간다.
+  const closeDeck = useCallback(() => {
+    const finish = () => {
+      setDeckOpen(false)
+      if (useResultsStore.getState().cluster) useResultsStore.getState().closeCluster()
+    }
+    const el = deckScope.current
+    const state = useResultsStore.getState()
+    const targetId = state.chosen ?? state.queue[0] ?? null
+    const target = targetId ? markerScreenPoint(targetId) : null
+    const duration = readMotionDurationMs(DECK_REVEAL_DURATION_MS) / 1000
+    if (!el || !target || duration === 0) {
+      finish()
+      return
+    }
+    const r = el.getBoundingClientRect()
+    void animateDeck(
+      el,
+      { x: target.x - (r.left + r.width / 2), y: target.y - (r.top + r.height / 2), scale: DECK_AT_MARKER_SCALE, opacity: 0 },
+      { duration, ease: 'easeIn' },
+    ).then(finish)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [markerScreenPoint])
+
+  // 열 때 움직임: 그려진 직후(칠하기 전) 카드 자리를 재서 마커 자리에서 시작해 가운데로 온다.
+  useLayoutEffect(() => {
+    if (!deckOpen) return
+    const el = deckScope.current
+    const origin = deckOriginRef.current
+    const duration = readMotionDurationMs(DECK_REVEAL_DURATION_MS) / 1000
+    if (!el || !origin || duration === 0) return
+    const r = el.getBoundingClientRect()
+    const dx = origin.x - (r.left + r.width / 2)
+    const dy = origin.y - (r.top + r.height / 2)
+    void animateDeck(el, { x: [dx, 0], y: [dy, 0], scale: [DECK_AT_MARKER_SCALE, 1], opacity: [0, 1] }, { duration, ease: [0.2, 0.8, 0.2, 1] })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deckSeq])
+
+  // 새 질문을 보내면 떠 있던 카드는 닫는다.
+  useEffect(() => {
+    setDeckOpen(false)
+  }, [turn.turnId])
+
+  // Esc로 카드 닫기.
+  useEffect(() => {
+    if (!deckOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeDeck()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [deckOpen, closeDeck])
+
+  const handleSelectMarker = useCallback(
+    (placeId: string) => openDeckAt(placeId),
+    [openDeckAt],
   )
 
   const handleOpenClusterMarker = useCallback(
     (memberIds: string[]) => {
       if (results.chosen || results.cluster) return
       results.openCluster(memberIds.join('|'), memberIds)
-      const first = placesById.get(memberIds[0])
-      if (first?.lat != null && first?.lng != null) {
-        setManualFocus({ lat: first.lat, lng: first.lng, zoom: Math.min(18, (mapInstance?.getZoom() ?? 14) + 3) })
-      }
+      openDeckAt(null)
+      window.setTimeout(
+        () => panToFreeArea(memberIds[0], { zoom: Math.min(18, (mapInstance?.getZoom() ?? 14) + 3) }),
+        readMotionDurationMs(DECK_REVEAL_DURATION_MS),
+      )
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [placesById, mapInstance, results.chosen, results.cluster],
+    [openDeckAt, panToFreeArea, mapInstance, results.chosen, results.cluster],
   )
 
   const handleCloseClusterFan = useCallback(() => {
     results.closeCluster()
-    setManualFocus(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handleSelectListRow = useCallback(
     (id: string) => {
-      results.selectRow(id)
       if (isNarrow) setSheetOpen(false)
-      const place = placesById.get(id)
-      if (place?.lat != null && place?.lng != null) setManualFocus({ lat: place.lat, lng: place.lng })
+      openDeckAt(id)
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isNarrow, placesById],
+    [isNarrow, openDeckAt],
   )
 
   function markerStateFor(id: string): PlaceMarkerState {
     if (results.chosen === id) return 'chosen'
     if (results.passed.includes(id)) return 'passed'
     if (results.liked.includes(id)) return 'liked'
-    if (results.queue[0] === id) return 'top'
+    if (deckOpen && results.queue[0] === id) return 'top'
     return 'default'
   }
 
@@ -895,11 +1014,12 @@ export function MapScreen() {
   const bubble = useMemo(() => computeAgentBubble(turn.stages, turn.answer?.summary ?? null), [turn.stages, turn.answer])
 
   const lookAt = useMemo(() => {
+    if (!deckOpen) return null
     const rect = deckSlotRef.current?.getBoundingClientRect()
     if (!rect) return null
     return { x: rect.left + rect.width / 2 + dragDx, y: rect.top + rect.height / 3 }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dragDx, topCardId])
+  }, [dragDx, topCardId, deckOpen])
 
   // 찜한 카드가 실제로 날아갈 자리 — 근사값이 아니라 진짜 ResultsLikeZone(넓음/중간) 또는
   // 시트 손잡이(좁음, 시트 닫힘) 요소를 찾는다(수정 발주 2단계).
@@ -918,53 +1038,51 @@ export function MapScreen() {
   // 렌더 — 슬롯별 조립
   // ---------------------------------------------------------------------
 
-  function renderDeckSlot(): ReactNode {
-    if (turn.clarify) {
-      return (
-        <SearchClarifyCard
-          clarify={turn.clarify}
-          onSelectGeolocation={handleClarifyGeolocation}
-          onRequestInput={handleClarifyRequestInput}
-          busy={turn.phase === 'working'}
-        />
-      )
-    }
+  // 답변 전 작업 무대(하린 지시 2026-09-27): 질문을 보낸 뒤 답변이 오기 전까지 캐릭터를 크게
+  // 띄운다. 사용자가 카드를 열면(지도를 쓰기 시작하면) 비켜 주고 명령창 위 작은 자리로 돌아간다.
+  const blockingError = turn.errors.understand ?? turn.errors.search ?? turn.errors.route
+  const showWorkStage =
+    turn.phase === 'working' && !turn.answer && !turn.clarify && !deckOpen && !(blockingError && !response)
+  const planLabel = useMemo(() => {
+    const labels = turn.echoChips.filter((c) => c.kind === 'place' || c.kind === 'route' || c.kind === 'category').map((c) => c.text)
+    return labels.slice(0, 2).join(' · ') || null
+  }, [turn.echoChips])
 
-    const blockingError = turn.errors.understand ?? turn.errors.search ?? turn.errors.route
-    if (blockingError && !response) {
-      return <AnswerErrorCard error={blockingError} onRetry={turn.message ? () => sendMessage(turn.message!) : undefined} />
-    }
+  // 답변이 와서 작업 무대가 치워지면(사용자가 카드를 연 게 아니라면) 결과에 다시 맞춘다.
+  const prevWorkStageRef = useRef(false)
+  useEffect(() => {
+    if (prevWorkStageRef.current && !showWorkStage && !deckOpen && response) setRefitTick((t) => t + 1)
+    prevWorkStageRef.current = showWorkStage
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showWorkStage])
 
-    if (!response) {
-      if (turn.phase === 'idle' && !turn.turnId) {
-        return <SearchStarterChips onSelect={sendMessage} />
-      }
-      return (
-        <div className="flex flex-col items-center gap-s">
-          <ShellSkeleton variant="card" />
-          <AgentTipCard />
-        </div>
-      )
-    }
+  // 작업 무대가 떠 있는 채로 결과에 맞출 때만 그 높이를 아래 여백에 더한다(지도에 걸어 두지 않음).
+  const fitObstaclePadding = useMemo(() => {
+    if (!showWorkStage || !deckSlotRect || !dockSlotRect || deckSlotRect.height === 0) return undefined
+    return { bottom: Math.max(0, dockSlotRect.top - deckSlotRect.top) }
+  }, [showWorkStage, deckSlotRect, dockSlotRect])
 
+  /** 가운데 자리에 "사용자가 고른 것" — 마커·목록 줄을 눌렀을 때만 뜬다. */
+  function renderDeckContent(): ReactNode {
+    if (!response) return null
     if (results.chosen) {
       const place = placesById.get(results.chosen)
       if (!place) return null
       return (
-        <div className="flex flex-col items-center gap-s">
+        <>
           <PlaceChosenCard
             place={place}
             onBackToShortlist={() => results.unchoose()}
             onOpenGuide={place.provider === 'google' && turn.guide.status === 'idle' ? () => void handleOpenGuide() : undefined}
           />
           {place.provider === 'google' ? renderReviewEvidence(place.id) : null}
-        </div>
+        </>
       )
     }
 
     if (results.queue.length > 0) {
       return (
-        <div className="flex flex-col items-center gap-s">
+        <>
           <ResultsSwipeDeck
             places={placesWithDeviation}
             queue={results.queue}
@@ -983,15 +1101,16 @@ export function MapScreen() {
             evidenceByPlaceId={evidenceByPlaceId}
             awaitingNote={!turn.answer}
             size={isNarrow ? 'sm' : 'md'}
+            swipeRequest={swipeRequest}
           />
           <ResultsDeckActions
             remaining={results.queue.length}
             likedCount={results.liked.length}
-            onPass={() => topCardId && results.pass(topCardId)}
-            onLike={() => topCardId && results.like(topCardId)}
+            onPass={() => topCardId && setSwipeRequest((r) => ({ id: topCardId, dir: -1, seq: (r?.seq ?? 0) + 1 }))}
+            onLike={() => topCardId && setSwipeRequest((r) => ({ id: topCardId, dir: 1, seq: (r?.seq ?? 0) + 1 }))}
             onOpenLikes={() => setSheetOpen(true)}
           />
-        </div>
+        </>
       )
     }
 
@@ -1001,6 +1120,73 @@ export function MapScreen() {
         onChoose={(id) => results.choose(id)}
         onBackToDeck={() => results.reopenQueue()}
       />
+    )
+  }
+
+  function renderDeckSlot(): ReactNode {
+    if (turn.clarify) {
+      return (
+        <SearchClarifyCard
+          clarify={turn.clarify}
+          onSelectGeolocation={handleClarifyGeolocation}
+          onRequestInput={handleClarifyRequestInput}
+          busy={turn.phase === 'working'}
+        />
+      )
+    }
+
+    if (blockingError && !response) {
+      return <AnswerErrorCard error={blockingError} onRetry={turn.message ? () => sendMessage(turn.message!) : undefined} />
+    }
+
+    if (!response && turn.phase === 'idle' && !turn.turnId) {
+      return <SearchStarterChips onSelect={sendMessage} />
+    }
+
+    return (
+      <>
+        <AnimatePresence initial={false}>
+          {showWorkStage ? (
+            <motion.div
+              key="work-stage"
+              className="flex flex-col items-center"
+              initial={{ opacity: 0, scale: 0.9, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              // 명령창 위 작은 자리로 들어가듯 작아지며 사라진다.
+              exit={{ opacity: 0, scale: 0.5, y: 80, transition: { duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) / 1000 } }}
+              transition={{ duration: readMotionDurationMs(TOP_CARD_PAN_DURATION_MS) / 1000 }}
+            >
+              <AgentWorkStage
+                stages={turn.stages}
+                planLabel={planLabel}
+                placesCount={response ? response.places.length : null}
+                recommendationsCount={turn.recommendations.length}
+                compact={isNarrow}
+                // 팁은 장소가 오기 전(지도에 아직 볼 것이 없을 때)만 — 장소가 오면 무대를 낮춰 마커 자리를 넓힌다.
+                footer={isNarrow || response ? undefined : <AgentTipCard />}
+              />
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+
+        {deckOpen && response ? (
+          <div ref={deckScope} className="flex flex-col items-center gap-s">
+            <div className="flex w-full justify-end">
+              <Button variant="glass" size="icon" className="rounded-full" aria-label="카드 닫기 (Esc)" title="카드 닫기 (Esc)" onClick={closeDeck}>
+                <X aria-hidden />
+              </Button>
+            </div>
+            {renderDeckContent()}
+          </div>
+        ) : null}
+
+        {/* 평소에는 가운데를 비워 두고(마커만), 처음부터 넘겨 보고 싶은 사람을 위한 입구 하나만 둔다. */}
+        {!deckOpen && !showWorkStage && hasResults && response && results.order.length > 0 ? (
+          <Button variant="glass" className="rounded-full" onClick={() => openDeckAt(results.chosen ?? results.queue[0] ?? results.order[0])}>
+            {results.chosen ? '결정한 곳 카드 보기' : `카드로 넘겨 보기 · ${results.queue.length}곳 남음`}
+          </Button>
+        ) : null}
+      </>
     )
   }
 
@@ -1079,7 +1265,14 @@ export function MapScreen() {
   return (
     <div className="relative h-dvh w-dvw overflow-hidden">
       <MapInstanceContext.Provider value={mapInstance}>
-        <MapStage focus={focus} fitPoints={fitPoints} padding={mapPadding} onMapReady={setMapInstance}>
+        <MapStage
+          focus={focus}
+          fitPoints={fitPoints}
+          padding={mapPadding}
+          fitObstaclePadding={fitObstaclePadding}
+          onMapReady={setMapInstance}
+          onMapClick={deckOpen ? closeDeck : undefined}
+        >
           {anchorFallback ? <MapLayerAnchorPin lat={anchorFallback.lat} lng={anchorFallback.lng} label={anchorFallback.name} /> : null}
           {displayResponse?.route ? (
             <MapLayerDestinationPin
@@ -1149,8 +1342,11 @@ export function MapScreen() {
             <div data-slot="controls" className="flex flex-col items-end gap-float-gap">
               <div className="flex flex-col gap-xs">
                 <MapControlZoom hidden={isNarrow} />
-                <MapControlFitResults points={fitPoints ?? []} padding={mapPadding} />
+                {/* padding은 넘기지 않는다 — 떠 있는 모듈 여백은 지도에 이미 걸려 있어(MapStage setPadding)
+                    여기서 또 더하면 두 번 쌓인다(2026-09-25 여백 겹침과 같은 문제). */}
+                <MapControlFitResults points={fitPoints ?? []} />
                 <MapControlMyLocation onLocate={setLastKnownLocation} onError={(msg) => pushNotice(msg, 'warning')} />
+                <ShellThemeToggle />
               </div>
               {!isNarrow ? <ShellBudgetBadge budget={turn.budget} /> : null}
 
@@ -1224,6 +1420,7 @@ export function MapScreen() {
                     onBubbleClick={bubble?.clickable ? () => setAnswerSheetOpen(true) : undefined}
                     lookAt={lookAt}
                     primarySize={isNarrow ? 'lg-sm' : 'lg'}
+                    away={showWorkStage}
                   />
                 }
               />

@@ -95,20 +95,15 @@ export function useElementRect(ref: RefObject<HTMLElement | null>): DOMRect | nu
 export interface MapPaddingRects {
   /** 목록창(ResultsListPanel)을 감싼 div의 실측 rect. 안 보이면 null. */
   list: DOMRect | Pick<DOMRect, 'top' | 'right' | 'bottom' | 'left'> | null
-  /** 가운데 카드 뭉치(DeckSlot 전체)를 감싼 div의 실측 rect. */
-  deck: DOMRect | Pick<DOMRect, 'top' | 'right' | 'bottom' | 'left'> | null
   /** 명령창(DockSlot)을 감싼 div의 실측 rect. */
   dock: DOMRect | Pick<DOMRect, 'top' | 'right' | 'bottom' | 'left'> | null
 }
 
 export interface MapPaddingInput extends MapPaddingRects {
   breakpoint: Breakpoint
-  listCollapsed: boolean
   viewportHeight: number
-  /** 넓은/중간 화면에서 "목록창과 카드 뭉치 사이 빈 틈"과 "카드 뭉치 오른쪽 띠" 중 더 넓은
-   * 쪽을 고르려면 화면 폭 자체가 필요하다(수정 발주 4단계). */
   viewportWidth: number
-  /** 오른쪽 위 ControlSlot(줌·전체보기·내위치·예산배지) 너비 — 그 폭만큼도 피해야 한다. */
+  /** 지도 영역 오른쪽 위 ControlSlot(줌·전체보기·내위치·테마) 너비 — 목록창 바로 왼쪽에 붙어 있어 같이 피한다. */
   controlsWidth: number
 }
 
@@ -120,47 +115,59 @@ export interface MapPaddingResult {
 }
 
 /**
- * 떠 있는 모듈의 실측 크기로 지도 여백을 계산한다(수정 발주 2단계 "치명" 항목 — 예전에는
- * 고정값이라 가운데 카드 뒤로 마커 전부·경로선이 숨었다). 좁은 화면은 카드·명령창·목록(열려
- * 있으면)이 전부 아래쪽에 쌓이므로 padding.bottom만 크게 잡는다.
+ * 늘 떠 있는 모듈(목록창·명령창·조작 열)의 실측 크기로 지도 여백을 계산한다.
  *
- * 넓은/중간 화면 — 수정 발주 4단계 재설계: 카드 뭉치는 화면 가운데 어딘가에 "떠 있는" 것이지
- * 왼쪽 끝에 붙어 있는 게 아니다. 예전엔 항상 "카드 오른쪽까지 전부 제외"만 썼는데(카드가
- * 목록창에서 멀리 떨어져 있으면 그 사이 빈 틈까지 같이 버려짐), 실제 서버로 확인해 보니
- * 이 낭비가 반경 2km 검색에서 지도가 지나치게(서울 전역이 보일 만큼) 줌아웃되는 원인이었다
- * — fitBounds가 아주 좁은 오른쪽 띠 안에 4km 폭을 욱여넣으려 하면서 줌이 크게 줄었다.
- * 이제 "목록창 오른쪽 ~ 카드 왼쪽" 틈과 "카드 오른쪽 ~ 화면 끝(조작열 포함)" 띠 중 더 넓은
- * 쪽을 실제로 재서 고른다(발주서가 말한 "가장 큰 빈 직사각형").
+ * 하린 지시(2026-09-27)로 가운데 카드 뭉치는 이제 "마커를 눌렀을 때만" 뜬다 — 늘 있는 게
+ * 아니므로 여기(지도에 걸어 두는 여백)에는 넣지 않는다. 여기에 넣으면 카드를 열고 닫을 때마다
+ * 지도가 통째로 옮겨 간다. 카드가 떠 있는 동안 맨 위 카드 마커가 가려지면 화면 조립이
+ * 그때그때 지도를 옮긴다(MapScreen panToFreeArea). 답변 전 작업 무대도 같은 이유로 빼고,
+ * 결과에 맞추는 순간에만 MapStage fitObstaclePadding으로 더한다.
+ *
+ * 넓은/중간 화면: 목록창은 오른쪽이고(찜으로 넘긴 카드가 그리로 날아간다), 조작 열은 그 바로
+ * 왼쪽에 붙는다. 목록창이 접혀 있으면 머리줄 폭만 잡힌다.
+ * 좁은 화면: 명령창·목록 시트가 전부 아래에 쌓이므로 아래 여백만 크게 잡는다.
  */
 export function computeMapPadding(input: MapPaddingInput): MapPaddingResult {
-  const { list, deck, dock, breakpoint, listCollapsed, viewportHeight, viewportWidth, controlsWidth } = input
+  const { list, dock, breakpoint, viewportHeight, viewportWidth, controlsWidth } = input
 
   if (breakpoint === 'narrow') {
-    const bottom = Math.max(
-      deck ? viewportHeight - deck.top : 0,
-      dock ? viewportHeight - dock.top : 0,
-      list ? viewportHeight - list.top : 0,
-    )
+    const bottom = Math.max(dock ? viewportHeight - dock.top : 0, list ? viewportHeight - list.top : 0)
     return { top: 72, right: 16, bottom: bottom + 12, left: 16 }
   }
 
-  const listRight = list && !listCollapsed ? list.right : 0
+  const listLeft = list ? list.left : viewportWidth
   const bottom = dock ? viewportHeight - dock.top : 0
+  return { top: 72, right: viewportWidth - listLeft + controlsWidth + 24, bottom: bottom + 16, left: 16 }
+}
 
-  if (!deck) {
-    return { top: 72, right: controlsWidth + 24, bottom: bottom + 16, left: listRight + 16 }
+export interface ScreenRect {
+  top: number
+  right: number
+  bottom: number
+  left: number
+}
+
+/**
+ * 카드 뭉치가 떠 있을 때 마커를 보여 줄 빈자리 한가운데(화면 좌표). 넓은/중간 화면은 카드 왼쪽
+ * 띠와 카드 오른쪽 띠(목록창·조작 열 왼쪽까지) 중 넓은 쪽, 좁은 화면은 카드 위 띠.
+ */
+export function computeFreeSpotBesideDeck(viewport: ScreenRect, padding: MapPaddingResult, deck: ScreenRect, narrow: boolean): { x: number; y: number } {
+  const top = viewport.top + padding.top
+  const bottom = viewport.bottom - padding.bottom
+  const left = viewport.left + padding.left
+  const right = viewport.right - padding.right
+  if (narrow) {
+    return { x: (left + right) / 2, y: (top + Math.max(top, deck.top - 12)) / 2 }
   }
+  const leftStrip = deck.left - left
+  const rightStrip = right - deck.right
+  const x = leftStrip >= rightStrip ? (left + deck.left) / 2 : (deck.right + right) / 2
+  return { x, y: (top + bottom) / 2 }
+}
 
-  const rightStripWidth = viewportWidth - deck.right - controlsWidth
-  const middleGapWidth = deck.left - listRight
-
-  if (middleGapWidth > rightStripWidth) {
-    // 목록창과 카드 사이 틈이 더 넓다 — 카드와 그 오른쪽 전부(조작열 포함)를 오른쪽에서 뺀다.
-    return { top: 72, right: viewportWidth - deck.left + 16, bottom: bottom + 16, left: listRight + 16 }
-  }
-
-  // 카드 오른쪽 띠가 더 넓다(기존 방식) — 카드까지 전부 왼쪽에서 뺀다.
-  return { top: 72, right: controlsWidth + 24, bottom: bottom + 16, left: deck.right + 16 }
+/** 점이 사각형(여유 margin 포함) 안에 있는지. */
+export function isPointInRect(point: { x: number; y: number }, rect: ScreenRect, margin = 0): boolean {
+  return point.x >= rect.left - margin && point.x <= rect.right + margin && point.y >= rect.top - margin && point.y <= rect.bottom + margin
 }
 
 /**

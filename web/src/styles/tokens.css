@@ -90,6 +90,10 @@
   --size-char-lg: 132px;
   --size-char-lg-sm: 88px;
   --size-char-sm: 44px;
+  --size-char-work: 176px;
+  --size-char-work-sm: 120px;
+  --size-char-peer: 120px;
+  --size-char-peer-sm: 84px;
   --size-agent-overlap: 18px;
   --size-marker-size: 28px;
   --size-marker-cluster-size: 36px;
@@ -100,6 +104,8 @@
   --motion-duration-long: 450ms;
   --motion-duration-card-fly: 500ms;
   --motion-duration-card-return: 350ms;
+  --motion-duration-work-loop: 1400ms;
+  --motion-duration-handoff: 700ms;
   --motion-easing-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --motion-easing-fly-out: cubic-bezier(0.5, 0, 0.3, 1);
   --motion-easing-ease-in: ease-in;

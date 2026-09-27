@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 //    height 대신 grid-rows를 움직여 매 프레임 재배치를 피한다).
 //  - 중간·넓은 화면(md 이상): 이 컴포넌트는 display:contents가 되어 스스로는 사라지고,
 //    두 자식(dock-cell, list-cell)이 ShellOverlayFrame의 격자에 직접 놓인다
-//    (dock=가운데 아래, list=왼쪽 전체 높이 또는 접히면 머리줄만).
+//    (dock=지도 영역 가운데 아래, list=오른쪽 전체 높이 또는 접히면 머리줄만).
 //
 // 검수 지적(2026-09-25) 반영:
 //  - 2번: 손잡이("결과 N · 찜 N")는 이제 이 부품이 그리지 않는다 — "지도 위에 따로 떠 있지 않고
@@ -48,17 +48,17 @@ export function ShellSheet({ dock, list, open, hasResults, listCollapsed, classN
         className,
       )}
     >
-      {/* dock-cell: 좁음(시트 1행, 열 폭 전체) / 중간·넓음(overlay 격자 col2·row3, 가운데 아래) */}
-      <div className="pointer-events-none col-start-1 row-start-1 w-full min-w-0 [&>*]:pointer-events-auto md:col-start-2 md:row-start-3 md:mx-auto md:w-full md:max-w-[var(--size-dock-w)]">
+      {/* dock-cell: 좁음(시트 1행, 열 폭 전체) / 중간·넓음(overlay 격자 col1·row3, 지도 영역 가운데 아래) */}
+      <div className="pointer-events-none col-start-1 row-start-1 w-full min-w-0 [&>*]:pointer-events-auto md:col-start-1 md:row-start-3 md:mx-auto md:w-full md:max-w-[var(--size-dock-w)]">
         {dock}
       </div>
 
-      {/* list-cell: 좁음(시트 2행, 결과 없으면 안 그림) / 중간·넓음(overlay 격자 col1, 접히면 1행만) */}
+      {/* list-cell: 좁음(시트 2행, 결과 없으면 안 그림) / 중간·넓음(overlay 격자 col2 = 오른쪽, 접히면 1행만) */}
       {hasResults && (
         <div
           className={cn(
             'pointer-events-none col-start-1 row-start-2 min-h-0 min-w-0 overflow-hidden [&>*]:pointer-events-auto',
-            'md:col-start-1 md:row-start-1 md:row-span-3 md:min-h-0 md:overflow-hidden',
+            'md:col-start-2 md:row-start-1 md:row-span-3 md:min-h-0 md:overflow-hidden',
             listCollapsed && 'md:row-span-1',
           )}
         >

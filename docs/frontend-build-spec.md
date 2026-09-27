@@ -69,18 +69,20 @@ MapScreen
 ├─ MapStage (지도, 화면 전체)
 │   └─ map-layer 부품들 (지도 좌표 기준)
 └─ ShellOverlayFrame (격자, 빈 곳은 지도가 클릭을 받음, 가장자리·간격 10px, 안전 영역 여백)
-    넓은 화면(≥1024): 열 = 목록창 {list-w} | 가운데 줄 minmax(0,560) | 조작
+    넓은 화면(≥1024): 열 = 지도 영역(가운데 줄 minmax(0,560), 오른쪽 위에 조작) | 목록창 {list-w}
+    (2026-09-27 하린 지시: 목록창은 오른쪽 — 오른쪽으로 넘긴 찜 카드가 날아가는 방향과 맞춘다)
     중간(768~1023): 목록창은 접힌 상태가 기본
     좁은 화면(≤767): 한 열. 명령창 + 목록창을 ShellSheet 하나로 묶어 아래에 둔다
     ├─ SearchUnderstoodPill (위 가운데)
-    ├─ ControlSlot: MapControlZoom · MapControlFitResults · MapControlMyLocation · ShellBudgetBadge (오른쪽 위)
-    ├─ ResultsListPanel (넓음: 왼쪽 전체 높이, 접기 가능 / 좁음: 명령창 아래로 열리는 시트)
+    ├─ ControlSlot: MapControlZoom · MapControlFitResults · MapControlMyLocation · ShellThemeToggle · ShellBudgetBadge (지도 영역 오른쪽 위, 목록창 바로 왼쪽)
+    ├─ ResultsListPanel (넓음: 오른쪽 전체 높이, 접기 가능 / 좁음: 명령창 아래로 열리는 시트)
     │   ├─ 머리줄: 결과 N곳 · ResultsSortToggle · RouteSummary(경로 검색일 때) · 접기
     │   ├─ ResultsLikeZone (찜 칸: 날아온 카드가 쌓임 + 찜한 곳마다 "여기로 결정")
     │   └─ ResultsListRow ×N (♥ 찜 / ✕ 넘김 / ✓ 결정, 맨 위 카드와 같은 줄 강조)
-    ├─ DeckSlot (가운데, 명령창 바로 위)
+    ├─ DeckSlot (가운데, 명령창 바로 위) — 2026-09-27 하린 지시: 결과가 와도 평소엔 비워 두고(지도엔 마커만),
+    │   마커·목록 줄·"카드로 넘겨 보기"를 눌렀을 때만 그 마커 자리에서 카드가 커져 나온다(✕·Esc·빈 지도 누르면 마커로 돌아감)
     │   ├─ 첫 화면: SearchStarterChips (7가지 질문 방식 예시, 위치 포함)
-    │   ├─ 기다림: ShellSkeleton 카드 + AgentTipCard
+    │   ├─ 답변 전: AgentWorkStage (캐릭터를 크게 — 통역사 →지도 검색 꾸러미→ 검수원 · 조언가, 말풍선으로 일 넘겨주기) + 장소 오기 전엔 AgentTipCard
     │   ├─ 되묻기: SearchClarifyCard
     │   ├─ 결과: ResultsSwipeDeck(PlaceSwipeCard ×N, 묶음 마커면 부채꼴) + ResultsDeckActions
     │   ├─ 다 넘김: PlaceShortlist

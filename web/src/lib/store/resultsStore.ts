@@ -82,7 +82,7 @@ export interface ResultsState {
   unchoose(): void
   /** "카드 다시 넘겨 보기" — 찜/넘김 기록은 남긴 채 큐를 order 전체로 되돌린다. */
   reopenQueue(): void
-  /** 목록 줄을 누르면 그 카드가 카드 뭉치 맨 위로 온다. */
+  /** 목록 줄·마커를 누르면 그 카드가 카드 뭉치 맨 위로 온다(이미 넘긴 카드면 다시 넣는다). */
   selectRow(id: string): void
   openCluster(clusterId: string, memberIds: string[]): void
   closeCluster(): void
@@ -168,7 +168,9 @@ export const useResultsStore = create<ResultsState>((set, get) => ({
 
   selectRow(id) {
     set((s) => {
-      if (s.chosen || !s.queue.includes(id)) return {}
+      // 이미 넘긴(찜·다음) 장소의 마커를 다시 눌러도 그 카드를 다시 보여준다 — 카드는 이제
+      // 마커를 눌러야 뜨므로(하린 지시 2026-09-27), 누른 곳과 다른 카드가 뜨면 안 된다.
+      if (s.chosen || !s.order.includes(id)) return {}
       const queue = [id, ...s.queue.filter((x) => x !== id)]
       return { queue, topIndex: computeTopIndex(s.order, queue) }
     })
