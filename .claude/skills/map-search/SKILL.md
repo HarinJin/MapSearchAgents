@@ -81,7 +81,7 @@ triggers:
 은어/맥락/시간/거리가 감지되면 호출합니다. MapSearch가 은퇴했으므로 반경/전략 결정도 이 단계에서 함께 이루어집니다.
 
 ```
-Task(
+Agent(
   subagent_type: "translator",
   prompt: |
     다음 쿼리의 은어/맥락/시간/거리를 해석해서 run-search.js plan을 만들어주세요.
@@ -146,7 +146,7 @@ stdout 출력은 그대로 유지되면서 `output/{slug}-enriched.json`(전체 
 **자동 트리거 조건**: [3]을 `--out`으로 실행해 Google 보강이 일어나 `-details-raw.json`이 생성된 경우
 
 ```
-Task(
+Agent(
   subagent_type: "insight",
   prompt: |
     다음 검색 결과를 분석하여 가이드 인사이트를 생성해주세요.

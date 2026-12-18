@@ -44,7 +44,7 @@
 은어/맥락/시간/거리 표현이 감지되면 (사실상 대부분의 쿼리에서) Translator를 호출합니다:
 
 ```
-Task(
+Agent(
   subagent_type: "translator",
   prompt: "다음 쿼리에서 은어/맥락/시간/거리를 해석하고 run-search.js plan을 생성해주세요: {원본 쿼리}"
 )
@@ -85,7 +85,7 @@ node scripts/run-search.js --plan='{...}' --out=output/{slug}
 [3]에서 `--out=output/{slug}`로 실행해 Google 보강이 일어나 `output/{slug}-details-raw.json`이 생성된 경우에만 호출합니다:
 
 ```
-Task(
+Agent(
   subagent_type: "insight",
   prompt: "다음 검색 결과를 분석하여 가이드 인사이트를 생성해주세요.
 
